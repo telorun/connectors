@@ -2,7 +2,7 @@
 
 # TikTok Data Extractor
 
-The Apify actor [`clockworks/free-tiktok-scraper`](https://apify.com/clockworks/free-tiktok-scraper) as typed Telo kinds, generated from its default build **0.0.580** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`clockworks/free-tiktok-scraper`](https://apify.com/clockworks/free-tiktok-scraper) as typed Telo kinds, generated from its default build **0.0.581** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract data about videos, users, and channels based on hashtags or scrape full user profiles including posts, total likes, name, nickname, numbers of comments, shares, followers, following, and more.
 
