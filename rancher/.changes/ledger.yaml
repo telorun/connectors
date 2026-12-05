@@ -3,10 +3,10 @@
 # `release verify` reconciles it against the registries.
 units:
   k3s:
-    version: 0.6.0
+    version: 0.6.1
     registry: oci://ghcr.io/telorun/rancher
     layers:
       telo:
         .:
-          manifest: sha256-9M-yG5aD6Jqcm5aARkU6NTT0QRoZAsk-7pKievkcQi4
-          sbom: sha256-TWpTC_f4r-Nrc0N3eEJgGvs6JIQ6_cVrzx9yybCbiUg
+          manifest: sha256-vWY9yq2HMVEDx3R0pZZHs3st8uAf0V2XiknaYnoTfCQ
+          sbom: sha256-AL7bRy9nxXxKwKZxGnXJZWRxD2oa68sM7anP4moQ_Tc

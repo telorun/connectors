@@ -3,42 +3,42 @@
 # `release verify` reconciles it against the registries.
 units:
   auth:
-    version: 0.3.0
+    version: 0.3.1
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-bjrv2BxEKMWbQOxbmvYTZWRzHyxvxavbvInAzBK9rYY
-          sbom: sha256-VXbGBQFGmgock8EHPFI78rXdD8rOrdP2B_JpSqz07vw
+          manifest: sha256-F-m6wTiOPWogqdDizeVXpVbs0orqAsO4Vx3U-zPV7hE
+          sbom: sha256-_L9Akg52kSEDCb3dTkrwzCcMYm7HA1-_VXrl17CQ3oM
   drive:
-    version: 0.5.0
+    version: 0.5.1
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-VtsC3QKRcupdTBo6txIpMqvM1chOUrL4HAbTYD3fVQ0
-          sbom: sha256-xhJu5FsupSBy_8YAUI6S6dm21FpprJmRtW9WEFWxwOg
+          manifest: sha256-F_5BhSM9StRUz4ic4xkO2s4EUm8CSkDeBMyHEZ7fQxQ
+          sbom: sha256-cNZNPpSOCLv7p7DsYuRSY-YpOXWksQMJvKuMWHMRWNc
   gmail:
-    version: 0.4.0
+    version: 0.4.1
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-W9x5Gm1bh9rcKWyIyFvRZdE9HZUJgj-dzz4rT_XIQsc
-          sbom: sha256-kUtgNFmSKglRop89V0fxHvw-L3o6bzp-wE1xg-HVK4g
+          manifest: sha256-LvZW0eyYPuaUfUnOERAhzudMNYiUPmROlgt0w_j0s34
+          sbom: sha256--38JDirFOBGDc_CYa1i4yJZtz-ZwKqDPYy6K7ORKOKs
   sheets:
-    version: 0.6.0
+    version: 0.6.1
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-6krUa62cIDgdAJtNhHaI1j3ziRUWL9ddlW5ov50qfMA
-          sbom: sha256-VirotffLQWoVwczo9XN2GczyC9Pn94ytorf5595FevQ
+          manifest: sha256-GO36vbjNE83jt4KR9gvtym56Tixweid3zooMR-JnHJg
+          sbom: sha256-nZHe1rvg-KsrySgJthNZK1_4Lq8rddSD4OyOw7qehpQ
   sign-in:
-    version: 0.2.0
+    version: 0.2.1
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-VR7dWST2I3aNKpxm3c8sArYhELqZP4ZqtT9S_x3kQgY
-          sbom: sha256-Fpsu-fXCIqOJC6MZkSUvZL4xyHjztBy57hlMB9f0iDY
+          manifest: sha256-iADa5GFTNbycRU_6cHbNZJY9qniwYAoQS3ZSH8y81uc
+          sbom: sha256-HeFWNRRxPfbU0pXq-JE3xZf9VyeJSI5q5MT0C_b3neU
