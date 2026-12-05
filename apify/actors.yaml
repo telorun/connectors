@@ -32,6 +32,7 @@ actors:
   apify/chatgpt-search-scraper: { seeded: true }
   apify/cheerio-scraper: { seeded: true }
   apify/chroma-integration: { seeded: true }
+  apify/code-runtime: { seeded: true }
   apify/comments-analyzer-agent: { seeded: true }
   apify/competitive-intelligence-agent: { seeded: true }
   apify/e-commerce-scraping-tool: { seeded: true }
@@ -44,6 +45,7 @@ actors:
   apify/example-counter: { seeded: true }
   apify/example-github-gist: { seeded: true }
   apify/example-live-view: { seeded: true }
+  apify/example-mcp-server: { seeded: true }
   apify/example-php: { seeded: true }
   apify/example-process-crawl-results: { seeded: true }
   apify/example-secret-input: { seeded: true }
@@ -109,6 +111,7 @@ actors:
   apify/monitoring-runner: { seeded: true }
   apify/monitoring-teardown: { seeded: true }
   apify/natural-language-dataset-query: { seeded: true }
+  apify/normal-mode-test-actor: { seeded: true }
   apify/openrouter: { seeded: true }
   apify/page-analyzer: { seeded: true }
   apify/payhawk-google-drive-receipt-sync: { seeded: true }
@@ -124,8 +127,10 @@ actors:
   apify/rag-web-browser: { seeded: true }
   apify/reddit-scraper: { seeded: true }
   apify/s3-uploader: { seeded: true }
+  apify/scrapy-books-example: { seeded: true }
   apify/screenshot-url: { seeded: true }
   apify/send-mail: { seeded: true }
+  apify/server-actor-test: { seeded: true }
   apify/sitemap-extractor: { seeded: true }
   apify/snowflake-apify-snowflake: { seeded: true }
   apify/social-media-hashtag-research: { seeded: true }
@@ -142,6 +147,7 @@ actors:
   apimaestro/linkedin-profile-batch-scraper-no-cookies-required: { seeded: true }
   apimaestro/linkedin-profile-detail: { seeded: true }
   apimaestro/linkedin-profile-posts: { seeded: true }
+  automation-lab/reddit-scraper: { seeded: true }
   bebity/linkedin-jobs-scraper: { seeded: true }
   bebity/linkedin-premium-actor: { seeded: true }
   borderline/indeed-scraper: { seeded: true }
@@ -163,6 +169,7 @@ actors:
   danek/facebook-search-ppr: { seeded: true }
   dev_fusion/Linkedin-Profile-Scraper: { seeded: true }
   epctex/traffic-generator: { seeded: true }
+  expected_knight/facebook-comments-pay-per-comment: { seeded: true }
   fantastic-jobs/advanced-linkedin-job-search-api: { seeded: true }
   fatihtahta/reddit-scraper-search-fast: { seeded: true }
   harshmaur/reddit-scraper: { seeded: true }
@@ -176,6 +183,8 @@ actors:
   harvestapi/linkedin-profile-scraper: { seeded: true }
   harvestapi/linkedin-profile-search: { seeded: true }
   harvestapi/linkedin-profile-search-by-name: { seeded: true }
+  igview-owner/threads-search-scraper: { seeded: true }
+  johnvc/YoutubeTranscripts: { seeded: true }
   junglee/Amazon-crawler: { seeded: true }
   junglee/amazon-reviews-scraper: { seeded: true }
   junglee/free-amazon-product-scraper: { seeded: true }
@@ -183,16 +192,21 @@ actors:
   lukaskrivka/google-maps-with-contact-details: { seeded: true }
   maxcopell/tripadvisor: { seeded: true }
   maxcopell/tripadvisor-reviews: { seeded: true }
+  memo23/facebook-search-scraper: { seeded: true }
   microworlds/crawler-google-places: { seeded: true }
   microworlds/leads-finder: { seeded: true }
   misceres/indeed-scraper: { seeded: true }
+  novi/advanced-search-tiktok-api: { seeded: true }
   one-api/skip-trace: { seeded: true }
   peakydev/leads-scraper-ppe: { seeded: true }
   pintostudio/youtube-transcript-scraper: { seeded: true }
   pipelinelabs/lead-scraper-apollo-zoominfo-lusha: { seeded: true }
   pipelinelabs/lead-scraper-apollo-zoominfo-lusha-ppe: { seeded: true }
+  scrapeforge/facebook-search-posts: { seeded: true }
+  scraper_one/facebook-posts-search: { seeded: true }
   scraperlink/google-search-results-serp-scraper: { seeded: true }
   scraping_solutions/instagram-scraper-followers-following-no-cookies: { seeded: true }
+  socialdatax/socialdatax-xhs-data-api: { seeded: true }
   starvibe/youtube-video-transcript: { seeded: true }
   streamers/youtube-channel-scraper: { seeded: true }
   streamers/youtube-comments-scraper: { seeded: true }
@@ -206,5 +220,8 @@ actors:
   valig/linkedin-jobs-scraper: { seeded: true }
   vdrmota/contact-info-scraper: { seeded: true }
   voyager/booking-scraper: { seeded: true }
+  watcher.data/search-threads-by-keywords: { seeded: true }
   worldunboxer/rapid-linkedin-scraper: { seeded: true }
   x_guru/Leads-Scraper-apollo-zoominfo: { seeded: true }
+  xmolodtsov/tiktok-search-scraper: { seeded: true }
+  zen-studio/douyin-search-scraper: { seeded: true }

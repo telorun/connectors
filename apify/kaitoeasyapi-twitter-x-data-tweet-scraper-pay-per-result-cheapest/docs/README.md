@@ -2,7 +2,7 @@
 
 # Tweet Scraper - Twitter Scraper & X Scraper | From $0.10/1K
 
-The Apify actor [`kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest`](https://apify.com/kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest) as typed Telo kinds, generated from its default build **1.1.176** (module version **1.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest`](https://apify.com/kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest) as typed Telo kinds, generated from its default build **1.1.188** (module version **1.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Cheapest Tweet Scraper / Twitter Scraper & X Scraper — From $0.10/1K ($0.10/1K on Gold+, $0.14/1K on Free–Silver · $0 Compute Fee · Free-Plan Unlimited, 35,700 Free Tweets w/ $5 credit). Full API/n8n/Web access, 100+ tweets/sec, no login.
 

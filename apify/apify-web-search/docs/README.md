@@ -2,7 +2,7 @@
 
 # Web Search
 
-The Apify actor [`apify/web-search`](https://apify.com/apify/web-search) as typed Telo kinds, generated from its default build **0.0.30** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/web-search`](https://apify.com/apify/web-search) as typed Telo kinds, generated from its default build **0.0.31** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Search the web and get organic results as JSON with title, URL, snippet, and position. You can filter by date, country, language, and domain. The Actor provides a real-time API.
 
