@@ -2,9 +2,9 @@
 
 # Reddit Scraper: Posts, Comments, Subreddits & Search
 
-The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.214** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.230** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
-Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Several keywords per run, date range and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
+Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Several keywords per run, comment order, date range and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
 
 ## Pricing
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -57,12 +57,13 @@ Only these fields are accepted — `telo check` rejects any other.
 | `searchQuery` | string |  |  | Reddit search query — Search Reddit for this query. Alternative to providing URLs. Put subreddit/community names in Search subreddit; a subreddit name alone is not treated as a matching search result. |
 | `searchQueries` | array |  |  | More search queries (one per line) — Run several Reddit searches in one run, for example brand names, competitors or keywords to monitor. Each query is searched separately with the same sort, time filter and post limit; duplicate posts are removed when Deduplicate Posts is on. Use together with or i |
 | `searchSubreddit` | string |  |  | Search subreddit (optional) — Limit Reddit search to one subreddit. Enter the name with or without r/ (for example: technology or r/apify). Leave empty to search all Reddit. |
-| `sort` | string |  | `"hot"` | Sort Order — Sort order for subreddit listings and search results. |
+| `sort` | string |  | `"hot"` | Sort Order — Sort order for subreddit listings and search results. "Most comments" ranks search results by comment count; community listings read it as Hot. |
 | `timeFilter` | string |  | `"week"` | Time Filter — Time range filter (used with 'top' and 'relevance' sort). |
 | `maxPostsPerSource` | integer |  | `100` | Max posts per source (posts) — Maximum number of posts to scrape per subreddit, search, or user profile. Set 0 for unlimited posts. |
 | `includeComments` | boolean |  | `false` | Include Comments — Scrape available comments for each post using bounded public comment-tree and reply expansion. Increases runtime and proxy cost; complete coverage is not guaranteed. |
 | `maxCommentsPerPost` | integer |  | `100` | Max comments per post (comments) — Maximum distinct available comments returned per post after depth filtering. This is an output cap, not Reddit's total or a coverage guarantee; deadlines and public access can return fewer. |
 | `commentDepth` | integer |  | `3` | Comment reply depth (levels) — Maximum known reply levels returned: 1 includes top-level depth 0; 10 includes known depths 0 through 9. Public subthread expansion is bounded. Comments whose depth cannot be established are retained with depth=-1, not relabeled as top-level. |
+| `commentSort` | string |  |  | Comment order — Order in which Reddit returns each post's comments, as on the post page: Best, Top, New, Controversial, Old or Q&A. Leave empty for Best (or newest first when Sort Order is New). Takes effect when comments are included. |
 | `commentContextMode` | boolean |  | `false` | Targeted comment context mode — When enabled and a Reddit comment URL is provided, mark the target comment among the post's available public comments instead of treating the URL as a generic post URL. Default behavior stays unchanged when disabled. |
 | `commentContextDepth` | integer |  | `3` | Targeted comment context depth — Kept for compatibility; the available comment tree is returned and the target comment is flagged. |
 | `filterKeywords` | array |  | `[]` | Filter Keywords — Only keep posts matching these keywords (case-insensitive). Leave empty to keep all posts. Useful when Reddit search returns loosely related results. |

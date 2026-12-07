@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-07
+### Changed
+* Regenerated from build 0.0.894 of the Apify actor `apify/instagram-scraper` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.884 of the Apify actor `apify/instagram-scraper` (was 0.2.0).

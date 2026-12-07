@@ -2,7 +2,7 @@
 
 # Fast YouTube Channel Scraper
 
-The Apify actor [`streamers/youtube-channel-scraper`](https://apify.com/streamers/youtube-channel-scraper) as typed Telo kinds, generated from its default build **0.0.273** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`streamers/youtube-channel-scraper`](https://apify.com/streamers/youtube-channel-scraper) as typed Telo kinds, generated from its default build **0.0.279** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This alternative YouTube Data API has no limits or quotas. Use it to scrape one or multiple YouTube channels: channel info, URL, total number of subscribers, videos and views, creation date. Try it and get basic video data. You can download extracted data in JSON, CSV, and Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-channel-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-channel-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -75,6 +75,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `channelName` | string \| null | The display name of the YouTube channel |
 | `channelUrl` | string \| null | The URL of the YouTube channel |
 | `channelUsername` | string \| null | The @username handle of the channel |
+| `collaborators` | array \| null | Channels the video is a collaboration of, the main one first. Filled in for videos from search and playlists; null for videos of a single channel and on the videos and streams tabs of a channel, which don't list the collaborators |
 | `channelId` | string \| null | The unique channel ID assigned by YouTube |
 | `numberOfSubscribers` | number \| null | The total number of subscribers to the channel |
 | `channelTotalVideos` | number \| null | The total number of videos published on the channel |

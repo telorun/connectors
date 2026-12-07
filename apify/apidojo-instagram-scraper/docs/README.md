@@ -2,7 +2,7 @@
 
 # Instagram Scraper
 
-The Apify actor [`apidojo/instagram-scraper`](https://apify.com/apidojo/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.1160** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apidojo/instagram-scraper`](https://apify.com/apidojo/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.1168** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Instagram scraper for posts and reels from profiles, hashtags, locations, audio, tagged and search URLs or keywords at $0.50 per 1,000 posts. Extract captions, likes, comments, plays, owner and location data. No login needed.
 

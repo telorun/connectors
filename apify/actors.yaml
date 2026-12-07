@@ -34,7 +34,7 @@ actors:
   apify/chroma-integration: { seeded: true }
   apify/code-runtime: { seeded: true }
   apify/comments-analyzer-agent: { seeded: true }
-  apify/competitive-intelligence-agent: { seeded: true }
+  apify/competitive-intelligence-agent: { seeded: true, deprecated: "2026-12-07: marked deprecated on Apify" }
   apify/e-commerce-scraping-tool: { seeded: true }
   apify/email-signature-generator: { seeded: true }
   apify/example-call: { seeded: true }
@@ -97,7 +97,7 @@ actors:
   apify/legacy-phantomjs-crawler: { seeded: true }
   apify/link-prospecting-tool: { seeded: true }
   apify/local-lead-generation-agent: { seeded: true }
-  apify/market-expansion-agent: { seeded: true }
+  apify/market-expansion-agent: { seeded: true, deprecated: "2026-12-07: marked deprecated on Apify" }
   apify/microsoft-copilot-search-scraper: { seeded: true }
   apify/milvus-integration: { seeded: true }
   apify/monitoring: { seeded: true }
@@ -136,7 +136,7 @@ actors:
   apify/social-media-hashtag-research: { seeded: true }
   apify/super-scraper-api: { seeded: true }
   apify/threads-profile-api-scraper: { seeded: true }
-  apify/url-to-markdown: { seeded: true }
+  apify/url-to-markdown: { seeded: true, deprecated: "2026-12-07: marked deprecated on Apify" }
   apify/weaviate-integration: { seeded: true }
   apify/web-fetch: { seeded: true }
   apify/web-scraper: { seeded: true }
@@ -225,3 +225,4 @@ actors:
   x_guru/Leads-Scraper-apollo-zoominfo: { seeded: true }
   xmolodtsov/tiktok-search-scraper: { seeded: true }
   zen-studio/douyin-search-scraper: { seeded: true }
+  zen-studio/taobao-detail-scraper: { seeded: true }

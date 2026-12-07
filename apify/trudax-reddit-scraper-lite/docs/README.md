@@ -8,7 +8,7 @@ Pay-per-result Reddit web scraper that crawls posts, comments, communities, and 
 
 ## Pricing
 
-Pay per event — Result stored $0.004, Actor start per 1 GB $0.02 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — Result stored $0.0018 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/trudax/reddit-scraper-lite) for current prices.
 

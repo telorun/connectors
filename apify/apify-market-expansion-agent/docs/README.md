@@ -2,6 +2,8 @@
 
 # Market Expansion Agent
 
+> **Deprecated** — 2026-12-07: marked deprecated on Apify. This module is no longer updated.
+
 The Apify actor [`apify/market-expansion-agent`](https://apify.com/apify/market-expansion-agent) as typed Telo kinds, generated from its default build **0.0.43** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Use AI to help you plan your business’ expansion. Market Expansion Agent analyzes data from Google Maps and social media data to identify market gaps and recommend optimal locations for the next step in your business’ evolution.

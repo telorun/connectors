@@ -2,7 +2,7 @@
 
 # Instagram Mentions Scraper
 
-The Apify actor [`apify/instagram-tagged-scraper`](https://apify.com/apify/instagram-tagged-scraper) as typed Telo kinds, generated from its default build **0.0.642** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-tagged-scraper`](https://apify.com/apify/instagram-tagged-scraper) as typed Telo kinds, generated from its default build **0.0.649** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract data from tagged posts and mentions on Instagram. Just add one or more Instagram usernames and get post text, hashtags, mentions, comments, images, likes, locations, and metadata. Export scraped data, run the scraper via API, schedule and monitor runs, or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-tagged-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-tagged-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -80,7 +80,6 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `audioUrl` | string \| null | URL of the audio stream for reel posts with separate audio |
 | `alt` | string \| null | Accessibility caption (alt text) of the post image |
 | `likesCount` | number \| null | Number of likes on the post |
-| `videoViewCount` | number \| null | Number of views for video posts. Deprecated by Instagram; may be null or stale. Prefer videoPlayCount. |
 | `videoPlayCount` | number \| null | Number of plays for video posts |
 | `igPlayCount` | number \| null | Instagram-specific play count for video posts |
 | `fbLikeCount` | number \| null | Number of Facebook likes on the post |

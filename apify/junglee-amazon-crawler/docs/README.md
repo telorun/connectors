@@ -2,7 +2,7 @@
 
 # Amazon Product Scraper
 
-The Apify actor [`junglee/Amazon-crawler`](https://apify.com/junglee/Amazon-crawler) as typed Telo kinds, generated from its default build **0.0.454** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`junglee/Amazon-crawler`](https://apify.com/junglee/Amazon-crawler) as typed Telo kinds, generated from its default build **0.0.459** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Use this Amazon scraper to collect data based on URL and country from the Amazon website. Extract product information without using the Amazon API, including reviews, prices, descriptions, and Amazon Standard Identification Numbers (ASINs). Download data in various structured formats.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/junglee-amazon-crawler@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/junglee-amazon-crawler@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -54,7 +54,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `categoryOrProductUrls` | array | yes |  | Enter one or more Amazon category or product URLs — Use a link to the Amazon category you want to scrape, e.g. video games - https://www.amazon.com/s?bbn=16225016011&rh=n%3A20972781011, https://www.amazon.com/dp/B0B3BVWJ6Y.  You can also filter within the category with almost any filter available, i |
 | `maxItemsPerStartUrl` | integer |  |  | Max results (per start URL) — Enter the maximum number of results you want to scrape per each star URL. This will let the scraper know when to stop. |
 | `language` | string \| null |  |  | Language — Language to use on Amazon. **Disclaimer**: each Amazon domain has a different set of supported languages. If you choose a language that is not supported by the domain, the scraper will use the default language of the domain. |
-| `proxyCountry` | string |  | `"AUTO_SELECT_PROXY_COUNTRY"` | Proxy country — You can set proxy country to **avoid geo-blocking** and **access region-specific content**. Amazon shows you the products that can be shipped to your address based on the proxy you use. *By default*, the scraper **automatically selects** the **proxy country** based on the used Amazon |
+| `proxyCountry` | string |  | `"AUTO_SELECT_PROXY_COUNTRY"` | Proxy country — You can set proxy country to **avoid geo-blocking**. It's a network setting and **doesn't guarantee** the country of the scraped page. Without a delivery location, Amazon usually uses the proxy's location, but some pages still show the domain's default location. To get prices, curren |
 | `maxSearchPagesPerStartUrl` | integer |  |  | Maximum search pages (per start URL) — Enter the maximum number of search pages to scrape for each start URL. E.g. only scrape the first 5 pages. This field can also be used with the `maxItemsPerStartUrl` option, the scraper will stop after either one of these limits is reached. |
 | `maxProductVariantsAsSeparateResults` | integer |  |  | Maximum product variants per product (as separate results) — Enter the maximum number of product variants you want to scrape per each product, outputted as separate results. **Please beware** that **you can already get** most of the **variant details** changes, in the **`variantDetails` field**, whi |
 | `maxOffers` | integer |  | `0` | Maximum scraped offers — Enter the maximum number of offers you want to scrape per each product. This will let the scraper know when to stop. Note that this **will increase the number of requests** and **extend the scraping time**. |
@@ -62,7 +62,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `useCaptchaSolver` | boolean |  | `false` | Use Captcha solver (warning: see description) — If enabled the scraper will automatically solve captchas thrown by Amazon. This will decrease the amount of request retries and increase the speed of the scraper. ***IMPORTANT*** - This option works well only for the `'.com'` Amazon domain, but even fo |
 | `scrapeProductVariantPrices` | boolean |  | `false` | Scrape product variant prices — Enable this option to extract prices of different variations of a product. Useful when you need prices for each variant. Note that this **will increase the number of requests** and **extend the scraping time**. |
 | `scrapeProductDetails` | boolean \| null |  | `true` | Scrape product details — If enabled, the scraper will extract each found product from the category page in detail (this is the default behavior). If disabled, the scraper will only extract the quick product information from the category page. Useful for faster and more lightweight searches for produ |
-| `countryCode` | string \| null |  |  | Country code — The country code to use as the delivery location. |
+| `countryCode` | string \| null |  |  | Country code — The country code to use as the delivery location. Use this if you need results for a specific country: it sets the delivery country on the page types selected in **Location deliverable routes** (all of them by default), and with it the currency, prices, sellers, and shipping options. |
 | `zipCode` | string \| null |  |  | Zip code — The zip code to use as the delivery location. This is useful for more precise location settings, especially in larger countries. |
 | `locationDeliverableRoutes` | array \| null |  | `["PRODUCT","SEARCH","OFFERS"]` | Location deliverable routes — The list of routes/page types, for which the deliverable location settings should be applied. - This is useful for speeding up the scraping process by not applying the location settings to all pages, for which you don't need the localized data for. - For example, you ca |
 

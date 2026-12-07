@@ -2,7 +2,7 @@
 
 # Facebook Search Scraper — People, Pages, Posts & More
 
-The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.93** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.95** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 The most complete Facebook search: people, pages, places, events, posts, videos and top — in one actor, no login and no cookies. Get names, URLs, profile pictures, verified badges, event dates, and post text with authors. Auto-paginates across results. Export to JSON, CSV or Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/memo23-facebook-search-scraper@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/memo23-facebook-search-scraper@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -80,7 +80,95 @@ Only these fields are accepted — `telo check` rejects any other.
 
 ## Output
 
-The actor publishes no dataset schema, so `items` are untyped objects.
+Each dataset item is typed from the actor's published dataset schema. Every field may be null, and items may carry fields beyond these.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `rowType` | string \| null | Normalized Facebook entity type for the row (person, page, place, event, group, post, video, or unknown). |
+| `id` | string \| null | Facebook numeric or string identifier for the profile, page, place, event, or post. |
+| `name` | string \| null | Display name of the person, page, place, group, or event, or the author name on post rows. |
+| `url` | string \| null | Canonical Facebook URL of the matched profile, page, place, event, post, or reel. |
+| `profilePicture` | string \| null | URL of the profile avatar, page logo, event cover image, or video thumbnail. |
+| `profilePictureUrl` | string \| null | Alias for profilePicture containing the avatar or cover image URL. |
+| `profilePhoto` | string \| null | Alias for profilePicture containing the avatar or cover image URL. |
+| `facebookUrl` | string \| null | Facebook search URL from which this result row was collected. |
+| `isVerified` | boolean \| null | Whether the Facebook profile or page carries a verified badge. |
+| `category` | string \| null | Primary Facebook category label for a page or place. |
+| `categories` | array \| null | List of Facebook category labels associated with the page or place. |
+| `subtitle` | string \| null | Primary subtitle line shown on the search card, such as a profile's 'Lives in ...' text or group member summary. |
+| `bio` | string \| null | Short bio or subtitle snippet extracted from the profile or page card. |
+| `eventTime` | string \| null | Human-readable schedule string or ISO start timestamp for event results when exposed. |
+| `eventLocation` | string \| null | Venue or city name associated with a Facebook event result. |
+| `memberCount` | number \| null | Total member count for group results when present. |
+| `authorName` | string \| null | Display name of the author who published a post or video. |
+| `text` | string \| null | Body text of a public post or caption of a video/reel. |
+| `postUrl` | string \| null | Direct Facebook permalink URL for a post or video. |
+| `creationTime` | string \| null | ISO 8601 UTC timestamp when the post or video was published. |
+| `authorId` | string \| null | Numeric Facebook ID of the post or video author. |
+| `authorUrl` | string \| null | Facebook profile or page URL of the post or video author. |
+| `description` | string \| null | Page or place description snippet returned on the search result card or page metadata. |
+| `website` | string \| null | External business website URL unwrapped from Facebook's l.php redirect. |
+| `locationDescriptor` | string \| null | Address or neighborhood descriptor appended by Facebook to the entity name. |
+| `phone` | string \| null | Public business phone number extracted when page enrichment or web discovery runs. |
+| `email` | string \| null | Public business email address extracted when page enrichment or web discovery runs. |
+| `address` | string \| null | Street address of a business page or place extracted during enrichment. |
+| `rating` | string \| null | Raw Facebook page rating string including review count or recommendation percentage. |
+| `priceRange` | string \| null | Business price tier indicator extracted from the Facebook page. |
+| `hours` | string \| null | Opening hours text extracted from the Facebook page. |
+| `likes` | number \| null | Total page likes count when available from discovery or enrichment. |
+| `followers` | number \| null | Total follower count for the page or profile when available. |
+| `latitude` | number \| null | Geographic latitude coordinate of a place or business page when enriched. |
+| `longitude` | number \| null | Geographic longitude coordinate of a place or business page when enriched. |
+| `creationDate` | string \| null | Page creation date text extracted from the Facebook Page Transparency section. |
+| `handle` | string \| null | Vanity username or URL slug of the Facebook profile or page. |
+| `followersCount` | number \| null | Numeric follower count extracted during page enrichment. |
+| `followingCount` | number \| null | Numeric count of accounts followed by the page. |
+| `services` | string \| null | Service options offered by the business page (e.g. dine-in, takeout, delivery). |
+| `coverPhotoUrl` | string \| null | URL of the page cover photo extracted during enrichment. |
+| `adLibraryId` | string \| null | Facebook Ad Library page identifier extracted during page enrichment. |
+| `adStatus` | string \| null | Ad Library status text indicating whether the page currently runs ads. |
+| `postId` | string \| null | Facebook post or video ID populated on post and video rows. |
+| `time` | string \| null | Alias for creationTime holding the ISO 8601 publication timestamp on post rows. |
+| `likesCount` | number \| null | Number of likes or reactions on a post or video when available. |
+| `commentsCount` | number \| null | Number of comments on a post or video when available. |
+| `sharesCount` | number \| null | Number of shares on a post or video when available. |
+| `user` | object \| null | Structured author summary object attached to post and video rows. |
+| `pageName` | object \| null | Compatibility alias for the author summary object on post and video rows. |
+| `caption` | string \| null | Post or video caption text populated on post and video rows. |
+| `thumbnailUrl` | string \| null | Thumbnail image URL for video, reel, or media post rows. |
+| `durationMs` | number \| null | Video or reel duration in milliseconds when available. |
+| `createdAt` | number \| null | Post creation Unix timestamp in whole seconds. |
+| `width` | number \| null | Video or media pixel width when available. |
+| `height` | number \| null | Video or media pixel height when available. |
+| `viewCount` | number \| null | Video or reel view count when available. |
+| `reactionCount` | number \| null | Total reaction count on a post or video when available. |
+| `shareCount` | number \| null | Total share count on a post or video when available. |
+| `commentCount` | number \| null | Total comment count on a post or video when available. |
+| `commentsDisabled` | boolean \| null | Whether comments are disabled on a post or video. |
+| `likeCount` | number \| null | Post like count populated by the dated-post fallback lookup. |
+| `query` | string \| null | Search keyword query that produced this result row. |
+| `searchType` | string \| null | Effective Facebook search tab used to produce this row. |
+| `timestamp` | number \| null | Post creation Unix timestamp in milliseconds. |
+| `videoPostViewCount` | number \| null | Compatibility alias for viewCount on video and post rows. |
+| `topReactionsCount` | number \| null | Compatibility alias for reactionCount on post and video rows. |
+| `link` | string \| null | Compatibility alias for the post or reel permalink URL. |
+| `isVideo` | boolean \| null | Whether the post or reel row represents a video item. |
+| `pageId` | string \| null | Compatibility alias for id on page and place rows. |
+| `facebookId` | string \| null | Compatibility alias for id on page and place rows. |
+| `pageUrl` | string \| null | Compatibility alias for url on page and place rows. |
+| `title` | string \| null | Compatibility alias for name on page and place rows. |
+| `intro` | string \| null | Intro snippet coalesced from bio or description on page and place rows. |
+| `creation_date` | string \| null | Snake-case compatibility alias for creationDate on page rows. |
+| `ad_status` | string \| null | Snake-case compatibility alias for adStatus on page rows. |
+| `followings` | number \| null | Compatibility alias for followingCount on page rows. |
+| `business_services` | string \| null | Compatibility alias for services on page rows. |
+| `business_price` | string \| null | Compatibility alias for priceRange on page rows. |
+| `business_hours` | string \| null | Compatibility alias for hours on page rows. |
+| `ratingOverall` | number \| null | Numeric rating score parsed from the page's rating string. |
+| `pageAdLibrary` | object \| null | Ad Library status object populated on enriched page rows when an Ad Library ID is found. |
+| `locationUid` | string \| null | Facebook place UID applied as a city filter when location or locationUid was provided. |
+| `locationName` | string \| null | Resolved Facebook city label when the run filtered by a location name. |
+| `scrapedAt` | string \| null | ISO 8601 UTC timestamp recording when this result row was emitted. |
 
 ## About this module
 

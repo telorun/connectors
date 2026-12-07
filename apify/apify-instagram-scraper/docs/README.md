@@ -2,7 +2,7 @@
 
 # Instagram Scraper
 
-The Apify actor [`apify/instagram-scraper`](https://apify.com/apify/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.886** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-scraper`](https://apify.com/apify/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.894** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract Instagram posts, reels, profiles, places, hashtags, carousels, and comments. Get data from Instagram using one or more Instagram URLs or search queries: content, context, metrics, metadata. Export scraped data, run the scraper via API, schedule and monitor runs or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -85,7 +85,6 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `audioUrl` | string \| null | URL of the audio stream for reel posts with separate audio — post results only |
 | `alt` | string \| null | Accessibility caption (alt text) of the post image — post results only |
 | `likesCount` | number \| null | Number of likes on the post — post results only |
-| `videoViewCount` | number \| null | Number of views for video posts — post results only. Deprecated by Instagram; may be null or stale. Prefer videoPlayCount. |
 | `videoPlayCount` | number \| null | Number of plays for video posts — post results only |
 | `igPlayCount` | number \| null | Instagram-specific play count for video posts — post results only |
 | `fbLikeCount` | number \| null | Number of Facebook likes on the post — post results only |
@@ -97,6 +96,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `ownerUsername` | string \| null | Username of the post author — post results only |
 | `ownerId` | string \| number \| null | Instagram user ID of the post author — post results only |
 | `ownerFullName` | string \| null | Full display name of the post author — post results only |
+| `ownerProfilePicUrl` | string \| null | Profile picture URL of the post author, 150x150, post results only |
 | `isPinned` | boolean \| null | Whether the post is pinned to the top of the profile — post results only |
 | `productType` | string \| null | Product type of the post (e.g., feed, clips, igtv) — post results only |
 | `videoDuration` | number \| null | Duration of the video in seconds — post results only |
