@@ -2,7 +2,7 @@
 
 # Google Search Results Scraper
 
-The Apify actor [`apify/google-search-scraper`](https://apify.com/apify/google-search-scraper) as typed Telo kinds, generated from its default build **0.0.499** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/google-search-scraper`](https://apify.com/apify/google-search-scraper) as typed Telo kinds, generated from its default build **0.0.500** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Google Search Engine Results Pages (SERPs). Select the country or language and extract organic and paid results, AI Mode, AI overviews, ads, queries, People Also Ask, prices, reviews, like a Google SERP API. Export data, run the scraper via API, schedule runs, or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-google-search-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-google-search-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -58,7 +58,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `geminiSearch` | object |  | `{"enableGemini":false}` | ⏩ Add-on: Gemini search ($) — Get an AI answer from Google Gemini (gemini.google.com), Google's standalone assistant, separate from Google Search. Costs extra per result - see the Pricing tab (https://console.apify.com/actors/nFJndFXA5zjCTuudP/info/pricing?build=latest) for your rate. |
 | `perplexitySearch` | object |  | `{"enablePerplexity":false,"returnImages":false,"returnRelate` | ⏩ Add-on: Perplexity AI search ($) — Get AI answers and citations from Perplexity's Sonar model. Costs extra per result - see the Pricing tab (https://console.apify.com/actors/nFJndFXA5zjCTuudP/info/pricing?build=latest) for your rate. |
 | `chatGptSearch` | object |  | `{"enableChatGpt":false}` | ⏩ Add-on: ChatGPT search ($) — Get AI answers from OpenAI's search model. Costs extra per result - see the Pricing tab (https://console.apify.com/actors/nFJndFXA5zjCTuudP/info/pricing?build=latest) for your rate. |
-| `copilotSearch` | object |  | `{"enableCopilot":false}` | ⏩ Add-on: Microsoft Copilot search ($) — Get AI answers from Microsoft Copilot. |
+| `copilotSearch` | object |  | `{"enableCopilot":false}` | ⏩ Add-on: Bing Copilot search ($) — Get AI answers from Bing Copilot. |
 | `maximumLeadsEnrichmentRecords` | integer |  | `0` | ⏩ Add-on: Extract business leads information: max leads per domain ($) — Maximum number of lead records to scrape per domain found. Set to 0 (the default) to disable leads enrichment. ⚠️ This returns personal data. You're responsible for having a legal basis to collect and use it under privacy laws. |
 | `leadsEnrichmentDepartments` | string[] |  |  | Lead departments — Include only leads from specific departments, such as Sales, Marketing, or C-suite. Only applies when business leads enrichment (maximumLeadsEnrichmentRecords) is enabled. Note that some job titles may be miscategorized. |
 | `verifyLeadsEnrichmentEmails` | boolean |  | `false` | ⏩ Add-on: Email verification ($) — Check whether each lead's email is actually deliverable before you reach out. Adds an emailVerification object to every lead with the result and a quality score. Charged (decisive results): valid (ok), invalid, and disposable addresses. Not charged: catch-all, unkn |

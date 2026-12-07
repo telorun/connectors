@@ -2,7 +2,7 @@
 
 # Advanced LinkedIn Job Search API
 
-The Apify actor [`fantastic-jobs/advanced-linkedin-job-search-api`](https://apify.com/fantastic-jobs/advanced-linkedin-job-search-api) as typed Telo kinds, generated from its default build **0.0.75** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`fantastic-jobs/advanced-linkedin-job-search-api`](https://apify.com/fantastic-jobs/advanced-linkedin-job-search-api) as typed Telo kinds, generated from its default build **0.0.76** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Access our real-time LinkedIn Jobs database with over 10 million new jobs per month. With detailed company data, recruiter data, and AI enrichments! Get exact results with our advanced filters on title, description, location, company description, no. of employees, industry. Powered by Fantastic.jobs
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/fantastic-jobs-advanced-linkedin-job-search-api@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/fantastic-jobs-advanced-linkedin-job-search-api@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -74,8 +74,9 @@ Only these fields are accepted — `telo check` rejects any other.
 | `organizationEmployeesGte` | integer |  |  | Min Employees — Minimum number of employees in the company |
 | `aiEmploymentTypeFilter` | string[] |  |  | AI Employment Type — Filter by AI-derived employment type. Normalized, market-independent values now that every job is AI-analysed. |
 | `excludeATSDuplicate` | boolean |  |  | Exclude ATS Duplicates (only use in combination with the Career Site Job Listing API!) — Set this parameter to true to remove the majority of duplicate jobs between this API and the 'Career Site Job Listing API' actor. LinkedIn jobs are checked against the ATS dataset using two exact-match signals:  |
-| `populateAiRemoteLocation` | boolean |  | `false` | Populate AI Remote Location — If enabled, populates ai_remote_location with locations_derived when ai_remote_location is empty. |
-| `populateAiRemoteLocationDerived` | boolean |  | `false` | Populate AI Remote Location Derived — If enabled, populates ai_remote_location_derived with locations_derived when ai_remote_location_derived is empty. |
+| `populateAiRemoteLocation` | boolean |  | `false` | Populate AI Remote Location — If enabled, populates ai_remote_location with locations_normalized when ai_remote_location is empty. |
+| `populateAiRemoteLocationNormalized` | boolean |  | `false` | Populate AI Remote Location Normalized — If enabled, populates ai_remote_location_normalized with locations_normalized when ai_remote_location_normalized is empty. |
+| `populateAiRemoteLocationDerived` | boolean |  | `false` | Populate AI Remote Location Derived (deprecated, use Populate AI Remote Location Normalized) — Deprecated, use populateAiRemoteLocationNormalized. Still works: turns on populateAiRemoteLocationNormalized and also populates the deprecated ai_remote_location_derived field until it is removed on 22 Feb |
 | `aiWorkArrangementFilter` | string[] |  |  | AI Work Arrangement — Filter by work arrangement. Remote OK = remote with an office available. Remote Solely = remote with no office available. Include both to include all remote jobs. |
 | `hasSalary` | boolean |  |  | Has Salary — Filter for jobs with salary information only. Set to false to include all jobs. Results include jobs that have either an AI enriched salary or a raw salary (discovered in the job posting schema). |
 | `aiExperienceLevelFilter` | string[] |  |  | AI Experience Level — Filter by years of experience |
@@ -86,9 +87,9 @@ Only these fields are accepted — `telo check` rejects any other.
 | `industryExclusionFilter` | array |  |  | Industry Exclusion Filter — Exclude jobs from these LinkedIn industries. Use exact industry names; industries containing commas are automatically wrapped in quotes. |
 | `organizationSizeFilter` | string[] |  |  | Company Size — Filter by LinkedIn company-size bucket (matches the org_linkedin_size field). |
 | `aiLanguageFilter` | array |  |  | AI Language — Filter by the AI-detected language of the job description (e.g. English, French, German, Spanish). Matches the ai_job_language field. |
-| `hasNoLocation` | boolean |  | `false` | Has No Location — When true, returns only jobs with no normalized location (locations_derived is null). Do not combine with location search, which would always return zero rows. |
+| `hasNoLocation` | boolean |  | `false` | Has No Location — When true, returns only jobs with no normalized location (locations_normalized is null). Do not combine with location search, which would always return zero rows. |
 | `remote` | boolean |  |  | Remote (deprecated, use AI Work Arrangement) — Deprecated in favor of AI Work Arrangement (aiWorkArrangementFilter). When set to true, this is translated to ai_work_arrangement=Remote OK,Remote Solely. If you set AI Work Arrangement explicitly, this parameter is ignored. Set to false to include all  |
-| `EmploymentTypeFilter` | string[] |  |  | Employment Type (deprecated, use AI Employment Type) — Deprecated in favor of AI Employment Type (aiEmploymentTypeFilter). Filter by raw, source-provided employment type. Values are country-specific and vary by job board. |
+| `EmploymentTypeFilter` | string[] |  |  | Employment Type (deprecated, use AI Employment Type) — Deprecated and removed on 22 February 2027. Use AI Employment Type (aiEmploymentTypeFilter) instead. Filter by raw, source-provided employment type. Values are country-specific and vary by job board. |
 | `aiHasSalary` | boolean |  |  | AI Has Salary (deprecated, use hasSalary) — Deprecated alias of hasSalary with the same functionality. Filter for jobs with salary information only. Set to false to include all jobs. Results include jobs that have either an AI enriched salary or a raw salary (discovered in the job posting schema). |
 
 ## Output

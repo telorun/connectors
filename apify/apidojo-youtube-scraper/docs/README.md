@@ -2,7 +2,7 @@
 
 # YouTube Scraper
 
-The Apify actor [`apidojo/youtube-scraper`](https://apify.com/apidojo/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.1104** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apidojo/youtube-scraper`](https://apify.com/apidojo/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.1112** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 YouTube scraper for videos, Shorts, channels, playlists and search results at $0.50 per 1,000 videos. Extract titles, views, likes, durations, publish dates, captions and channel details from YouTube URLs, handles or keywords.
 
