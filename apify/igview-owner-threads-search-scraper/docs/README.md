@@ -8,7 +8,7 @@ Powerful Meta Threads search scraper for posts and users. Filter by keywords or 
 
 ## Pricing
 
-Pay per event — Actor Start $0.02, result $0.02 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — result $0.02, Actor Start $0.02 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/igview-owner/threads-search-scraper) for current prices.
 

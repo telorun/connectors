@@ -2,7 +2,7 @@
 
 # Influencer Discovery Agent
 
-The Apify actor [`apify/influencer-discovery-agent`](https://apify.com/apify/influencer-discovery-agent) as typed Telo kinds, generated from its default build **0.0.11** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/influencer-discovery-agent`](https://apify.com/apify/influencer-discovery-agent) as typed Telo kinds, generated from its default build **0.0.16** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Find perfect TikTok influencers using AI. Analyze engagement, brand alignment, and get collaboration recommendations. Describe your ideal creator and get the best matches for maximum ROI.
 

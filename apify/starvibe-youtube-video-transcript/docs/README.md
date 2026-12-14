@@ -2,7 +2,7 @@
 
 # YouTube Video Transcript
 
-The Apify actor [`starvibe/youtube-video-transcript`](https://apify.com/starvibe/youtube-video-transcript) as typed Telo kinds, generated from its default build **0.0.94** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`starvibe/youtube-video-transcript`](https://apify.com/starvibe/youtube-video-transcript) as typed Telo kinds, generated from its default build **0.0.98** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This Apify Actor extracts full transcripts (with timestamps) and metadata from YouTube videos, including title, description, upload date, views, likes, channel info, and duration
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/starvibe-youtube-video-transcript@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/starvibe-youtube-video-transcript@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -50,12 +50,12 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `youtube_url` | string |  |  | YouTube Video URL — Enter a valid YouTube video URL (e.g., https://www.youtube.com/watch?v=video_id, https://youtu.be/video_id, or https://www.youtube.com/shorts/video_id). Use this for fetching a single video, paired with 'language' for transcript. Do not combine with channel filtering fields. |
-| `language` | string |  |  | Transcript language (ISO 639-1) — Language of the subtitles in ISO 639-1 format, e.g., `en`, `fr`. Applicable to both youtube_url and channel_url. Leave blank for default language. |
-| `channel_url` | string |  |  | YouTube Channel URL — Enter a valid YouTube channel URL (e.g., https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx or https://www.youtube.com/@channelhandle). Use this to fetch videos from the channel, paired with 'max_videos', 'start_date', and 'end_date' for limiting and filtering results. |
+| `youtube_url` | string |  |  | YouTube Video URL — Enter a valid YouTube video URL: watch (https://www.youtube.com/watch?v=VIDEO_ID), short link (https://youtu.be/VIDEO_ID), Shorts (/shorts/VIDEO_ID), live (/live/VIDEO_ID) or embed links. m.youtube.com and music.youtube.com links work too. Use this for fetching a single video, pa |
+| `language` | string |  |  | Transcript language (ISO 639-1) — Language of the subtitles in ISO 639-1 format, e.g., `en`, `fr`. Applicable to both youtube_url and channel_url. Leave blank for the video's original language. |
+| `channel_url` | string |  |  | YouTube Channel URL — Enter a valid YouTube channel URL: https://www.youtube.com/@handle, https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx, /c/customname or /user/name. Links to a channel tab such as https://www.youtube.com/@handle/videos also work. Use this to fetch videos from the channel, |
 | `max_videos` | integer |  | `10` | Max Videos to Fetch — Maximum number of videos to fetch from the channel (optional, default: 10, range: 1 to 200). Only applicable and used with channel_url; ignored for youtube_url. Combine with start_date/end_date for filtered results. |
-| `start_date` | string |  |  | Start Date — Start date for filtering videos by upload date (format: YYYY-MM-DD or ISO 8601, optional). Only applicable and used with channel_url; ignored for youtube_url. Videos uploaded on or after this date will be fetched. |
-| `end_date` | string |  |  | End Date — End date for filtering videos by upload date (format: YYYY-MM-DD or ISO 8601, optional). Only applicable and used with channel_url; ignored for youtube_url. Videos uploaded on or before this date will be fetched. |
+| `start_date` | string |  |  | Start Date — Start date for filtering videos by upload date (format: YYYY-MM-DD or ISO 8601 such as 2024-01-31T18:00:00+07:00; times are converted to UTC; optional). Only applicable and used with channel_url; ignored for youtube_url. Videos uploaded on or after this date will be fetched. |
+| `end_date` | string |  |  | End Date — End date for filtering videos by upload date (format: YYYY-MM-DD or ISO 8601 such as 2024-01-31T18:00:00+07:00; times are converted to UTC; optional). Only applicable and used with channel_url; ignored for youtube_url. Videos uploaded on or before this date will be fetched. Must not be ea |
 | `include_transcript_text` | boolean |  | `false` | Include Transcript (w/o timestamps) — Include the full transcript as a plain string without timestamps (transcript_text field). Default is off to reduce response size. Enable this if you need the transcript as a single text block. |
 
 ## Output
@@ -84,7 +84,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `geo_restrict` | object \| null | Geographic restrictions for the video |
 | `status` | string \| null | Status of the video retrieval process |
 | `message` | string \| null | Message describing the result of the video retrieval |
-| `available_languages` | array \| null | Available languages for the transcript |
+| `available_languages` | array \| null | Available languages for the transcript; null when the list is not available |
 | `selected_language` | string \| null | Selected language for the transcript |
 | `is_auto_generated` | boolean \| null | Whether the transcript is auto-generated |
 | `description` | string \| null | Description of the video |

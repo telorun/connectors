@@ -2,13 +2,13 @@
 
 # Reddit Scraper Lite
 
-The Apify actor [`trudax/reddit-scraper-lite`](https://apify.com/trudax/reddit-scraper-lite) as typed Telo kinds, generated from its default build **6.3.2** (module version **5.11.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`trudax/reddit-scraper-lite`](https://apify.com/trudax/reddit-scraper-lite) as typed Telo kinds, generated from its default build **6.4.3** (module version **5.11.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Pay-per-result Reddit web scraper that crawls posts, comments, communities, and users. Limit web scraping to a set number of posts or items, and extract all data into a dataset in multiple formats.
 
 ## Pricing
 
-Pay per event — Result stored $0.004, Actor start per 1 GB $0.02 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — Result stored $0.0018 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/trudax/reddit-scraper-lite) for current prices.
 

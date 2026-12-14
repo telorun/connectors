@@ -2,7 +2,7 @@
 
 # Linkedin Jobs Scraper
 
-The Apify actor [`worldunboxer/rapid-linkedin-scraper`](https://apify.com/worldunboxer/rapid-linkedin-scraper) as typed Telo kinds, generated from its default build **1.2.161** (module version **1.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`worldunboxer/rapid-linkedin-scraper`](https://apify.com/worldunboxer/rapid-linkedin-scraper) as typed Telo kinds, generated from its default build **1.2.164** (module version **1.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape LinkedIn jobs with powerful search and advanced filters using keywords, search URLs and locations.🔥$0.10/1K jobs. Extract job listing, full job details, and company details directly from LinkedIn job search results.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/worldunboxer-rapid-linkedin-scraper@1.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/worldunboxer-rapid-linkedin-scraper@1.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -52,8 +52,8 @@ The actor accepts fields beyond these.
 | --- | --- | --- | --- | --- |
 | `jobs_titles` | array |  |  | Job Titles / Keywords — Job titles to search for (e.g., 'Software Engineer', 'Data Scientist'). The scraper runs a search for each title and merges the results. |
 | `location` | string |  |  | Location — Enter a broad location (e.g., 'Worldwide', 'Europe', 'Canada') or a full search string (e.g., 'San Francisco, CA'). |
-| `include_job_details` | boolean |  | `true` | Include Full Job Details (+ $0.25/1k jobs) — Open each job's page to add the full description, seniority, employment type, industries, applicants, salary, Easy Apply and, when LinkedIn shows one, the job poster (name, headline, photo and profile link). Turn it off for a cheaper and faster run with l |
-| `include_full_company_details` | boolean |  | `false` | Include Full Company Details (+ $0.75/1k jobs) — Open the page of the company, showcase page or school that posted each job and add its details: followers, industry, size, website, description, headquarters, founded year, specialties, locations, similar and affiliated pages, recent posts, products a |
+| `include_job_details` | boolean |  | `true` | Include Full Job Details ($) — Open each job's page to add the full description, seniority, employment type, industries, applicants, salary, Easy Apply and, when LinkedIn shows one, the job poster (name, headline, photo and profile link). Turn it off for a cheaper and faster run with listing data on |
+| `include_full_company_details` | boolean |  | `false` | Include Full Company Details ($) — Open the page of the company, showcase page or school that posted each job and add its details: followers, industry, size, website, description, headquarters, founded year, specialties, locations, similar and affiliated pages, recent posts, products and a sample of |
 | `posted_within` | string |  |  | Job Posting Time — Only return jobs posted within this period. To use a custom time window, leave this field unset. |
 | `easy_apply` | boolean |  | `false` | Easy Apply Only — Filter for jobs with simplified application |
 | `early_applicant_only` | boolean |  | `false` | Early Applicant Only — Only jobs LinkedIn marks "Be an early applicant" |
@@ -67,7 +67,7 @@ The actor accepts fields beyond these.
 | `boolean_search_strings` | array |  |  | Boolean Search Strings — Optional. Search with AND, OR, NOT, quotes and parentheses, e.g. '(Data Engineer OR Analytics Engineer) AND Python NOT Intern'. Write operators in capitals; '-word' also means NOT. Works alongside Job Titles / Keywords and uses the same location and filters. LinkedIn applies |
 | `geo_ids` | array |  |  | Location IDs — Optional. LinkedIn location IDs (numbers, e.g. '101389470') to search directly, without looking up a name. An ID can be a city, region or country. Combined with 'Cities': the places from both lists are searched, each on its own. A location's ID is the number after 'geoId=' in the addr |
 | `company_ids` | array |  |  | Company IDs — Optional. LinkedIn company IDs (numbers, e.g. '1337') to search directly, without looking up a name. Combined with 'Company Names': the companies from both lists are searched. A company's ID is the number after 'f_C=' in the address of a LinkedIn jobs search filtered by that company. |
-| `exclude_job_ids` | array |  |  | Exclude Job IDs — Optional. LinkedIn job IDs (numbers, e.g. '4419969671') to leave out. These jobs are skipped entirely: not returned, and not charged. Pass the job IDs of a previous run to receive only new jobs. |
+| `exclude_job_ids` | array |  |  | Exclude Job IDs — Optional. LinkedIn job IDs (numbers, e.g. '4419969671') to leave out. These jobs are not returned. Pass the job IDs of a previous run to receive only new jobs. +$0.1/1k excluded jobs. |
 | `job_post_time` | string |  |  | Custom Job Post Time — Optional custom posting window, used only when 'Job Posting Time' is not set. Enter the time in seconds as a positive whole number (e.g., 86400 for 1 day, 172800 for 2 days). |
 
 ## Output

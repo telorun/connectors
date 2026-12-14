@@ -2,7 +2,7 @@
 
 # Reddit Scraper - Posts, Comments, Search & Subreddits
 
-The Apify actor [`harshmaur/reddit-scraper`](https://apify.com/harshmaur/reddit-scraper) as typed Telo kinds, generated from its default build **0.0.827** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`harshmaur/reddit-scraper`](https://apify.com/harshmaur/reddit-scraper) as typed Telo kinds, generated from its default build **0.0.850** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Reddit posts, comments, subreddits, user profiles, and keyword search results - no API key, no rate limits, no login or session cookies, no RSS. Full comment threads, 60+ fields per post, media and galleries. Works with all AI Agents, MCP, n8n, Make, Zapier and more.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/harshmaur-reddit-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/harshmaur-reddit-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -59,6 +59,8 @@ Only these fields are accepted — `telo check` rejects any other.
 | `searchTime` | string |  | `"all"` | Time range — Limit keyword search results to posts from a specific time window. Only applies to Search Keywords. |
 | `startUrls` | array |  | `[]` | Reddit URLs — posts, comments, profiles, or search pages — Add one or more Reddit URLs to scrape directly. Supports post URLs, subreddit URLs, user profile URLs, and search page URLs. The Search Keywords options above (sort, time, community filter) do NOT apply to these URLs. |
 | `subredditUrls` | array |  | `[]` | Subreddits — names or community links only (not post links) — Subreddits to scrape in full. Enter subreddit names or links — e.g. `AskReddit`, `r/AskReddit`, or `https://www.reddit.com/r/AskReddit/`. This collects far more posts per subreddit than a standard scrape. It uses more requests, so runs ta |
+| `subredditSort` | string |  | `""` | Subreddit post order — Sort order for the subreddits listed above. Choose Top and a time range to get, for example, the top posts of the week. Leave empty to scrape the full subreddit (every sort combined, the most posts). A link that already has a sort, such as r/python/new, keeps its own sort. Doe |
+| `subredditTime` | string |  | `""` | Time range for Top — Only used when the sort is Top. Picks the period for the top posts: past hour, day, week, month, year or all time. Leave empty for all time. |
 | `aiAnalysis` | boolean |  | `false` | AI Analysis — sentiment, intent, emotion, entities, content category — Adds AI-judged fields to posts and comments: `sentimentLabel` (positive / negative / neutral / mixed / uncertain), `sentimentScore` (-1 to 1), `intent` (question, seeking_recommendation, complaint, praise, purchase_intent, compar |
 | `wantsHelp` | boolean |  | `false` | Asking for a tool, recommendation, or someone to help — Adds `aiFlags.wantsHelp` (true/false) to every analyzed post and comment: true when the author is looking for a product, service, or person to solve their problem — the classic lead signal. Billed as one `custom_label` event per result ($0.10 p |
 | `isOwner` | boolean |  | `false` | Author owns or runs a business — Adds `aiFlags.isOwner` (true/false) to every analyzed post and comment: true when the author founded, owns, or operates a business (not a customer or employee). Billed as one `custom_label` event per result ($0.10 per 1,000). |
@@ -69,17 +71,17 @@ Only these fields are accepted — `telo check` rejects any other.
 | `willingToPay` | boolean |  | `false` | Mentions a budget or willingness to pay — Adds `aiFlags.willingToPay` (true/false) to every analyzed post and comment: true when the author names a budget, asks for a quote, or says they would pay. Billed as one `custom_label` event per result ($0.10 per 1,000). |
 | `painPoint` | boolean |  | `false` | Extract the specific problem or frustration (short phrase) — Adds `aiFlags.painPoint` (text) to every analyzed post and comment: the problem or unmet need in under 15 words, or none. Billed as one `custom_label` event per result ($0.10 per 1,000). |
 | `competitor` | boolean |  | `false` | Extract the competing product or brand named — Adds `aiFlags.competitor` (text) to every analyzed post and comment: the competing product, brand, or tool mentioned, or none. Billed as one `custom_label` event per result ($0.10 per 1,000). |
+| `maxPostsCount` | integer |  | `50` | Max posts per keyword / per URL — Maximum posts saved for EACH search keyword and EACH Reddit URL: 5 keywords × 50 = up to 250 posts. Full Subreddit Scrape uses this as one total. Each saved post is a billed result. Reddit search returns up to about 2,000 posts for a busy keyword; use Full Subreddit |
 | `postedAfter` | string |  |  | Posts created on or after — Only keep posts created on or after this date (00:00 UTC), or within a relative period counted back from the run start, e.g. '1 day' for a daily schedule or '7 days' for a weekly one. When set, results are fetched newest-first (sort=new) and the search Time range is ignor |
 | `postedBefore` | string |  |  | Posts created on or before — Only keep posts created on or before this date (the end of that day, 23:59:59 UTC). A relative value such as '1 day' keeps only posts at least one day old. |
+| `includeNSFW` | boolean |  | `false` | Include NSFW (18+) content — Include posts marked as Not Safe For Work in results. Applies to both Search Keywords and Direct URLs. |
+| `onlyWithFlair` | boolean |  | `false` | Only posts that have a flair — When enabled, drop posts with no flair and keep only those that have a flair assigned. Applies to Search Keywords, subreddit URLs, the Full Subreddit Scrape, and user profiles. |
+| `maxCommunitiesCount` | integer |  | `2` | Max communities — Maximum communities returned from keyword search (when 'Search for communities' is enabled). |
+| `crawlCommentsPerPost` | boolean |  | `false` | Scrape comments for each post (slower, much more data) — When enabled, comments will be collected for every post found from both Search Keywords and Direct URLs. This significantly increases run time and data output. Each comment is a billed result: 50 posts × 200 comments can be 10,000 results. |
+| `maxCommentsPerPost` | integer |  | `200` | Max comments per post — Maximum comments to scrape per individual post (when 'Scrape comments for each post' is enabled). Each comment is a billed result: 50 posts × 200 comments can be 10,000 results. |
+| `maxCommentsCount` | integer |  | `400` | Max search comments (keyword search only) — Maximum comments returned per search keyword (when 'Search for comments' is enabled). Does not affect per-post comment scraping. |
 | `commentedAfter` | string |  |  | Comments created on or after — Only keep comments created on or after this date (UTC), or within a relative period such as '1 day' for a daily schedule. Applies when comments are collected (comment search, or 'Scrape comments for each post'). |
 | `commentedBefore` | string |  |  | Comments created on or before (YYYY-MM-DD) — Only keep comments created on or before this date (UTC). |
-| `onlyWithFlair` | boolean |  | `false` | Only posts that have a flair — When enabled, drop posts with no flair and keep only those that have a flair assigned. Applies to Search Keywords, subreddit URLs, the Full Subreddit Scrape, and user profiles. |
-| `crawlCommentsPerPost` | boolean |  | `false` | Scrape comments for each post (slower, much more data) — When enabled, comments will be collected for every post found from both Search Keywords and Direct URLs. This significantly increases run time and data output. Each comment is a billed result: 50 posts × 200 comments can be 10,000 results. |
-| `includeNSFW` | boolean |  | `false` | Include NSFW (18+) content — Include posts marked as Not Safe For Work in results. Applies to both Search Keywords and Direct URLs. |
-| `maxPostsCount` | integer |  | `50` | Max posts per keyword / per URL — Maximum posts saved for EACH search keyword and EACH Reddit URL: 5 keywords × 50 = up to 250 posts. Full Subreddit Scrape uses this as one total. Each saved post is a billed result. Reddit search returns up to about 2,000 posts for a busy keyword; use Full Subreddit |
-| `maxCommentsCount` | integer |  | `400` | Max search comments (keyword search only) — Maximum comments returned per search keyword (when 'Search for comments' is enabled). Does not affect per-post comment scraping. |
-| `maxCommentsPerPost` | integer |  | `200` | Max comments per post — Maximum comments to scrape per individual post (when 'Scrape comments for each post' is enabled). Each comment is a billed result: 50 posts × 200 comments can be 10,000 results. |
-| `maxCommunitiesCount` | integer |  | `2` | Max communities — Maximum communities returned from keyword search (when 'Search for communities' is enabled). |
 | `customLabels` | object |  | `{}` | Custom AI labels — write your own questions (JSON, up to 5) — Define your own labels as `{"label_name": "plain-language instruction"}` and the AI evaluates each one on every analyzed post and comment, returning them under `customLabels` on each result. Example: `{"mentions_pricing": "true if the tex |
 | `mcpConnector` | string |  |  | Send results to an app (MCP connector) — Pick an authorized MCP connector (Slack, Notion, GitHub, Airtable, Supabase, …) to receive the scraped posts. This is the recommended, secure path — your credentials stay in Apify and are never exposed to this actor (Apify's proxy injects them). Leave empty t |
 | `mcpMode` | string |  | `"perPost"` | Delivery mode — perPost: send one message/record per scraped post. summary: send a single digest of the whole run. |
@@ -92,6 +94,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `mcpMaxItems` | integer |  | `50` | Max posts to send — Safety cap on how many posts are piped to the connector per run (perPost mode). Protects against flooding the destination. |
 | `mcpServerUrl` | string |  |  | MCP server URL (dev / diagnostic) — Advanced/testing only. Connect directly to a raw MCP server URL, bypassing the MCP Connector above. For real use prefer a connector — with a connector your credentials stay in Apify and are never seen by this actor. When set, this overrides the connector. |
 | `mcpServerToken` | string |  |  | MCP server token (dev / diagnostic) — Bearer token for the dev MCP server URL above. Note: a token entered here IS visible to the actor at runtime — for production use an MCP Connector instead, so credentials never leave Apify. Ignored unless the URL is set. |
+| `outputFormat` | string[] |  | `[]` | AI file formats — Also save the results as AI-ready files. Tick one or both. Your dataset rows stay the same. JSONL fine-tune: one chat example per post in the messages format (system, user, assistant). The post is the user message and its best comment thread gives the replies. Use it for supervised |
 
 ## Output
 

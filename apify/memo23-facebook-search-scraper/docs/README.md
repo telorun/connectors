@@ -2,7 +2,7 @@
 
 # Facebook Search Scraper — People, Pages, Posts & More
 
-The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.93** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.96** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 The most complete Facebook search: people, pages, places, events, posts, videos and top — in one actor, no login and no cookies. Get names, URLs, profile pictures, verified badges, event dates, and post text with authors. Auto-paginates across results. Export to JSON, CSV or Excel.
 

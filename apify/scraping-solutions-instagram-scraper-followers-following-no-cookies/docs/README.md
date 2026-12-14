@@ -2,7 +2,7 @@
 
 # Instagram Followers/Following Scraper | No Login | No Cookies
 
-The Apify actor [`scraping_solutions/instagram-scraper-followers-following-no-cookies`](https://apify.com/scraping_solutions/instagram-scraper-followers-following-no-cookies) as typed Telo kinds, generated from its default build **0.0.98** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`scraping_solutions/instagram-scraper-followers-following-no-cookies`](https://apify.com/scraping_solutions/instagram-scraper-followers-following-no-cookies) as typed Telo kinds, generated from its default build **0.0.102** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Download Instagram followers or following from any public account. No login, no cookies required. Supports multiple usernames, auto-pagination, and continuation tokens for large exports. Export to JSON, CSV, Excel. Perfect for lead generation, influencer research, and competitor analysis.
 

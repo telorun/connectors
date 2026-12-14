@@ -2,7 +2,7 @@
 
 # Search Threads By Keywords
 
-The Apify actor [`watcher.data/search-threads-by-keywords`](https://apify.com/watcher.data/search-threads-by-keywords) as typed Telo kinds, generated from its default build **0.0.32** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`watcher.data/search-threads-by-keywords`](https://apify.com/watcher.data/search-threads-by-keywords) as typed Telo kinds, generated from its default build **0.0.34** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Fast and reliable scraper for searching posts on Threads by Meta. Perfect for social media monitoring, research, and business intelligence.
 
