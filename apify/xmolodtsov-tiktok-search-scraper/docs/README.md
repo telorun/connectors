@@ -8,7 +8,7 @@ Scrape TikTok search results by keyword or hashtag and discover creators. Pay on
 
 ## Pricing
 
-Pay per event — TikTok post $0.0003, Add-on: comment $0.001, Add-on: author profile $0.00075 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — TikTok post $0.0003, Add-on: comment $0.001, Add-on: author profile $0.00075, Add-on: transcript $0.001, Add-on: video download (540p) $0.0025, Add-on: video download (720p) $0.003, Add-on: video download (1080p) $0.0051, Creator search result $0.0045, Country targeting $0.0010400000000000001, Popularity filter $0.0010400000000000001, Server-side most-liked sorting $0.0010400000000000001 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/xmolodtsov/tiktok-search-scraper) for current prices.
 

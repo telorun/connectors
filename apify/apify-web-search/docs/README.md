@@ -2,13 +2,13 @@
 
 # Web Search
 
-The Apify actor [`apify/web-search`](https://apify.com/apify/web-search) as typed Telo kinds, generated from its default build **0.0.31** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/web-search`](https://apify.com/apify/web-search) as typed Telo kinds, generated from its default build **0.0.44** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Search the web and get organic results as JSON with title, URL, snippet, and position. You can filter by date, country, language, and domain. The Actor provides a real-time API.
 
 ## Pricing
 
-Pay per event — Google Search Result $0.005, Actor Start $0.00005, DuckDuckGo Search Result $0.005 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — Google Search result $0.005, DuckDuckGo Search result $0.005, Actor Start $0.00005 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/apify/web-search) for current prices.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-web-search@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-web-search@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -52,8 +52,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `query` | string | yes |  | Search query — Operators like site: pass through unchecked. Use allowedDomains and blockedDomains to enforce domain filters, and dateFrom and dateTo for dates. |
-| `provider` | string |  | `"google"` | Provider — Google is the default search engine, supports location, and returns the most data. DuckDuckGo has no location, covers fewer countries, and fills fewer fields. Use it for a second, independent ranking, or when Google finds nothing. Each search is charged separately. |
-| `maxResults` | integer |  |  | Maximum results — Maximum number of organic results to return. Leave it empty to get every result on the page. You get fewer when the page has fewer, or when domain filters remove some. |
+| `provider` | string |  | `"auto"` | Provider — Auto is the default and picks the engine for each search. Google supports location and returns the most data. DuckDuckGo has no location, covers fewer countries, and fills fewer fields. Use it for a second, independent ranking, or when Google finds nothing. Each search is charged as the e |
 | `languageCode` | string |  | `"en"` | Language code — ISO 639-1 code with an optional region suffix, like "en", "de", or "pt-BR". See https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes. Google uses it to localize the interface and bias ranking, without translating or strictly filtering results. DuckDuckGo picks the matching re |
 | `countryCode` | string |  | `"US"` | Country code — ISO 3166-1 alpha-2 code, like "US", "DE", or "CZ". The search runs as if you were in that country, changing result order and which local businesses appear. Google queries that country's domain (google.de for "DE"). DuckDuckGo picks the matching region, preferring the languageCode vari |
 | `location` | string |  |  | Location — A place name, most specific first, like "Paris, Ile-de-France, France". Google treats it as your location for local and "near me" results. It doesn't filter pages. It's best-effort and not validated: Google may ignore places it can't resolve. Using it with DuckDuckGo returns INVALID_PARAM |
@@ -61,6 +60,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `dateTo` | string |  |  | Date to — The latest publication date to include. Best-effort. See the README. |
 | `allowedDomains` | string[] |  |  | Allowed domains — Return only results from these domains. You can list up to 10 domains. A domain matches itself and its subdomains, so "wikipedia.org" covers "en.wikipedia.org". A top-level domain like "gov" matches every domain under it. Examples: "wikipedia.org", "docs.python.org", "gov". |
 | `blockedDomains` | string[] |  |  | Blocked domains — Exclude results from these domains. You can list up to 10 domains. Matching works like allowedDomains, including subdomains and top-level domains. Examples: "pinterest.com", "reddit.com", "ru". |
+| `resolveRedirectUrls` | boolean |  |  | Resolve redirect URLs — Google only. Google often returns a result as a redirect link like "https://www.google.com/goto?url=..." instead of the destination URL. Fetching such a link leads to the destination page, and for callers that come through MCP the response gets an "agentHint" field that says  |
 
 ## Output
 

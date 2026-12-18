@@ -2,7 +2,7 @@
 
 # Airbnb Scraper
 
-The Apify actor [`tri_angle/airbnb-scraper`](https://apify.com/tri_angle/airbnb-scraper) as typed Telo kinds, generated from its default build **0.0.104** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`tri_angle/airbnb-scraper`](https://apify.com/tri_angle/airbnb-scraper) as typed Telo kinds, generated from its default build **0.0.105** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Airbnb rentals in your chosen destinations. Extract descriptions, locations, prices per night, ratings, reviews count, host details, amenities and more. Download scraped data in various formats including HTML, JSON and Excel.
 

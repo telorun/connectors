@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-14
+### Changed
+* Regenerated from build 0.0.180 of the Apify actor `apify/e-commerce-scraping-tool` (was 0.4.0).
+
 ## 0.4.0 - 2026-11-30
 ### Changed
 * Regenerated from build 0.0.176 of the Apify actor `apify/e-commerce-scraping-tool` (was 0.3.0).

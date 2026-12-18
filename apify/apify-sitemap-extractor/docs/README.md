@@ -2,7 +2,7 @@
 
 # Sitemap Extractor
 
-The Apify actor [`apify/sitemap-extractor`](https://apify.com/apify/sitemap-extractor) as typed Telo kinds, generated from its default build **0.1.32** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/sitemap-extractor`](https://apify.com/apify/sitemap-extractor) as typed Telo kinds, generated from its default build **0.1.34** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This Apify Actor extracts all URLs from a website's sitemaps and checks their status codes via lightweight HTTP requests. It provides a clean list of valid links, acting as an ideal pre-processor to ensure your larger crawling projects target only active URLs.
 

@@ -2,7 +2,7 @@
 
 # LinkedIn Company Details Scraper (No Cookies)
 
-The Apify actor [`harvestapi/linkedin-company`](https://apify.com/harvestapi/linkedin-company) as typed Telo kinds, generated from its default build **0.0.48** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`harvestapi/linkedin-company`](https://apify.com/harvestapi/linkedin-company) as typed Telo kinds, generated from its default build **0.0.49** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract detailed information from LinkedIn Companies such as company name, address, phone numbers, website, employee count, and more. Find LinkedIn company URLs by name in Bulk. No cookies or account required.
 

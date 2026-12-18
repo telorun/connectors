@@ -2,7 +2,7 @@
 
 # TikTok Profile Scraper
 
-The Apify actor [`clockworks/tiktok-profile-scraper`](https://apify.com/clockworks/tiktok-profile-scraper) as typed Telo kinds, generated from its default build **0.0.533** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`clockworks/tiktok-profile-scraper`](https://apify.com/clockworks/tiktok-profile-scraper) as typed Telo kinds, generated from its default build **0.0.542** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract data from TikTok profiles and videos they post. Get TikTok profile data, URLs, numbers of shares, followers, comments, hearts, video and music metadata. Export scraped data, run the scraper via API, schedule and monitor runs or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/clockworks-tiktok-profile-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/clockworks-tiktok-profile-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -107,6 +107,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `isPinned` | boolean \| null | Whether the video is pinned to the author's profile |
 | `isSponsored` | boolean \| null | Whether the video contains sponsored content |
 | `hasTikTokShopProduct` | boolean \| null | Whether the video has a TikTok Shop product attached. Only meaningful when present: an omitted value means we could not determine it, not that the video has no product. Search results are the case where TikTok often does not expose the signal. |
+| `isAiGenerated` | boolean \| null | Whether the video has been labelled for AI-generated content |
 | `commentsDatasetUrl` | string \| null | URL to the dataset containing comments for this video, if collected separately |
 | `input` | string \| null | Original input value used to find this video |
 | `url` | string \| null | URL associated with an error result |

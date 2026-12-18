@@ -2,7 +2,7 @@
 
 # Advanced Search TikTok API (free-watermark videos)
 
-The Apify actor [`novi/advanced-search-tiktok-api`](https://apify.com/novi/advanced-search-tiktok-api) as typed Telo kinds, generated from its default build **0.1.86** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`novi/advanced-search-tiktok-api`](https://apify.com/novi/advanced-search-tiktok-api) as typed Telo kinds, generated from its default build **0.1.88** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 TikTok Search Scraper - Explore, discover, and analyze TikTok content with ease. Gain valuable insights and optimize your marketing efforts. Provides no-watermark download link.
 

@@ -2,7 +2,7 @@
 
 # Posts Search Scraper for LinkedIn | No Cookies
 
-The Apify actor [`apimaestro/linkedin-posts-search-scraper-no-cookies`](https://apify.com/apimaestro/linkedin-posts-search-scraper-no-cookies) as typed Telo kinds, generated from its default build **0.1.46** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apimaestro/linkedin-posts-search-scraper-no-cookies`](https://apify.com/apimaestro/linkedin-posts-search-scraper-no-cookies) as typed Telo kinds, generated from its default build **0.1.47** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape LinkedIn posts by keyword without login. Get post content, reactions, author details, and media. Sort by relevance or date. Perfect for research, analysis, and monitoring trends.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-14
+### Changed
+* Regenerated from build 0.0.44 of the Apify actor `apify/web-search` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.30 of the Apify actor `apify/web-search` (was 0.2.0).

@@ -2,7 +2,7 @@
 
 # Snowflake (apify/snowflake)
 
-The Apify actor [`apify/snowflake-apify-snowflake`](https://apify.com/apify/snowflake-apify-snowflake) as typed Telo kinds, generated from its default build **0.0.2** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/snowflake-apify-snowflake`](https://apify.com/apify/snowflake-apify-snowflake) as typed Telo kinds, generated from its default build **0.0.3** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Imports any Apify dataset into a Snowflake table with append or create modes. Supports custom column mapping, automatic table creation with schema inference, batching, resumable imports, and programmatic access token (PAT) authentication. Works standalone or as an Actor-to-Actor integration.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-snowflake-apify-snowflake@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-snowflake-apify-snowflake@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -59,6 +59,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `importMode` | string | yes | `"append"` | Import mode — Both options add rows and never replace data. Create new table (`create_new`) also creates a missing table. |
 | `destination` | object | yes |  | Destination table — Snowflake table to write into. With Exact names on, matching is case-sensitive. Names are uppercase by default. To check, run a `SHOW` command. Browse what you can access in Snowsight's Databases explorer, Snowflake's web interface. |
 | `columnMapping` | object[] |  | `[]` | Column mapping — Import only these fields, under these column names, in either mode. Leave empty to import every field in the first 5,000 rows. A source field missing from the dataset imports as an empty column. |
+| `importedAtColumn` | string |  |  | Import timestamp column — Column to stamp with the time of this run, in UTC. Every row from one run gets the same value, so you can filter to the latest run or build incremental models. With Create new table, the column is created with the table as `TIMESTAMP_LTZ`. With Insert into existing table, t |
 | `quoteIdentifiers` | boolean |  | `true` | Exact names — When on, database, schema, table, and column names keep their case and special characters. Names must match exactly. Names with lowercase letters, spaces, or special characters need double quotes in queries. When off, names are uppercase and unquoted, and column names can only use lett |
 
 ## Output

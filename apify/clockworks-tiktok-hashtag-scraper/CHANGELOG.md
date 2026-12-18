@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-14
+### Changed
+* Regenerated from build 0.0.526 of the Apify actor `clockworks/tiktok-hashtag-scraper` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.516 of the Apify actor `clockworks/tiktok-hashtag-scraper` (was 0.2.0).
