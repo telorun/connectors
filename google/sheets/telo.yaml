@@ -13,10 +13,10 @@ metadata:
     the google/auth and http-client modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.88.0" }
+requires: { telo: ">=0.96.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.25.1#sha256-yODGL4HqbynR4aaPrcN1I2RIsmNBDn3ciL1uobA8nqA
+  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
 exports:
   kinds:
     - GoogleSheetsClient

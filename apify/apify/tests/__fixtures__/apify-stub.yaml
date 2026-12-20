@@ -20,7 +20,7 @@ metadata:
       POST /v2/acts/acme~broken/run-sync-get-dataset-items — HTTP 400, the way
                                         Apify reports a failed synchronous run
 imports:
-  Server: oci://ghcr.io/telorun/http-server@0.46.0#sha256-fUX2g5GkhkLTptgJBKpZX5tBcPIUtrc7eKNRnfofUtI
+  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
 exports:
   resources:
     - api
@@ -88,7 +88,7 @@ routes:
           application/json:
             body:
               data:
-                id: !cel "request.path.split('?')[0].split('/')[3] == 'acme~broken' || dyn(result.body).?query.orValue('') == 'fail' ? 'broken' : 't' + string(nowMillis())"
+                id: !cel "request.path.split('?')[0].split('/')[3] == 'acme~broken' || dyn(result.body).?query.orValue('') == 'fail' ? 'broken' : 't' + string((int(clock.now) * 1000 + clock.now.getMilliseconds()))"
                 status: READY
                 defaultDatasetId: !cel "'ds-' + request.path.split('?')[0].split('/')[3]"
                 received: !cel "result"
@@ -108,7 +108,7 @@ routes:
                 id: !cel "request.path.split('?')[0].split('/')[3]"
                 status: !cel >-
                   request.path.split('?')[0].split('/')[3] == 'broken' ? 'FAILED' :
-                  nowMillis() - int(request.path.split('?')[0].split('/')[3].substring(1)) < 100 ? 'RUNNING' : 'SUCCEEDED'
+                  (int(clock.now) * 1000 + clock.now.getMilliseconds()) - int(request.path.split('?')[0].split('/')[3].substring(1)) < 100 ? 'RUNNING' : 'SUCCEEDED'
                 defaultDatasetId: !cel "'ds-' + request.path.split('?')[0].split('/')[3]"
                 received: !cel "result"
   - request: { method: POST, path: /v2/actor-runs/:runId/abort }

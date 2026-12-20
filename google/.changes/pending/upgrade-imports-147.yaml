@@ -1,0 +1,7 @@
+modules:
+  auth: Added
+  drive: Added
+  gmail: Added
+  sheets: Added
+  sign-in: Added
+body: "Upgrade standard-module imports to their latest versions (telo 0.147.0). The required telo floor rises to the measured minimum: auth and sheets >=0.96.0, gmail and sign-in >=0.147.0. No kind or field changes."

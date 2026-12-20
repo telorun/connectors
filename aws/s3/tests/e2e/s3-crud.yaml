@@ -10,8 +10,8 @@ metadata:
     docker-compose `storage` service; override via the `S3_*` env vars.
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.23.0#sha256-CT1vdPTra9haCPntji5sJG0qG_acnTaeYxg0roNgZGI
-  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.11.2#sha256-pyfbCDOILWCgCUznQGl6KY9XnmEdh9K8G1UcbrJWKJM
+  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.13.0#sha256-5SYX6XdyzLJHKlQ_09wjaTYMYuKXdsz9xXV3NUs-f4s
 variables:
   s3Endpoint:
     env: S3_ENDPOINT
@@ -40,11 +40,11 @@ targets:
 kind: S3.Bucket
 metadata:
   name: Store
-bucketName: "${{ variables.bucketName }}"
-endpoint: "${{ variables.s3Endpoint }}"
-forcePathStyle: "${{ variables.forcePathStyle }}"
-accessKeyId: "${{ secrets.accessKeyId }}"
-secretAccessKey: "${{ secrets.secretAccessKey }}"
+bucketName: !cel "variables.bucketName"
+endpoint: !cel "variables.s3Endpoint"
+forcePathStyle: !cel "variables.forcePathStyle"
+accessKeyId: !cel "secrets.accessKeyId"
+secretAccessKey: !cel "secrets.secretAccessKey"
 createIfMissing: true
 ---
 # Each S3 op is a top-level resource so its `bucketRef: !ref Store` slot is
@@ -86,11 +86,11 @@ steps:
   - name: decode
     invoke: { kind: PlainText.Decoder }
     inputs:
-      input: "${{ steps.get.result.output }}"
+      input: !cel "steps.get.result.output"
 
   - name: assertContent
     inputs:
-      text: "${{ steps.decode.result.text }}"
+      text: !cel "steps.decode.result.text"
     invoke:
       kind: Assert.Schema
       metadata: { name: AssertGetRoundTrip }
@@ -107,7 +107,7 @@ steps:
 
   - name: assertListed
     inputs:
-      keys: "${{ steps.listAfterPut.result.keys }}"
+      keys: !cel "steps.listAfterPut.result.keys"
     invoke:
       kind: Assert.Schema
       metadata: { name: AssertKeyListed }
@@ -131,7 +131,7 @@ steps:
 
   - name: assertGone
     inputs:
-      keys: "${{ steps.listAfterDelete.result.keys }}"
+      keys: !cel "steps.listAfterDelete.result.keys"
     invoke:
       kind: Assert.Schema
       metadata: { name: AssertKeyDeleted }

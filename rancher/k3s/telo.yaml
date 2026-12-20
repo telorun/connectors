@@ -14,7 +14,7 @@ metadata:
     control-plane option placed on an agent.
 requires: { telo: ">=0.128.0" }
 imports:
-  Shell: oci://ghcr.io/telorun/shell@0.13.3#sha256-AXRHgGrsKfJpClRdRpdA5KDPtgrBohQeJ1JJmKuJ_xg
+  Shell: oci://ghcr.io/telorun/shell@0.14.0#sha256-TqeKsYnZRbt8QrPgX2PrBLFsKu5A3HB8rBxbM53iilg
 exports:
   kinds:
     - Node

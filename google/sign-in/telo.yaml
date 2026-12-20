@@ -13,11 +13,11 @@ metadata:
   license: MIT
 requires:
   # `Telo.PublicUrl` is a kernel-declared need type from 0.118.0.
-  telo: ">=0.129.0"
+  telo: ">=0.147.0"
 imports:
   GoogleAuth: ../auth
-  OAuth: oci://ghcr.io/telorun/oauth-client@0.12.4#sha256-el2En4ab9VEkOuHfwfn8ES5VPv2SOpI5wL0_bfGHup0
-  Http: oci://ghcr.io/telorun/http-server@0.46.0#sha256-fUX2g5GkhkLTptgJBKpZX5tBcPIUtrc7eKNRnfofUtI
+  OAuth: oci://ghcr.io/telorun/oauth-client@0.14.0#sha256-pqUXovcUsGgTNRCWy-MQjTcNhuJLRxZ6SUuMZhAuu9o
+  Http: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
 # The address Google sends the browser back to. It lives in this library rather
 # than in google/auth because an address need must be forwarded by every
 # importer: on google/auth it would be forced on every Gmail, Drive and Sheets

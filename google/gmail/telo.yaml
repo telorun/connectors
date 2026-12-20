@@ -18,11 +18,11 @@ metadata:
     multipart modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.135.0" }
+requires: { telo: ">=0.147.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.25.1#sha256-yODGL4HqbynR4aaPrcN1I2RIsmNBDn3ciL1uobA8nqA
-  Multipart: oci://ghcr.io/telorun/multipart@0.5.1#sha256--OhpMFza_rR_wv4zycWaAF3kinh0Z_7jCxqYrYntoRc
+  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
+  Multipart: oci://ghcr.io/telorun/multipart@0.5.2#sha256-6W4QV3--q4nNE3FJK40HcBI2SXAzVKbYaCvOZhOd2-c
 exports:
   kinds:
     - GmailClient

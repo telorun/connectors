@@ -11,7 +11,7 @@ metadata:
     SQS, and direct / SDK invocations.
 imports:
   # Shared HTTP outcome + matcher schemas for HTTP-shaped handler kinds.
-  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.20.0#sha256-DbcU6CHXqdeDkJv7MXxtx23UwjgjLGBust8-OS8azK4
+  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.23.0#sha256-STiKbLDyg--lK8eXx5NH5zHtVEwjsRxa1IQrKIafX8M
 exports:
   kinds:
     - Handler

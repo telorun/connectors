@@ -12,7 +12,7 @@ metadata:
     the storage-neutral `Blob.Put`, `Blob.Get`, `Blob.Head` and `Blob.Delete`
     work against it unchanged.
 imports:
-  Blob: oci://ghcr.io/telorun/blob@0.2.3#sha256-w6nN0Ccr9ySjYmagNseiAbPO7kAvpEsSn7M-whg248k
+  Blob: oci://ghcr.io/telorun/blob@0.2.4#sha256-PTx-oftyWyFvIt8vq1kgBP5IaxFpcayC_-VMxzABZko
 exports:
   kinds:
     - Bucket

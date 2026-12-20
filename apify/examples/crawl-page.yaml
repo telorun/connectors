@@ -7,7 +7,7 @@ metadata:
     module) and prints its title and the start of its Markdown.
 imports:
   Crawler: ../apify-website-content-crawler
-  Console: oci://ghcr.io/telorun/console@0.19.6#sha256-VyoTKRcqFJDNAj1fqj1shTiapLN3VbZxYC1KGaAY5F4
+  Console: oci://ghcr.io/telorun/console@0.20.0#sha256-zX81WYpldhyd2iPN92iJqvbTj4UkNnONNPuJBlcwfzE
 secrets:
   apifyToken:
     env: APIFY_TOKEN
