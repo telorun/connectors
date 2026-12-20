@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-20
+### Added
+* Upgrade standard-module imports to their latest versions (telo 0.147.0). The required telo floor rises to the measured minimum: auth and sheets >=0.96.0, gmail and sign-in >=0.147.0. No kind or field changes.
+
 ## 0.5.0 - 2026-11-28
 ### Added
 * Upgraded standard-module imports to their latest published versions.

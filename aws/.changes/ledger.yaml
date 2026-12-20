@@ -3,18 +3,18 @@
 # `release verify` reconciles it against the registries.
 units:
   lambda:
-    version: 0.14.1
+    version: 0.15.0
     registry: oci://ghcr.io/telorun/aws
     layers:
       telo:
         .:
-          manifest: sha256-kBLZiRKs5ejOIvkigU6KdCxWoO8MfhurTug1cZImWf0
-          sbom: sha256-R3lB4l5WuU1lcZqHtWIvgZfn7cHa79B9kF8uE1LXPlQ
+          manifest: sha256-2_xWVF5__CVieJu6X5c9SBJUoUs5lFrm3sjABBO4hvI
+          sbom: sha256-TeBkVE4UkE9JvEkO58zAo6yvJYm-KUi2oMxDGFNjRSE
   s3:
-    version: 0.10.1
+    version: 0.11.0
     registry: oci://ghcr.io/telorun/aws
     layers:
       telo:
         .:
-          manifest: sha256-FGbrpotYErkMfSPwNmbBXU0f5nKU-EE3kBpk1OT1wLg
-          sbom: sha256-0sZQilB_3kI8JeHIdPt6Lp1TQuTrCF4ZXSTbMs8HN7A
+          manifest: sha256-lOEvnc3scyaOMWqkQnG3yYchM7tjGZTy_Jbt_rH_Q7Q
+          sbom: sha256-Mcgr59pnsaUp-6bxynUqGWBRLkWrPY2d6pV2V20WJT8

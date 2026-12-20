@@ -1,4 +1,0 @@
-modules:
-  s3: Added
-  lambda: Added
-body: "Upgrade standard-module imports to their latest versions (telo 0.147.0). No kind or field changes."

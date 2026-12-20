@@ -3,10 +3,10 @@
 # `release verify` reconciles it against the registries.
 units:
   apify:
-    version: 0.2.1
+    version: 0.3.0
     registry: oci://ghcr.io/telorun/apify
     layers:
       telo:
         .:
-          manifest: sha256-ePTD9aRfAabAa_1ceik7431s0SzMLFc23KV0iJqetZ4
-          sbom: sha256-9PFbouq4lp4n0Vk312FSrwCD6kNrJji3Y84fOYTePAQ
+          manifest: sha256-qFYHaYqyiyI2jEqqy6nZ09ZGZiGZz22kx-pd6hNRNdc
+          sbom: sha256-zp7Xl3aO2THJFGEUfakpHgYwU4Nrc8YFyyutf3qbEdg

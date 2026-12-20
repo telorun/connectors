@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 - 2026-12-20
+### Added
+* Upgrade standard-module imports to their latest versions (telo 0.147.0). No kind or field changes.
+
 ## 0.14.0 - 2026-11-28
 ### Added
 * Upgraded standard-module imports to their latest published versions.

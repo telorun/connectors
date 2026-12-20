@@ -3,10 +3,10 @@
 # `release verify` reconciles it against the registries.
 units:
   youtrack:
-    version: 0.5.1
+    version: 0.6.0
     registry: oci://ghcr.io/telorun/jetbrains
     layers:
       telo:
         .:
-          manifest: sha256--zs558cknrIqNwj8YxyvHIzQjR2R96USa5v6UJSyUZw
-          sbom: sha256-VQcMYPtWqejzMOLmLcruesqJejwZSLw5ZFUshZmR-tc
+          manifest: sha256--un3OZk8kl-150SAUPN9dE6g78_Xb0xy3-hq5K1KAyE
+          sbom: sha256-SVMN5Be9CgXK8WrP_viqjskoeijWs4C5VtS5819WWEU
