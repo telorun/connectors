@@ -13,8 +13,8 @@ imports:
     source: ../../sign-in
     needs:
       site: !ref site
-  Mem: oci://ghcr.io/telorun/kv-store-memory@0.8.3#sha256-p183toK3ilaEAcXujwcf1d0F5-eD6Eu_jVkAXX5EA7A
-  Server: oci://ghcr.io/telorun/http-server@0.46.0#sha256-fUX2g5GkhkLTptgJBKpZX5tBcPIUtrc7eKNRnfofUtI
+  Mem: oci://ghcr.io/telorun/kv-store-memory@0.8.4#sha256-TL-ZxM4Sz3a0ucmM5vBeQe0XDEyiAeSC1Mx4cdfniHM
+  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
 variables:
   googleClientId:
     env: GOOGLE_CLIENT_ID
@@ -27,6 +27,7 @@ ports:
   http:
     env: GOOGLE_SIGN_IN_PORT
     default: 8080
+    protocol: http
 needs:
   # Where Google sends the browser back: <GOOGLE_SIGN_IN_PUBLIC_URL>/auth/google/callback.
   site:

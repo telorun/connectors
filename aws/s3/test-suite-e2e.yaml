@@ -10,7 +10,7 @@ metadata:
     network path. Bring the backend up with `docker compose up -d storage`
     (which now publishes 9000) and run via `pnpm run test:e2e:s3`.
 imports:
-  Test: oci://ghcr.io/telorun/test@0.14.2#sha256-GzE4lsmvSNKt0MUwI2ZBTwLpF7lgAEDBJ33AwZK6fw8
+  Test: oci://ghcr.io/telorun/test@0.16.0#sha256-hTNQp0S6x2DLNc7P8xyy935BRp33gyIZHXpzWkjo-jQ
 targets:
   - !ref runAll
 ---

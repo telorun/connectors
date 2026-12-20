@@ -12,8 +12,8 @@ metadata:
     expiry, and contentType-on-get raise ERR_INVALID_INPUT.
 imports:
   S3: ../
-  JS: oci://ghcr.io/telorun/javascript@0.14.2#sha256-DDkoguHieiZwCQOEc3F8fTBv-Ouw5CDC8qM_WKs0ERQ
-  Assert: oci://ghcr.io/telorun/assert@0.23.0#sha256-CT1vdPTra9haCPntji5sJG0qG_acnTaeYxg0roNgZGI
+  JS: oci://ghcr.io/telorun/javascript@0.14.3#sha256-y5ImmpqTugeyF2R6JZrObCKK_0NWMY649CIPZ34fslw
+  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
 # The two negative cases feed their invalid values through variables: the
 # analyzer statically rejects an out-of-contract literal at a dispatch site, but
 # these tests exist to prove the RUNTIME raises ERR_INVALID_INPUT.
@@ -69,15 +69,15 @@ steps:
     invoke: !ref Share
   - name: Parse
     inputs:
-      url: "${{ steps.Sign.result.url }}"
+      url: !cel "steps.Sign.result.url"
     invoke: !ref ParseUrl
   - name: AssertUrl
     inputs:
-      host: "${{ steps.Parse.result.host }}"
-      path: "${{ steps.Parse.result.path }}"
-      expires: "${{ steps.Parse.result.expires }}"
-      hasSignature: "${{ steps.Parse.result.hasSignature }}"
-      accessKey: "${{ steps.Parse.result.accessKey }}"
+      host: !cel "steps.Parse.result.host"
+      path: !cel "steps.Parse.result.path"
+      expires: !cel "steps.Parse.result.expires"
+      hasSignature: !cel "steps.Parse.result.hasSignature"
+      accessKey: !cel "steps.Parse.result.accessKey"
     invoke:
       kind: Assert.Schema
       schema:
@@ -96,11 +96,11 @@ steps:
     invoke: !ref Share
   - name: ParseOverride
     inputs:
-      url: "${{ steps.SignOverride.result.url }}"
+      url: !cel "steps.SignOverride.result.url"
     invoke: !ref ParseUrl
   - name: AssertOverride
     inputs:
-      expires: "${{ steps.ParseOverride.result.expires }}"
+      expires: !cel "steps.ParseOverride.result.expires"
     invoke:
       kind: Assert.Schema
       schema:
@@ -120,13 +120,13 @@ steps:
     invoke: !ref Share
   - name: Parse
     inputs:
-      url: "${{ steps.Sign.result.url }}"
+      url: !cel "steps.Sign.result.url"
     invoke: !ref ParseUrl
   - name: AssertPut
     inputs:
-      path: "${{ steps.Parse.result.path }}"
-      hasSignature: "${{ steps.Parse.result.hasSignature }}"
-      signedHeaders: "${{ steps.Parse.result.signedHeaders }}"
+      path: !cel "steps.Parse.result.path"
+      hasSignature: !cel "steps.Parse.result.hasSignature"
+      signedHeaders: !cel "steps.Parse.result.signedHeaders"
     invoke:
       kind: Assert.Schema
       schema:
@@ -150,7 +150,7 @@ steps:
     catch:
       - name: Caught
         inputs:
-          code: "${{ error.code }}"
+          code: !cel "error.code"
         invoke:
           kind: Assert.Schema
           schema:

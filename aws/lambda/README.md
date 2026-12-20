@@ -27,7 +27,7 @@ kind: Telo.Application
 metadata: { name: my-lambda, version: 1.0.0 }
 imports:
   Lambda: oci://ghcr.io/telorun/aws/lambda@0.9.0
-  JS: oci://ghcr.io/telorun/javascript@0.12.0#sha256-HG9Ydrm-jnzR6H1phgJy_PUKxAtSUEy76QxmMn1VcLY
+  JS: oci://ghcr.io/telorun/javascript@0.14.3#sha256-y5ImmpqTugeyF2R6JZrObCKK_0NWMY649CIPZ34fslw
 targets: [ !ref main ]
 ---
 kind: JS.Script

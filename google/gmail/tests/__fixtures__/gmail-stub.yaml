@@ -34,9 +34,9 @@ metadata:
     `application/x-www-form-urlencoded` (the token endpoint) when the test
     exercises those routes — both bodies must reach the handler as streams.
 imports:
-  Multipart: oci://ghcr.io/telorun/multipart@0.5.1#sha256--OhpMFza_rR_wv4zycWaAF3kinh0Z_7jCxqYrYntoRc
-  Ptc: oci://ghcr.io/telorun/plain-text-codec@0.11.2#sha256-pyfbCDOILWCgCUznQGl6KY9XnmEdh9K8G1UcbrJWKJM
-  Server: oci://ghcr.io/telorun/http-server@0.46.0#sha256-fUX2g5GkhkLTptgJBKpZX5tBcPIUtrc7eKNRnfofUtI
+  Multipart: oci://ghcr.io/telorun/multipart@0.5.2#sha256-6W4QV3--q4nNE3FJK40HcBI2SXAzVKbYaCvOZhOd2-c
+  Ptc: oci://ghcr.io/telorun/plain-text-codec@0.13.0#sha256-5SYX6XdyzLJHKlQ_09wjaTYMYuKXdsz9xXV3NUs-f4s
+  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
 exports:
   resources:
     - api

@@ -14,10 +14,10 @@ metadata:
     via the `S3_*` env vars.
 imports:
   S3: ../../
-  Blob: oci://ghcr.io/telorun/blob@0.2.3#sha256-w6nN0Ccr9ySjYmagNseiAbPO7kAvpEsSn7M-whg248k
-  Stream: oci://ghcr.io/telorun/stream@0.15.2#sha256-8c77U8oISAQ0cLxRMttx0_Altgr-TcJl6g2Zq5Dc3bw
-  Octet: oci://ghcr.io/telorun/octet-codec@0.12.2#sha256-SHDhdLXzvHOLqsajtYYRocvrIgtWH74RMkZCJ7mzzXQ
-  Assert: oci://ghcr.io/telorun/assert@0.23.0#sha256-CT1vdPTra9haCPntji5sJG0qG_acnTaeYxg0roNgZGI
+  Blob: oci://ghcr.io/telorun/blob@0.2.4#sha256-PTx-oftyWyFvIt8vq1kgBP5IaxFpcayC_-VMxzABZko
+  Stream: oci://ghcr.io/telorun/stream@0.15.3#sha256-bchbFeaPdJeaApYnbSL-iW6wqtDfW4QSyxjOYfJifhQ
+  Octet: oci://ghcr.io/telorun/octet-codec@0.14.0#sha256-iidIkdgqCqgVx26NQOSSR6MuBY8PPh9j-qrKFb8FvA8
+  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
 variables:
   s3Endpoint:
     env: S3_ENDPOINT

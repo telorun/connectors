@@ -11,7 +11,7 @@ metadata:
     the docker-compose `storage` service; override via the `S3_*` env vars.
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.23.0#sha256-CT1vdPTra9haCPntji5sJG0qG_acnTaeYxg0roNgZGI
+  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
 variables:
   s3Endpoint:
     env: S3_ENDPOINT

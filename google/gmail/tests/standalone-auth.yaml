@@ -13,14 +13,15 @@ metadata:
 # deployments bring one that outlives the process.
 imports:
   Gmail: ../
-  OAuth: oci://ghcr.io/telorun/oauth-client@0.12.4#sha256-el2En4ab9VEkOuHfwfn8ES5VPv2SOpI5wL0_bfGHup0
-  Mem: oci://ghcr.io/telorun/kv-store-memory@0.8.3#sha256-p183toK3ilaEAcXujwcf1d0F5-eD6Eu_jVkAXX5EA7A
-  Server: oci://ghcr.io/telorun/http-server@0.46.0#sha256-fUX2g5GkhkLTptgJBKpZX5tBcPIUtrc7eKNRnfofUtI
-  Assert: oci://ghcr.io/telorun/assert@0.23.0#sha256-CT1vdPTra9haCPntji5sJG0qG_acnTaeYxg0roNgZGI
+  OAuth: oci://ghcr.io/telorun/oauth-client@0.14.0#sha256-pqUXovcUsGgTNRCWy-MQjTcNhuJLRxZ6SUuMZhAuu9o
+  Mem: oci://ghcr.io/telorun/kv-store-memory@0.8.4#sha256-TL-ZxM4Sz3a0ucmM5vBeQe0XDEyiAeSC1Mx4cdfniHM
+  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
+  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
 ports:
   http:
     env: TEST_GMAIL_STANDALONE_PORT
     default: 34842
+    protocol: http
 targets:
   - !ref test
 ---
