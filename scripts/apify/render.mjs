@@ -14,6 +14,22 @@ export const RUN_IMPORT =
 
 const TERMINAL = ["SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"];
 
+// ghcr.io answers 500 to a push whose description annotation has a multi-byte
+// character spanning this byte offset.
+const DESCRIPTION_CUT = 512;
+
+/** Drop trailing sentences of a description ghcr.io would refuse, until it ends before the cut. */
+function publishableDescription(text) {
+  const byteAtCut = Buffer.from(text, "utf8")[DESCRIPTION_CUT];
+  if ((byteAtCut & 0xc0) !== 0x80) return text; // shorter, or the cut falls between characters
+  let kept = "";
+  for (const sentence of text.match(/[\s\S]*?(?:[。！？]|[.!?](?=\s)|\n|$)/g)) {
+    if (Buffer.byteLength(kept + sentence) > DESCRIPTION_CUT) break;
+    kept += sentence;
+  }
+  return kept.trimEnd();
+}
+
 // Placeholders resolved into tagged scalars by `toYaml`.
 const cel = (expr) => ({ __tag: "!cel", value: expr });
 const ref = (name) => ({ __tag: "!ref", value: name });
@@ -142,12 +158,13 @@ export function renderManifest({ id, act, build, version, coreImport = "../apify
     metadata: {
       name: moduleName(id),
       version,
-      description:
+      description: publishableDescription(
         `${title}: the Apify actor ${id} as typed Telo kinds. ` +
-        "`Run` runs it and waits for its results (Apify allows up to 5 minutes); `Start` runs it in " +
-        "the background and polls until it finishes, for runs of any length. Both take an " +
-        "ApifyClient and the actor's own input, type-checked against the actor's input schema." +
-        (about ? `\n${about}` : ""),
+          "`Run` runs it and waits for its results (Apify allows up to 5 minutes); `Start` runs it in " +
+          "the background and polls until it finishes, for runs of any length. Both take an " +
+          "ApifyClient and the actor's own input, type-checked against the actor's input schema." +
+          (about ? `\n${about}` : ""),
+      ),
       repository: "https://github.com/telorun/connectors",
       license: "MIT",
     },
