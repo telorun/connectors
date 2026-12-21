@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.1.12 of the Apify actor `apify/beautifulsoup-scraper` (was 0.4.0).
+
 ## 0.4.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.1.12 of the Apify actor `apify/beautifulsoup-scraper` (was 0.3.0).

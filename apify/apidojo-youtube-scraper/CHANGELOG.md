@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.1126 of the Apify actor `apidojo/youtube-scraper` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.1102 of the Apify actor `apidojo/youtube-scraper` (was 0.2.0).

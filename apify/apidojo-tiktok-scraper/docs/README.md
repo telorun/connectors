@@ -2,7 +2,7 @@
 
 # TikTok Scraper
 
-The Apify actor [`apidojo/tiktok-scraper`](https://apify.com/apidojo/tiktok-scraper) as typed Telo kinds, generated from its default build **0.0.1199** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apidojo/tiktok-scraper`](https://apify.com/apidojo/tiktok-scraper) as typed Telo kinds, generated from its default build **0.0.1207** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 TikTok scraper for videos, profiles, hashtags, music and locations at $0.30 per 1,000 posts. Extract captions, views, likes, comment counts, shares and creator details from TikTok URLs, usernames, hashtags or keywords. No login needed.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apidojo-tiktok-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apidojo-tiktok-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

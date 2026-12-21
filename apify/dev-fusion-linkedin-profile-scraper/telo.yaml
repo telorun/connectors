@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: DevFusionLinkedinProfileScraper
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     ✨Mass Linkedin Profile Scraper with Email 📧 (No Cookies): the Apify actor
     dev_fusion/Linkedin-Profile-Scraper as typed Telo kinds. `Run` runs it and waits for its results
@@ -17,7 +17,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.35.1#sha256-m6oA-tLMj4v0JvzkvRt17CBuWzXSYpumtxyNRb3qVz8
+  Flow: oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM
 exports:
   kinds:
     - Run

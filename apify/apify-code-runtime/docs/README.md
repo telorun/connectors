@@ -2,7 +2,7 @@
 
 # Code runtime
 
-The Apify actor [`apify/code-runtime`](https://apify.com/apify/code-runtime) as typed Telo kinds, generated from its default build **0.0.12** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/code-runtime`](https://apify.com/apify/code-runtime) as typed Telo kinds, generated from its default build **0.0.12** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Runs one JS script in a sandboxed Actor with an apify binding (Actors, datasets, KV stores). Worth it for bulk work: 50+ record filter/sort/aggregate, or 10+ item fan-out (e.g. many page visits). Skip for a single <10-item lookup - call the Actor directly instead. MANDATORY: read the README first.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-code-runtime@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-code-runtime@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

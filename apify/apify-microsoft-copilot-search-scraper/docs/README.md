@@ -2,7 +2,7 @@
 
 # Bing Copilot Search Scraper
 
-The Apify actor [`apify/microsoft-copilot-search-scraper`](https://apify.com/apify/microsoft-copilot-search-scraper) as typed Telo kinds, generated from its default build **0.0.107** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/microsoft-copilot-search-scraper`](https://apify.com/apify/microsoft-copilot-search-scraper) as typed Telo kinds, generated from its default build **0.0.112** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Bing Copilot answers from Microsoft at scale without an API. Extract AI-generated responses, cited sources, URLs, and follow-up questions for any prompt. Track brand visibility in AI search, monitor citations, and run GEO research. Export to JSON, CSV, or Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-microsoft-copilot-search-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-microsoft-copilot-search-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.3.26 of the Apify actor `apify/send-mail` (was 0.6.0).
+
 ## 0.6.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.3.26 of the Apify actor `apify/send-mail` (was 0.5.0).

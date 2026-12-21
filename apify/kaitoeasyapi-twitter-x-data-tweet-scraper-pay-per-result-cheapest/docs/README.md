@@ -2,6 +2,8 @@
 
 # Twitter Scraper, X Scraper & X Tweet Scraper | From $0.10/1K
 
+> **Deprecated** — 2026-12-21: marked deprecated on Apify. This module is no longer updated.
+
 The Apify actor [`kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest`](https://apify.com/kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest) as typed Telo kinds, generated from its default build **1.1.307** (module version **1.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Cheapest Tweet Scraper, Twitter Scraper, X Scraper, X Tweet Scraper, Twitter API / X API & X Search Scraper — From $0.10/1K ($0.10 Gold+, $0.14 Free–Silver · $0 Compute Fee · 35,700 Free Tweets w/ $5 credit). Scrape tweets, replies & threads via API, MCP & n8n.

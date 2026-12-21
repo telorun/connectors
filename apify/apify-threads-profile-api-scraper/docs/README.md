@@ -2,7 +2,7 @@
 
 # Meta Threads Profile Scraper
 
-The Apify actor [`apify/threads-profile-api-scraper`](https://apify.com/apify/threads-profile-api-scraper) as typed Telo kinds, generated from its default build **0.0.12** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/threads-profile-api-scraper`](https://apify.com/apify/threads-profile-api-scraper) as typed Telo kinds, generated from its default build **0.0.13** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Threads profile info. Add one or more Threads usernames and extract number of followers, bio, profile details, URLs, picture URL, full name, username and more. Download structured data in JSON, CSV, XML, Excel, and HTML to use in applications and reports.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-threads-profile-api-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-threads-profile-api-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -55,7 +55,31 @@ Only these fields are accepted — `telo check` rejects any other.
 
 ## Output
 
-The actor publishes no dataset schema, so `items` are untyped objects.
+Each dataset item is typed from the actor's published dataset schema. Every field may be null, and items may carry fields beyond these.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `username` | string \| null | Threads/Instagram username of the profile |
+| `full_name` | string \| null | Display name of the profile |
+| `biography` | string \| null | Profile bio text |
+| `follower_count` | number \| null | Number of followers |
+| `is_verified` | boolean \| null | Whether the profile is verified |
+| `is_private` | boolean \| null | Whether the profile is private |
+| `profile_pic_url` | string \| null | URL of the profile picture |
+| `url` | string \| null | URL of the Threads profile |
+| `id` | string \| null | Unique identifier of the profile |
+| `pk` | string \| null | Primary key identifier of the profile |
+| `has_onboarded_to_text_post_app` | boolean \| null | Whether the user has onboarded to Threads |
+| `show_text_post_app_badge` | boolean \| null | Whether the Threads badge is shown on the profile |
+| `text_post_app_is_private` | boolean \| null | Whether the Threads account is private |
+| `bio_links` | array \| null | External links listed in the profile bio |
+| `hd_profile_pic_versions` | array \| null | Available resolutions of the profile picture |
+| `latestPosts` | array \| null | Most recent Threads posts of the profile, including caption, media, engagement counts, and post metadata |
+| `text_app_biography` | object \| null | Structured representation of the bio with text fragments (mentions, links, styling) |
+| `profile_tags` | object \| null | Community and topic tags associated with the profile |
+| `isProfileNotExist` | boolean \| null | Set to true when the requested profile could not be found |
+| `error` | string \| null | Error message returned when the profile could not be scraped |
+| `inputUrl` | string \| null | The Threads profile URL that was requested for this item |
 
 ## About this module
 

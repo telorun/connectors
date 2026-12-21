@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 - 2026-12-21
+### Changed
+* Regenerated from build 1.2.168 of the Apify actor `worldunboxer/rapid-linkedin-scraper` (was 1.6.0).
+
 ## 1.6.0 - 2026-12-14
 ### Changed
 * Regenerated from build 1.2.164 of the Apify actor `worldunboxer/rapid-linkedin-scraper` (was 1.5.0).

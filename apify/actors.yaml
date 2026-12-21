@@ -189,7 +189,7 @@ actors:
   junglee/Amazon-crawler: { seeded: true }
   junglee/amazon-reviews-scraper: { seeded: true }
   junglee/free-amazon-product-scraper: { seeded: true }
-  kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest: { seeded: true }
+  kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest: { seeded: true, deprecated: "2026-12-21: marked deprecated on Apify" }
   lukaskrivka/google-maps-with-contact-details: { seeded: true }
   maxcopell/tripadvisor: { seeded: true }
   maxcopell/tripadvisor-reviews: { seeded: true }
@@ -208,6 +208,7 @@ actors:
   scraperlink/google-search-results-serp-scraper: { seeded: true }
   scraping_solutions/instagram-scraper-followers-following-no-cookies: { seeded: true }
   silentflow/facebook-search-scraper: { seeded: true }
+  socialdatax/socialdatax-douyin-data-api: { seeded: true }
   socialdatax/socialdatax-xhs-data-api: { seeded: true }
   starvibe/youtube-video-transcript: { seeded: true }
   streamers/youtube-channel-scraper: { seeded: true }

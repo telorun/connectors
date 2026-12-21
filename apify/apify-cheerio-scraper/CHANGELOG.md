@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 3.0.26 of the Apify actor `apify/cheerio-scraper` (was 3.3.0).
+
 ## 3.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 3.0.24 of the Apify actor `apify/cheerio-scraper` (was 3.2.0).

@@ -2,7 +2,7 @@
 
 # YouTube Transcript & Subtitles Scraper API
 
-The Apify actor [`johnvc/YoutubeTranscripts`](https://apify.com/johnvc/YoutubeTranscripts) as typed Telo kinds, generated from its default build **0.5.148** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`johnvc/YoutubeTranscripts`](https://apify.com/johnvc/YoutubeTranscripts) as typed Telo kinds, generated from its default build **0.5.149** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape YouTube transcripts, subtitles, and captions in bulk, the cheapest pay-per-video YouTube transcript API on Apify. Callable from any MCP client (Claude, Cursor, ChatGPT). Supports YouTube videos, Shorts, and every URL format.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/johnvc-youtubetranscripts@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/johnvc-youtubetranscripts@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

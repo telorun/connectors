@@ -2,7 +2,7 @@
 
 # Instagram Scraper
 
-The Apify actor [`apify/instagram-scraper`](https://apify.com/apify/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.903** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-scraper`](https://apify.com/apify/instagram-scraper) as typed Telo kinds, generated from its default build **0.0.912** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract Instagram posts, reels, profiles, places, hashtags, carousels, and comments. Get data from Instagram using one or more Instagram URLs or search queries: content, context, metrics, metadata. Export scraped data, run the scraper via API, schedule and monitor runs or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -56,7 +56,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `onlyPostsNewerThan` | string |  |  | Filter by date — Limit how far back to scrape. Enter a date in `YYYY-MM-DD`, ISO format, or as a relative value, e.g. `1 day`, `2 months`, `3 years`. Times are in UTC, not local time. New York is UTC-5 in winter, UTC-4 in summer. Pinned posts may still appear even with this filter set. |
 | `search` | string |  |  | Search query — Search for Instagram hashtags, profiles, or places. Use `#` for hashtags, e.g. `#travel`. |
 | `searchType` | string |  | `"hashtag"` | Search type — Hashtag search returns posts tagged with that term. Profile search returns matching accounts. Place search returns matching locations. |
-| `searchLimit` | integer |  |  | Search results limit — Set how many profiles, places, or hashtags to find. To limit posts per result, use Results limit per URL. Higher values increase compute usage and cost. |
+| `searchLimit` | integer |  |  | Search results limit — Set how many profiles, places, or hashtags to find. If this limit is not set, as many results as possible are returned. To limit posts per result, use Results limit per URL. Higher values increase compute usage and cost. |
 | `addParentData` | boolean |  | `false` | Add metadata — This applies only to feed items. Adds a dataSource field to each result: profile posts are labeled `profile`, and tag posts are labeled `hashtag`. |
 
 ## Output

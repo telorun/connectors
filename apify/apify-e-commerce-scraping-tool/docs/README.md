@@ -2,7 +2,7 @@
 
 # E-commerce Scraping Tool
 
-The Apify actor [`apify/e-commerce-scraping-tool`](https://apify.com/apify/e-commerce-scraping-tool) as typed Telo kinds, generated from its default build **0.0.180** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/e-commerce-scraping-tool`](https://apify.com/apify/e-commerce-scraping-tool) as typed Telo kinds, generated from its default build **0.0.184** (module version **0.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape data from e-commerce websites with E-commerce Scraping Tool. Scrape almost any retail site in minutes, extract e-commerce data and use it to monitor price details over time or compare different e-commerce sites’ offerings.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-e-commerce-scraping-tool@0.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-e-commerce-scraping-tool@0.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -89,6 +89,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `scrapeInfluencerProducts` | boolean |  |  | Scrape influencer post products — Scrape products from influencer posts. |
 | `maxInfluencerResults` | integer |  |  | Total maximum influencer results — Limits the total number of influencer posts or items to collect during the run. |
 | `disableFallbacks` | boolean |  | `false` | Disable fallbacks — Internal: skip Zyte/Shopify/Oxylabs fallbacks; use marketplace standby only. |
+| `healthcheck` | boolean |  | `false` | Healthcheck — Internal: run a healthcheck and exit without scraping. |
 
 ## Output
 

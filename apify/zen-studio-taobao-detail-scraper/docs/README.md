@@ -2,7 +2,7 @@
 
 # Taobao 淘宝 Product Detail Scraper - SKUs, Prices, Reviews
 
-The Apify actor [`zen-studio/taobao-detail-scraper`](https://apify.com/zen-studio/taobao-detail-scraper) as typed Telo kinds, generated from its default build **0.0.164** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`zen-studio/taobao-detail-scraper`](https://apify.com/zen-studio/taobao-detail-scraper) as typed Telo kinds, generated from its default build **0.0.166** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract SKUs, prices, attributes, optional reviews, images, videos, shop data, and category metadata from Taobao (淘宝) and Tmall (天猫) product URLs or item IDs. Export clean JSON, CSV, and Excel rows.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/zen-studio-taobao-detail-scraper@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/zen-studio-taobao-detail-scraper@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

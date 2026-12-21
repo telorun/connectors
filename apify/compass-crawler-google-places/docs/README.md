@@ -2,7 +2,7 @@
 
 # Google Maps Scraper
 
-The Apify actor [`compass/crawler-google-places`](https://apify.com/compass/crawler-google-places) as typed Telo kinds, generated from its default build **0.14.815** (module version **0.18.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`compass/crawler-google-places`](https://apify.com/compass/crawler-google-places) as typed Telo kinds, generated from its default build **0.14.818** (module version **0.19.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract data from thousands of Google Maps locations and businesses, including reviews, reviewer details, images, contact info, including full name, email, and job title, opening hours, prices & more. Export data, run via API, schedule and monitor runs, or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/compass-crawler-google-places@0.18.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/compass-crawler-google-places@0.19.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -80,7 +80,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `scrapeImageAuthors` | boolean |  | `false` | 🧑‍🎨 Include the image authors — Include the author name for each image. ⚠️ Enabling this toggle may slow down processing as it requires fetching information for each image individually. ⚠️ This returns personal data. You're responsible for having a legal basis to collect and use it under privacy l |
 | `enableCompetitorAnalysis` | boolean |  | `false` | Enable competitor analysis ($) — When enabled, runs an AI-powered competitor analysis on the top scraped places and stores a report in the competitorAnalysis named dataset. The report includes a ranked comparison, per-place strengths/weaknesses analysis with review-backed claims, social media insigh |
 | `maxCompetitorsToAnalyze` | integer |  | `30` | Max competitors to analyze — Total number of places to scrape and analyze, capped across all search terms combined. Capped at 100 - this directly bounds your total analysis cost, since every scraped place generates charges. Set to 0 to skip the analysis even if enableCompetitorAnalysis is on. |
-| `countryCode` | string |  |  | 🗺 Country — Set the country, e.g., United States. |
+| `countryCode` | string |  |  | 🗺 Country — Set the country as a two-letter ISO code, e.g., us for United States. |
 | `city` | string |  |  | 🌇 City — Enter the city, e.g., Pittsburgh. ⚠️ Do not include State or Country names here. ⚠️ Automatic City polygons may be smaller than expected (e.g., they don't include agglomeration areas). |
 | `state` | string |  |  | State — Set a state, e.g., Massachusetts (mainly for the US addresses). |
 | `county` | string |  |  | County — Set the county, e.g., New York County. ⚠️ Note that county may represent different administrative areas in different countries: a county (e.g., US), regional district (e.g., Canada) or département (e.g., France). |

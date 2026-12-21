@@ -2,7 +2,7 @@
 
 # Twitter Scraper
 
-The Apify actor [`apidojo/twitter-scraper-lite`](https://apify.com/apidojo/twitter-scraper-lite) as typed Telo kinds, generated from its default build **0.0.1098** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apidojo/twitter-scraper-lite`](https://apify.com/apidojo/twitter-scraper-lite) as typed Telo kinds, generated from its default build **0.0.1105** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Twitter scraper and X API alternative with unlimited results. Scrape tweets, replies and conversation threads from X.com with advanced search queries, handles or URLs. Fetch a single tweet or 100K+ tweets per query. Event-based pricing from $0.40 per 1,000 tweets.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apidojo-twitter-scraper-lite@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apidojo-twitter-scraper-lite@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

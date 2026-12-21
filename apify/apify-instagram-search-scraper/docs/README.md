@@ -2,7 +2,7 @@
 
 # Instagram Search Scraper
 
-The Apify actor [`apify/instagram-search-scraper`](https://apify.com/apify/instagram-search-scraper) as typed Telo kinds, generated from its default build **0.1.624** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-search-scraper`](https://apify.com/apify/instagram-search-scraper) as typed Telo kinds, generated from its default build **0.1.633** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Instagram search results: places, businesses, locations, users, popular reels, and hashtags. Add a keyword and extract search results like contact details, categories, metrics, recent posts, hashtag popularity. Export scraped data, schedule via API, integrate with other tools or AI workflows.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-search-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-search-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -53,7 +53,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | --- | --- | --- | --- | --- |
 | `search` | string | yes | `"restaurant, restaurant prague"` | 🔍 Search term — Provide a keyword which will be used to extract Instagram search results. A keyword can be one or more words. To scrape multiple search terms at once, submit them as a comma-separated list. |
 | `searchType` | string |  | `"place"` | 🧚 Search type — Choose the type of Instagram page to search for (places, profiles, or hashtags), or `Search popular reels` to scrape trending reels for the keyword. |
-| `searchLimit` | integer |  |  | 💯 Maximum results per search term — Set the maximum number of search results (hashtags, users, or places) you want to scrape. If you set it to 5, you'll get 5 results for each search term you've included. |
+| `searchLimit` | integer |  |  | 💯 Maximum results per search term — Set the maximum number of search results (hashtags, users, or places) you want to scrape. If you set it to 5, you'll get 5 results for each search term you've included. If this limit is not set, as many results as possible are returned. |
 | `liveSearch` | boolean |  |  | 🔎 Scrape with live search — Enable this option if you want to get data from a live Instagram search. Please note that the dataset will be slightly different than the one produced by standard search. |
 
 ## Output
@@ -94,9 +94,6 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `latestMedia` | string \| null | ISO 8601 date of the latest reel media — user live search results only |
 | `mediaCount` | number \| null | Number of posts using this hashtag — hashtag live search results only |
 | `name` | string \| null | Hashtag name (without #) or place name — hashtag and location results only |
-| `related` | array \| null | Related hashtags — hashtag results only |
-| `frequent` | array \| null | Hashtags frequently used alongside this one — hashtag results only |
-| `topPosts` | array \| null | Top posts for this hashtag — hashtag results only |
 | `city` | string \| null | City the place is located in — place live search results only |
 | `facebookPlacesId` | string \| null | Facebook Places ID linked to this location — place live search results only |
 | `shortName` | string \| null | Short display name of the place — place live search results only |

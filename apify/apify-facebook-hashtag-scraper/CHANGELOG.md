@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.174 of the Apify actor `apify/facebook-hashtag-scraper` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.160 of the Apify actor `apify/facebook-hashtag-scraper` (was 0.2.0).

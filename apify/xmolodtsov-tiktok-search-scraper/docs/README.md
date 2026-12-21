@@ -2,7 +2,7 @@
 
 # TikTok Search Scraper: Keywords, Hashtags, Creators
 
-The Apify actor [`xmolodtsov/tiktok-search-scraper`](https://apify.com/xmolodtsov/tiktok-search-scraper) as typed Telo kinds, generated from its default build **0.1.61** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`xmolodtsov/tiktok-search-scraper`](https://apify.com/xmolodtsov/tiktok-search-scraper) as typed Telo kinds, generated from its default build **0.1.61** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape TikTok search results by keyword or hashtag and discover creators. Pay only per result. Views, likes, comments, shares, bookmarks, channel stats, music, subtitles and direct video URLs as JSON. Output compatible with popular TikTok scrapers. No proxies or login needed. Works via API and MCP.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/xmolodtsov-tiktok-search-scraper@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/xmolodtsov-tiktok-search-scraper@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

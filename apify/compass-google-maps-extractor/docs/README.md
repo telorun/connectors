@@ -2,7 +2,7 @@
 
 # Google Maps Extractor
 
-The Apify actor [`compass/google-maps-extractor`](https://apify.com/compass/google-maps-extractor) as typed Telo kinds, generated from its default build **0.1.714** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`compass/google-maps-extractor`](https://apify.com/compass/google-maps-extractor) as typed Telo kinds, generated from its default build **0.1.717** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract data from hundreds of places fast. Scrape Google Maps by keyword, category, location, URLs & other filters. Get addresses, contact info, opening hours, popular times, prices, menus & more. Export scraped data, run the scraper via API, schedule and monitor runs, or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/compass-google-maps-extractor@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/compass-google-maps-extractor@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -70,7 +70,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `maximumLeadsEnrichmentRecords` | integer |  | `0` | ⏩ Add-on: Extract business leads information - Maximum leads per place ($) — Enrich your results with detailed contact and company information, including employee names, job titles, emails, phone numbers, LinkedIn profiles, and key company data like industry and number of employees.  This setting al |
 | `leadsEnrichmentDepartments` | string[] |  |  | Leads departments selection — You can use this filter to include only specific departments (like Sales, Marketing, or C-Suite). Note: This will only work if the ⏩ Add-on: Extract business leads information - Maximum leads per place (maximumLeadsEnrichmentRecords) option is enabled. Please note that  |
 | `verifyLeadsEnrichmentEmails` | boolean |  | `false` | ⏩ Add-on: Email verification ($) — When enabled, verifies the email address of each lead extracted during business leads enrichment. Each lead receives an emailVerification object with the verification result and quality assessment. Charged (decisive results): valid (ok), invalid, and disposable ema |
-| `countryCode` | string |  |  | 🗺 Country — Set the country, e.g., United States. |
+| `countryCode` | string |  |  | 🗺 Country — Set the country as a two-letter ISO code, e.g., us for United States. |
 | `city` | string |  |  | 🌇 City — Enter the city, e.g., Pittsburgh. ⚠️ Do not include State or Country names here. ⚠️ Automatic City polygons may be smaller than expected (e.g., they don't include agglomeration areas). |
 | `state` | string |  |  | State — Set a state, e.g., Massachusetts (mainly for the US addresses). |
 | `county` | string |  |  | County — Set the county, e.g., New York County. ⚠️ Note that county may represent different administrative areas in different countries: a county (e.g., US), regional district (e.g., Canada) or département (e.g., France). |

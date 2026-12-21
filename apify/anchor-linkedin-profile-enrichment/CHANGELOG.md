@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.16.2 of the Apify actor `anchor/linkedin-profile-enrichment` (was 0.19.0).
+
 ## 0.19.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.16.2 of the Apify actor `anchor/linkedin-profile-enrichment` (was 0.18.0).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.112 of the Apify actor `apify/microsoft-copilot-search-scraper` (was 0.4.0).
+
 ## 0.4.0 - 2026-12-14
 ### Changed
 * Regenerated from build 0.0.107 of the Apify actor `apify/microsoft-copilot-search-scraper` (was 0.3.0).

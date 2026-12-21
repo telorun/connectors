@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 - 2026-12-21
+### Changed
+* Regenerated from build 1.0.7 of the Apify actor `apify/ai-code-sandbox` (was 1.4.0).
+
 ## 1.4.0 - 2026-12-14
 ### Changed
 * Regenerated from build 1.1.4 of the Apify actor `apify/ai-code-sandbox` (was 1.3.0).

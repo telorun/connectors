@@ -2,7 +2,7 @@
 
 # Douyin 抖音 Search Scraper + Video Downloader - 60+ Fields
 
-The Apify actor [`zen-studio/douyin-search-scraper`](https://apify.com/zen-studio/douyin-search-scraper) as typed Telo kinds, generated from its default build **0.0.146** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`zen-studio/douyin-search-scraper`](https://apify.com/zen-studio/douyin-search-scraper) as typed Telo kinds, generated from its default build **0.0.147** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Search Douyin (抖音) across up to 50 keywords. Export unique posts with available creator usernames, bios, follower counts, engagement, music and media URLs. Creator data included. Optional MP4, cover and slideshow downloads. Free previews: 2 runs, 10 results, first keyword only.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/zen-studio-douyin-search-scraper@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/zen-studio-douyin-search-scraper@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
