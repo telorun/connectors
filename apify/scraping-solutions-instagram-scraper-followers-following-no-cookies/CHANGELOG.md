@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.102 of the Apify actor `scraping_solutions/instagram-scraper-followers-following-no-cookies` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.98 of the Apify actor `scraping_solutions/instagram-scraper-followers-following-no-cookies` (was 0.2.0).

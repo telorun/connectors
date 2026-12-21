@@ -2,7 +2,7 @@
 
 # Reddit Scraper | Enterprise Grade
 
-The Apify actor [`fatihtahta/reddit-scraper-search-fast`](https://apify.com/fatihtahta/reddit-scraper-search-fast) as typed Telo kinds, generated from its default build **1.17.6** (module version **1.12.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`fatihtahta/reddit-scraper-search-fast`](https://apify.com/fatihtahta/reddit-scraper-search-fast) as typed Telo kinds, generated from its default build **2.0.23** (module version **1.13.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract Reddit posts and full comment threads from searches, subreddits, user pages, and direct post URLs. Built for enterprise-grade speed, richest-in-class data coverage, advanced filtering, and clean JSON for market intelligence, sentiment analysis and analytics.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/fatihtahta-reddit-scraper-search-fast@1.12.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/fatihtahta-reddit-scraper-search-fast@1.13.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -55,7 +55,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `timeframe` | string |  | `"all"` | Limit Results by Time Range — Restrict search results to posts published within a specific time window when you want more recent or time-sensitive content. |
 | `subredditName` | string |  |  | Choose a Subreddit to Search — Enter the subreddit name you want to scrape, without the `r/` prefix. For example, use `technology` instead of `r/technology`. Leave subreddit keywords empty to collect a broader feed from that subreddit. |
 | `subredditKeywords` | array |  |  | Add Keywords Within That Subreddit — Optionally enter keywords to narrow the scrape to specific topics inside the selected subreddit. This only works when a subreddit name is also provided. Leave this empty if you want a broader set of posts from that community. |
-| `subredditSort` | string |  | `"relevance"` | Choose How Subreddit Results Are Ranked — Select how posts should be ranked when searching within the chosen subreddit so you can focus on relevance, recency, popularity, or discussion activity. |
+| `subredditSort` | string |  | `"relevance"` | Choose How Subreddit Results Are Ranked — Select how posts should be ranked when searching within the chosen subreddit so you can focus on relevance, recency, popularity, or discussion activity. Rising and Controversial apply to the subreddit's own feed (no keywords); keyword searches are then ranke |
 | `subredditTimeframe` | string |  | `"all"` | Limit Subreddit Results by Time Range — Restrict subreddit results to a specific posting period when you want recent activity or content from a defined time window. |
 | `urls` | array |  |  | Add Reddit URLs to Scrape — Paste one or more Reddit URLs, such as post links, comment permalinks, subreddit pages, user profiles, or Reddit search pages. When URLs are provided, the actor uses them directly and ignores the search keyword field. Ranking and limit controls still need at least one Ste |
 | `scrapeComments` | boolean |  | `false` | Include Comments from Each Post — Enable this to collect comments along with each post. This adds richer discussion data, but it can make runs slower and produce much larger outputs. |
@@ -66,11 +66,12 @@ Only these fields are accepted — `telo check` rejects any other.
 | `commentDateTo` | string |  |  | Keep Comments Up to a Specific Date — Choose the latest comment date you want to keep if comments need their own cutoff point. Use this when you want replies to stay inside a clearly defined analysis period. |
 | `forceSortNewForTimeFilteredRuns` | boolean |  | `false` | Favor Newest Results for Better Time Coverage (Recommended for Time Frame Filtered Searches) — Enable this when time-frame accuracy matters more than Reddit's default ranking. The actor will prefer newer-first result pages for eligible searches and listings so it can move through the date window mor |
 | `includeNsfw` | boolean |  | `false` | Include NSFW and 18+ Posts — Enable this if you want posts marked as NSFW or 18+ to be included in the scrape results. |
+| `excludePinned` | boolean |  | `false` | Leave Out Pinned Posts — Enable this to leave out posts that moderators pinned to the top of a subreddit's feed, such as rules, announcements and recurring threads. Reddit marks pinned posts in subreddit feeds only, so posts found by a search or opened by their link are always kept. |
 | `strictSearch` | boolean |  | `false` | Strict Reddit Search to Follow Your Keywords More Closely — Enable this to make Reddit search rely more on the exact keywords you entered and less on loose semantic matching. This usually returns fewer posts, but the results stay closer to your query. |
-| `strictTokenFilter` | boolean |  | `false` | Keep Only Posts That Clearly Match the Full Query — Enable this to make the actor scan each saved post's title, body, and URL and keep only posts that match all of your query keywords. This reduces the output size, but keeps the most accurate results. |
+| `strictTokenFilter` | boolean |  | `false` | Keep Only Posts That Clearly Match the Full Query — Enable this to make the actor scan each saved post's title, body, link, domain, and subreddit and keep only posts that match all of your query keywords. This reduces the output size, but keeps the most accurate results. |
 | `maxPosts` | integer |  | `50000` | Set a Post Limit for Each Input — Choose the maximum number of posts to collect for each search query or URL you provide. This helps balance coverage, run time, and dataset size. |
 | `maximize_coverage` | boolean |  | `false` | Expand Each Search Seed for Broader Reddit Coverage — Enable this to make the actor automatically widen coverage for each search seed using internal Reddit-focused logic instead of asking you for more settings. When turned on, the actor can combine multiple hidden tactics such as fanning out across  |
-| `sentiment_analysis` | boolean |  | `false` | Add Sentiment Scores and Labels to Posts and Comments — Enable this to make the actor analyze each post using its title and body, and each scraped comment using its body, with the AFINN-165 sentiment lexicon. When turned on, the actor adds a numeric sentiment_score and a sentiment_label of positive, |
+| `sentiment_analysis` | boolean |  | `false` | Add Sentiment Scores and Labels to Posts and Comments — Enable this to make the actor analyze each post using its title and body, and each scraped comment using its body, with a lexicon-plus-rules sentiment model. When turned on, the actor adds sentiment_score, sentiment_score_normalized, sentiment_ |
 | `content_analysis` | boolean |  | `false` | Classify Posts into Content Categories — Enable this to classify each post using its title and body, with subreddit and flair used as supporting signals. When turned on, the actor adds content_category_label and content_category_path to post records so they are easier to group, filter, and analyze b |
 | `mcpConnectors` | array |  | `[]` | MCP Delivery Connectors — Choose user-authorized MCP connectors for optional post-run summary delivery or workflow handoff. The actor sends counts, top scopes, top subreddits, skip and enrichment summaries, and dataset/report links. It does not send the full Reddit dataset through MCP by default. Le |
 

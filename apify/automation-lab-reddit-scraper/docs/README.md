@@ -2,7 +2,7 @@
 
 # Reddit Scraper: Posts, Comments, Subreddits & Search
 
-The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.241** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.246** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Several keywords per run, comment order, date range and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

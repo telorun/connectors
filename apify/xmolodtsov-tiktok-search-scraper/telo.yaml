@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: XmolodtsovTiktokSearchScraper
-  version: 0.1.0
+  version: 0.2.0
   description: >-
     TikTok Search Scraper: Keywords, Hashtags, Creators: the Apify actor
     xmolodtsov/tiktok-search-scraper as typed Telo kinds. `Run` runs it and waits for its results
@@ -19,7 +19,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.35.1#sha256-m6oA-tLMj4v0JvzkvRt17CBuWzXSYpumtxyNRb3qVz8
+  Flow: oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM
 exports:
   kinds:
     - Run

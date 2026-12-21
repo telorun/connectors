@@ -2,7 +2,7 @@
 
 # Web Crawl
 
-The Apify actor [`apify/web-crawl`](https://apify.com/apify/web-crawl) as typed Telo kinds, generated from its default build **0.0.7** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/web-crawl`](https://apify.com/apify/web-crawl) as typed Telo kinds, generated from its default build **0.0.7** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Turn websites into clean Markdown and text for AI agents, LLMs, RAG pipelines, and vector databases. Point it to a website, so it will crawl and discover relevant URLs. Works with LangChain, LlamaIndex, Pinecone, and AI agents via MCP.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-web-crawl@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-web-crawl@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

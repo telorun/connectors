@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 - 2026-12-21
+### Changed
+* Regenerated from build 1.3.62 of the Apify actor `curious_coder/linkedin-post-search-scraper` (was 1.6.0).
+
 ## 1.6.0 - 2026-11-28
 ### Changed
 * Regenerated from build 1.3.60 of the Apify actor `curious_coder/linkedin-post-search-scraper` (was 1.5.0).

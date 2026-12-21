@@ -2,7 +2,7 @@
 
 # Example MCP Server
 
-The Apify actor [`apify/example-mcp-server`](https://apify.com/apify/example-mcp-server) as typed Telo kinds, generated from its default build **0.0.2** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/example-mcp-server`](https://apify.com/apify/example-mcp-server) as typed Telo kinds, generated from its default build **0.0.2** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This is an example MCP Server Actor written in Typescript.
 It doesn't do much; it just reads two numbers from its input, sums them, and pushes the result to the Actor's default dataset.
@@ -17,7 +17,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-example-mcp-server@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-example-mcp-server@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.1.246 of the Apify actor `automation-lab/reddit-scraper` (was 0.2.0).
+
 ## 0.2.0 - 2026-12-14
 ### Changed
 * Regenerated from build 0.1.241 of the Apify actor `automation-lab/reddit-scraper` (was 0.1.0).

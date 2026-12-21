@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.14.818 of the Apify actor `compass/crawler-google-places` (was 0.18.0).
+
 ## 0.18.0 - 2026-12-14
 ### Changed
 * Regenerated from build 0.14.815 of the Apify actor `compass/crawler-google-places` (was 0.17.0).

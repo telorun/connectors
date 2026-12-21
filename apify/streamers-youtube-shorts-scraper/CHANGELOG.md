@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.292 of the Apify actor `streamers/youtube-shorts-scraper` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.282 of the Apify actor `streamers/youtube-shorts-scraper` (was 0.2.0).

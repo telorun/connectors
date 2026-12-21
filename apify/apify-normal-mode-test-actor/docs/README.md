@@ -2,7 +2,7 @@
 
 # Normal Mode Test Actor
 
-The Apify actor [`apify/normal-mode-test-actor`](https://apify.com/apify/normal-mode-test-actor) as typed Telo kinds, generated from its default build **0.1.3** (module version **0.1.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/normal-mode-test-actor`](https://apify.com/apify/normal-mode-test-actor) as typed Telo kinds, generated from its default build **0.1.3** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 A simple Actor that adds two numbers together, with an optional delay; it can simulate long-running processes.
 The main purpose of this Actor is to enable fast, cheap testing.
@@ -17,7 +17,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-normal-mode-test-actor@0.1.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-normal-mode-test-actor@0.2.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

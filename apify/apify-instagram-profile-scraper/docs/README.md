@@ -2,9 +2,9 @@
 
 # Instagram Profile Scraper
 
-The Apify actor [`apify/instagram-profile-scraper`](https://apify.com/apify/instagram-profile-scraper) as typed Telo kinds, generated from its default build **0.0.728** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-profile-scraper`](https://apify.com/apify/instagram-profile-scraper) as typed Telo kinds, generated from its default build **0.0.737** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
-Scrape all Instagram profile info. Just add Instagram usernames, IDs or URLs and extract name, join date, number of followers,  location, bio, website, related profiles, video&post count, latest posts. Export scraped data, schedule scraper via API, and integrate with other tools or AI workflows.
+Scrape all Instagram profile info. Add Instagram usernames, IDs, or URLs, and extract name, join date, location, bio, website or email, profile pic, latest posts, and follower, videos, and post counts. Export scraped data, schedule runs via API, and integrate with other tools or AI workflows.
 
 ## Pricing
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-profile-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-profile-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

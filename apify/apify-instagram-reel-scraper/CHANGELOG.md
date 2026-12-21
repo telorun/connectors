@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.697 of the Apify actor `apify/instagram-reel-scraper` (was 0.4.0).
+
 ## 0.4.0 - 2026-12-14
 ### Changed
 * Regenerated from build 0.0.688 of the Apify actor `apify/instagram-reel-scraper` (was 0.3.0).

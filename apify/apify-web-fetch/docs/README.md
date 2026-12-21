@@ -2,13 +2,13 @@
 
 # Web Fetch
 
-The Apify actor [`apify/web-fetch`](https://apify.com/apify/web-fetch) as typed Telo kinds, generated from its default build **0.0.36** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/web-fetch`](https://apify.com/apify/web-fetch) as typed Telo kinds, generated from its default build **0.0.37** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Download any web page by URL and convert it to clean Markdown, plain text, HTML, and other formats. Automatically renders JavaScript and works around bot blocking. The Actor provides a real-time API for quick response times.
 
 ## Pricing
 
-Pay per event — Fetch $0.0015, Actor Start $0.00005 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — Page fetch $0.00045, Actor Start $0.00005, Add-on: Premium proxy $0.00045, Add-on: Solve captcha $0.0006, Add-on: Browser rendering $0.0015 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/apify/web-fetch) for current prices.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-web-fetch@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-web-fetch@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -54,11 +54,22 @@ Only these fields are accepted — `telo check` rejects any other.
 | `url` | string | yes |  | URL — The URL to fetch. Only `http://` and `https://` schemes are supported; others are rejected. |
 | `formats` | string[] |  |  | Output formats — The Actor converts the fetched content to the requested format(s). A format that doesn't apply to the content type returns `null`; if none of the requested formats apply, the run fails. The Input form is prefilled with `markdown`; clear it to auto-select `markdown` for HTML/PDF, `te |
 | `headers` | object |  |  | Custom headers — Custom HTTP headers to send to the target URL, as an object of header names and values, e.g. `{ "Accept-Language": "fr-FR", "Authorization": "Bearer TARGET_SITE_TOKEN" }`. |
-| `wait` | integer |  |  | Wait after load (milliseconds) — Milliseconds to wait after the page loads, for content that shows up late. From 1 to 60000. Setting it renders the page in a real browser, so content loaded by JavaScript is included. Rendered requests are slower. |
+| `wait` | integer |  |  | Wait after load (milliseconds) — Milliseconds to wait after the page loads, for content that shows up late. From 1 to 60000. Setting it renders the page in a real browser, so content loaded by JavaScript is included. Rendered requests are slower and are charged the browser rendering add-on. |
 
 ## Output
 
-The actor publishes no dataset schema, so `items` are untyped objects.
+Each dataset item is typed from the actor's published dataset schema. Every field may be null, and items may carry fields beyond these.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `url` | string \| null | The URL that was requested. |
+| `fetch` | object \| null | Details about how the URL was fetched. |
+| `metadata` | object \| null | Page-level metadata extracted from the fetched resource. `title`, `description`, `author`, `keywords`, and `languageCode` are `null` when the resource has no HTML to extract them from, like a PDF or image, or the page doesn't have that tag. |
+| `text` | string \| null | The page content as plain text. What you get back depends on what was fetched. For markup such as HTML or XML, this is the cleaned article content, with the markup stripped away. For content that is already text, such as plain text, JSON, JavaScript, YAML, or CSV, you get the body verbatim, because  |
+| `markdown` | string \| null | The page content as Markdown: the cleaned article for markup, the extracted text for a PDF, and a fenced code block for textual data such as JSON or YAML (passed through unfenced when the body is already Markdown). This is the default format for HTML and PDF, so you get it when `formats` is omitted. |
+| `html` | string \| null | The cleaned HTML of the main article content, with navigation, footers, ads, and other boilerplate stripped. A PDF gets a minimal HTML rendering of its extracted text. `null` for anything with no markup to clean, such as plain text, JSON, YAML, or an image. |
+| `raw` | string \| null | The original HTTP response body, exactly as the server sent it. Textual content, such as HTML, plain text, JSON, JavaScript, or YAML, is returned as-is. Binary content, such as a PDF or an image, is base64-encoded. This is the only format that works for every content type. The others need something  |
+| `links` | array \| null | Absolute `http`/`https` URLs of the links found on the page, deduplicated and in document order - handy for building a crawl queue. `null` for anything with no markup to read links from, such as plain text, JSON, YAML, or an image; an empty array for a PDF. |
 
 ## About this module
 

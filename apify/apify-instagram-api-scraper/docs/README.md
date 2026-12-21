@@ -2,7 +2,7 @@
 
 # Instagram API Scraper
 
-The Apify actor [`apify/instagram-api-scraper`](https://apify.com/apify/instagram-api-scraper) as typed Telo kinds, generated from its default build **0.1.743** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-api-scraper`](https://apify.com/apify/instagram-api-scraper) as typed Telo kinds, generated from its default build **0.1.752** (module version **0.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape and download Instagram posts, profiles, places, hashtags, photos without login. Supports search keywords and URL lists. Download your data as HTML table, JSON, CSV, Excel, XML, and RSS feed.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-api-scraper@0.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-api-scraper@0.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -56,7 +56,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `onlyPostsNewerThan` | string |  |  | Newer than — Limit how far back to the history the scraper should go. The date should be in YYYY-MM-DD or full ISO absolute format or in relative format e.g. 1 days, 2 months, 3 years. All time values are taken in UTC timezone |
 | `search` | string |  |  | Search query — Provide a search query which will be used to search Instagram for profiles, hashtags or places. |
 | `searchType` | string |  | `"hashtag"` | Search type — What type of pages to search for (you can look for hashtags, profiles or places). |
-| `searchLimit` | integer |  |  | Search results limit — How many search results (hashtags, users or places) should be returned. |
+| `searchLimit` | integer |  |  | Search results limit — How many search results (hashtags, users or places) should be returned. If this limit is not set, as many results as possible are returned. |
 | `addParentData` | boolean |  | `false` | Add metadata — Only for feed items - add data source to results, i.e. for profile posts metadata is profile, for tag posts metadata is hashtag |
 
 ## Output

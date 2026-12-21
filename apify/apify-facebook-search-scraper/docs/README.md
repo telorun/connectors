@@ -2,7 +2,7 @@
 
 # Facebook Search Scraper
 
-The Apify actor [`apify/facebook-search-scraper`](https://apify.com/apify/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.375** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/facebook-search-scraper`](https://apify.com/apify/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.378** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Facebook search results: posts, pages, profiles, and reels. Add a keyword and extract search results like pages details, profile information, recent posts or reels. Export scraped data, schedule via API, integrate with other tools or AI workflows.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-facebook-search-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-facebook-search-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -54,7 +54,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `categories` | array | yes | `[]` | 🔍 Search terms — Add one or multiple keywords. You can add the keywords one by one, or use the Bulk edit section to pull them from a prepared list. |
 | `locations` | array |  | `[]` | 📍 Location (applied to each search term) — Free text location definition. Just add a name of a country, city or province. |
 | `searchType` | string |  | `"pages-google"` | 🔎 Search type — Choose the type of Facebook search data you want to scrape. Posts return both images and reels. |
-| `resultsLimit` | integer |  |  | 💯 Up to [number] of search results — Set the number of results you expect for the entire run (if this limit is not set, as many results as possible are returned). |
+| `resultsLimit` | integer |  |  | 💯 Up to [number] of results per search term — Set the maximum number of results for each search term. If you add locations, the limit applies to each search term in each location. For example, 2 search terms and 3 locations with a limit of 10 can return up to 60 results. If you do not set a limit,  |
 
 ## Output
 

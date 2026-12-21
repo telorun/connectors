@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 1.0.76 of the Apify actor `x_guru/Leads-Scraper-apollo-zoominfo` (was 1.3.0).
+
 ## 1.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 1.0.58 of the Apify actor `x_guru/Leads-Scraper-apollo-zoominfo` (was 1.2.0).

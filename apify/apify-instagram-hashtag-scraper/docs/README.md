@@ -2,7 +2,7 @@
 
 # Instagram Hashtag Scraper
 
-The Apify actor [`apify/instagram-hashtag-scraper`](https://apify.com/apify/instagram-hashtag-scraper) as typed Telo kinds, generated from its default build **0.0.778** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-hashtag-scraper`](https://apify.com/apify/instagram-hashtag-scraper) as typed Telo kinds, generated from its default build **0.0.787** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Instagram posts and reels by hashtags. Just add one or more hashtags and extract captions, locations, likes, plays, shares, comments count, images, timestamps, audio, and other hashtags. Export scraped hashtags, run the scraper via API, schedule and monitor runs or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-hashtag-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-hashtag-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -93,6 +93,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `locationName` | string \| null | Name of the location tagged in the post |
 | `locationId` | string \| number \| null | ID of the location tagged in the post |
 | `ownerFullName` | string \| null | Full name of the post owner |
+| `ownerProfilePicUrl` | string \| null | Profile picture URL of the post owner, 150x150 |
 | `ownerUsername` | string \| null | Username of the post owner |
 | `ownerId` | string \| null | Instagram user ID of the post owner |
 | `productType` | string \| null | Product type of the post (e.g., clips, feed) |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.0.49 of the Apify actor `harvestapi/linkedin-company` (was 0.3.0).
+
 ## 0.3.0 - 2026-11-28
 ### Changed
 * Regenerated from build 0.0.48 of the Apify actor `harvestapi/linkedin-company` (was 0.2.0).

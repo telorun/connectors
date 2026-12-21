@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-21
+### Changed
+* Regenerated from build 0.1.375 of the Apify actor `junglee/amazon-reviews-scraper` (was 0.5.0).
+
 ## 0.5.0 - 2026-12-14
 ### Changed
 * Regenerated from build 0.1.374 of the Apify actor `junglee/amazon-reviews-scraper` (was 0.4.0).
