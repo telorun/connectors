@@ -2,7 +2,7 @@
 
 # 小红书数据 API：笔记搜索与评论 | SocialDataX Xiaohongshu XHS RedNote
 
-The Apify actor [`socialdatax/socialdatax-xhs-data-api`](https://apify.com/socialdatax/socialdatax-xhs-data-api) as typed Telo kinds, generated from its default build **0.1.73** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`socialdatax/socialdatax-xhs-data-api`](https://apify.com/socialdatax/socialdatax-xhs-data-api) as typed Telo kinds, generated from its default build **0.1.74** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 搜索小红书笔记（note search），导出评论（comments export）。还可单独查询评论回复、笔记详情和博主作品。支持图片搜索、博主资料、用户搜索、搜索词建议、商品搜索与详情、商品评价及两级回复、话题笔记和搜索热榜。结果写入 Apify Dataset，可导出 CSV 或 Excel。由社媒数据助手 SocialDataX 提供，无需配置 SocialDataX API Key。
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/socialdatax-socialdatax-xhs-data-api@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/socialdatax-socialdatax-xhs-data-api@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -51,7 +51,7 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `operation` | string | yes | `"search_notes"` | 操作 / Operation — 先选择要调用的小红书 / Xiaohongshu / XHS / RedNote 数据能力，然后只填写该 operation 需要的字段；无关字段会被忽略。持续使用需要 Apify paid plan；free plan 用户有 5 次 SocialDataX API request 试用额度。试用额度用完时，运行可能显示为成功（SUCCEEDED），Dataset 可能为空，升级提示见 OUTPUT.warnings。Choose the operation first, then fill only the fields used by that oper |
+| `operation` | string | yes | `"search_notes"` | 操作 / Operation — 先选择要调用的小红书 / Xiaohongshu / XHS / RedNote 数据能力，然后只填写该 operation 需要的字段；无关字段会被忽略。持续使用需要 Apify paid plan；free plan 用户有 5 次 SocialDataX API request 试用额度。试用额度用完时，运行可能显示为成功（SUCCEEDED），Dataset 可能为空，升级提示见 OUTPUT.warnings。批量调用时，建议每个 Actor 每秒均匀启动 1–2 个 run，以降低限流风险。Choose the operation first, t |
 | `share_text` | string |  |  | 分享短链接或文案 / Share text — operation=get_share_info 时必填。粘贴小红书笔记分享短链接或包含该链接的完整分享文案，返回分享人、笔记摘要及作者；不包含分享时间。完整笔记内容请使用 get_note_detail。 Required for get_share_info: a note share short link or complete share text containing it. |
 | `keyword` | string |  | `"露营"` | 关键词 / Keyword — operation=search_notes、search_images、search_products、search_users 或 search_suggestions 时必填；分别用于笔记搜索、图片搜索、商品搜索、用户搜索或获取候选搜索词。其它 operation 可留空。 |
 | `sort_type` | string |  | `"general"` | 排序 / Sort type — operation=search_notes 时可选 general、time_descending、like_count_descending、comment_count_descending、collect_count_descending；get_note_comments 可选 default、time_descending、like_count_descending；get_product_reviews 可选 general、time_descending；list_topic_notes 可选 hot、time_descending。共享表单兼容 |
@@ -153,7 +153,9 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `image_url` | string \| null | Product display image URL. |
 | `price` | number \| null | Price in yuan: list display selling price for search, current SKU original price for details; not a guaranteed final payment. |
 | `coupon_price` | number \| null | Displayed coupon price (or current SKU deal price for details) in yuan; not a guaranteed final payment. |
-| `shop_id` | string \| null | Product shop ID. |
+| `shop_id` | string \| null | Xiaohongshu shop ID for a product or creator profile; null when unavailable in the creator profile. |
+| `has_shop` | boolean \| null | Whether the creator profile shows a shop; null when the shop status is unknown. |
+| `shop_url` | string \| null | Official Xiaohongshu shop page URL; null when unavailable. |
 | `seller_id` | string \| null | Xiaohongshu account UID linked to the shop; not a shop ID or a business entity ID. Null when unavailable. |
 | `shop_name` | string \| null | Product shop name. |
 | `shop_avatar_url` | string \| null | Product shop avatar URL. |

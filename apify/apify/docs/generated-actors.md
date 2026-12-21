@@ -35,6 +35,12 @@ own input, typed by two shapes declared once in the module:
   field admits null, `integer` is widened to `number`, nothing is required, and
   every object stays open. Undeclared fields are still readable.
 
+The module's description is the actor's title and description around a fixed
+summary of the two kinds. `ghcr.io` refuses a push whose description has a
+multi-byte character (Chinese, emoji, a curly quote) across byte 512, so such a
+description loses its trailing sentences until it fits in 512 bytes. Every other
+description is kept whole, and `docs/README.md` always carries the full text.
+
 ## Versioning — the exception to `telo release`
 
 A generated module's `metadata.version` is its own semver, **detached from the
