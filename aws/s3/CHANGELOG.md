@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 - 2026-12-28
+### Added
+* Upgrade standard-module imports to their latest versions and declare kinds by role (`extends: Telo.Operation` and siblings) in place of the removed `capability:`. Requires telo >=0.148.0. No kind or field changes.
+
 ## 0.11.0 - 2026-12-20
 ### Added
 * Upgrade standard-module imports to their latest versions (telo 0.147.0). No kind or field changes.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-12-28
+### Added
+* BREAKING: UpdateValues, AppendValues and BatchUpdateValues default valueInputOption to RAW, so text starting with = is never run as a formula. Write valueInputOption: USER_ENTERED for formulas.
+* Upgrade standard-module imports to their latest versions and declare kinds by role (`extends: Telo.Operation` and siblings) in place of the removed `capability:`. Requires telo >=0.150.0. No kind or field changes.
+
 ## 0.7.0 - 2026-12-20
 ### Added
 * Upgrade standard-module imports to their latest versions (telo 0.147.0). The required telo floor rises to the measured minimum: auth and sheets >=0.96.0, gmail and sign-in >=0.147.0. No kind or field changes.
