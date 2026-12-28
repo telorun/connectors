@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 - 2026-12-28
+### Changed
+* Regenerated from build 1.4.74 of the Apify actor `pipelinelabs/lead-scraper-apollo-zoominfo-lusha` (was 1.8.0).
+
 ## 1.8.0 - 2026-12-21
 ### Changed
 * Regenerated from build 1.4.74 of the Apify actor `pipelinelabs/lead-scraper-apollo-zoominfo-lusha` (was 1.7.0).

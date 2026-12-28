@@ -3,7 +3,7 @@ metadata:
   name: ConnectorsTestSuite
   version: 1.0.0
 imports:
-  Test: oci://ghcr.io/telorun/test@0.16.0#sha256-hTNQp0S6x2DLNc7P8xyy935BRp33gyIZHXpzWkjo-jQ
+  Test: oci://ghcr.io/telorun/test@0.17.2#sha256-_Kv7uTORxqibQU3gLYLVhz0G9pWy51jD9RgQO2xhwdM
 targets:
   - !ref runAll
 ---

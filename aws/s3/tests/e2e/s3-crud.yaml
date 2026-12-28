@@ -5,13 +5,13 @@ metadata:
   description: |
     Same-module S3 lifecycle against a live backend: Put → Get (drained to text)
     → List → Delete → List. Every S3 op references the bucket through the new
-    `bucketRef: !ref Store` form, so this exercises Phase-5 injection of the
+    `bucketRef: !ref store` form, so this exercises Phase-5 injection of the
     `x-telo-ref: "aws/s3#Bucket"` slot end-to-end. Connection defaults match the
     docker-compose `storage` service; override via the `S3_*` env vars.
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
-  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.13.0#sha256-5SYX6XdyzLJHKlQ_09wjaTYMYuKXdsz9xXV3NUs-f4s
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.14.0#sha256-Nin3vSILe1vzemxZ23qe9W-XC4Ys9c6giR-JVb6OMYg
 variables:
   s3Endpoint:
     env: S3_ENDPOINT
@@ -35,11 +35,11 @@ secrets:
     type: string
     default: telo-registry-secret
 targets:
-  - !ref Lifecycle
+  - !ref lifecycle
 ---
 kind: S3.Bucket
 metadata:
-  name: Store
+  name: store
 bucketName: !cel "variables.bucketName"
 endpoint: !cel "variables.s3Endpoint"
 forcePathStyle: !cel "variables.forcePathStyle"
@@ -47,38 +47,38 @@ accessKeyId: !cel "secrets.accessKeyId"
 secretAccessKey: !cel "secrets.secretAccessKey"
 createIfMissing: true
 ---
-# Each S3 op is a top-level resource so its `bucketRef: !ref Store` slot is
+# Each S3 op is a top-level resource so its `bucketRef: !ref store` slot is
 # resolved and injected at boot. The sequence invokes them by name with the
 # per-call inputs.
 kind: S3.Put
-metadata: { name: PutObject }
-bucketRef: !ref Store
+metadata: { name: putObject }
+bucketRef: !ref store
 ---
 kind: S3.Get
-metadata: { name: GetObject }
-bucketRef: !ref Store
+metadata: { name: getObject }
+bucketRef: !ref store
 ---
 kind: S3.List
-metadata: { name: ListObjects }
-bucketRef: !ref Store
+metadata: { name: listObjects }
+bucketRef: !ref store
 ---
 kind: S3.Delete
-metadata: { name: DeleteObject }
-bucketRef: !ref Store
+metadata: { name: deleteObject }
+bucketRef: !ref store
 ---
 kind: Telo.Sequence
 metadata:
-  name: Lifecycle
+  name: lifecycle
 steps:
   - name: put
-    invoke: !ref PutObject
+    invoke: !ref putObject
     inputs:
       key: e2e/hello.txt
       body: "hello e2e"
       contentType: text/plain
 
   - name: get
-    invoke: !ref GetObject
+    invoke: !ref getObject
     inputs:
       key: e2e/hello.txt
 
@@ -93,7 +93,7 @@ steps:
       text: !cel "steps.decode.result.text"
     invoke:
       kind: Assert.Schema
-      metadata: { name: AssertGetRoundTrip }
+      metadata: { name: assertGetRoundTrip }
       schema:
         type: object
         properties:
@@ -101,7 +101,7 @@ steps:
         required: [ text ]
 
   - name: listAfterPut
-    invoke: !ref ListObjects
+    invoke: !ref listObjects
     inputs:
       prefix: "e2e/"
 
@@ -110,7 +110,7 @@ steps:
       keys: !cel "steps.listAfterPut.result.keys"
     invoke:
       kind: Assert.Schema
-      metadata: { name: AssertKeyListed }
+      metadata: { name: assertKeyListed }
       schema:
         type: object
         properties:
@@ -120,12 +120,12 @@ steps:
         required: [ keys ]
 
   - name: delete
-    invoke: !ref DeleteObject
+    invoke: !ref deleteObject
     inputs:
       key: e2e/hello.txt
 
   - name: listAfterDelete
-    invoke: !ref ListObjects
+    invoke: !ref listObjects
     inputs:
       prefix: "e2e/"
 
@@ -134,7 +134,7 @@ steps:
       keys: !cel "steps.listAfterDelete.result.keys"
     invoke:
       kind: Assert.Schema
-      metadata: { name: AssertKeyDeleted }
+      metadata: { name: assertKeyDeleted }
       schema:
         type: object
         properties:

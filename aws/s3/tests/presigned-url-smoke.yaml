@@ -12,8 +12,8 @@ metadata:
     expiry, and contentType-on-get raise ERR_INVALID_INPUT.
 imports:
   S3: ../
-  JS: oci://ghcr.io/telorun/javascript@0.14.3#sha256-y5ImmpqTugeyF2R6JZrObCKK_0NWMY649CIPZ34fslw
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  JS: oci://ghcr.io/telorun/javascript@0.15.0#sha256-fnA9pzDDOvULxEV83vafcW-hWwgE0kwes7dvy59gvxU
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 # The two negative cases feed their invalid values through variables: the
 # analyzer statically rejects an out-of-contract literal at a dispatch site, but
 # these tests exist to prove the RUNTIME raises ERR_INVALID_INPUT.
@@ -27,26 +27,26 @@ variables:
     type: integer
     default: 604801
 targets:
-  - !ref TestPresign
-  - !ref TestPresignPut
-  - !ref TestEmptyKey
-  - !ref TestExpiryOutOfRange
-  - !ref TestContentTypeOnGet
+  - !ref testPresign
+  - !ref testPresignPut
+  - !ref testEmptyKey
+  - !ref testExpiryOutOfRange
+  - !ref testContentTypeOnGet
 ---
 kind: S3.Bucket
-metadata: { name: Store }
+metadata: { name: store }
 bucketName: docs
 endpoint: https://s3.example.test
 accessKeyId: AKIATEST
 secretAccessKey: test-secret
 ---
 kind: S3.PresignedUrl
-metadata: { name: Share }
-bucketRef: !ref Store
+metadata: { name: share }
+bucketRef: !ref store
 expiresIn: 3600
 ---
 kind: JS.Script
-metadata: { name: ParseUrl }
+metadata: { name: parseUrl }
 code: |
   async function main(input) {
     const u = new URL(input.url);
@@ -61,23 +61,23 @@ code: |
   }
 ---
 kind: Telo.Sequence
-metadata: { name: TestPresign }
+metadata: { name: testPresign }
 steps:
-  - name: Sign
+  - name: sign
     inputs:
       key: reports/2026-06.pdf
-    invoke: !ref Share
-  - name: Parse
+    invoke: !ref share
+  - name: parse
     inputs:
-      url: !cel "steps.Sign.result.url"
-    invoke: !ref ParseUrl
-  - name: AssertUrl
+      url: !cel "steps.sign.result.url"
+    invoke: !ref parseUrl
+  - name: assertUrl
     inputs:
-      host: !cel "steps.Parse.result.host"
-      path: !cel "steps.Parse.result.path"
-      expires: !cel "steps.Parse.result.expires"
-      hasSignature: !cel "steps.Parse.result.hasSignature"
-      accessKey: !cel "steps.Parse.result.accessKey"
+      host: !cel "steps.parse.result.host"
+      path: !cel "steps.parse.result.path"
+      expires: !cel "steps.parse.result.expires"
+      hasSignature: !cel "steps.parse.result.hasSignature"
+      accessKey: !cel "steps.parse.result.accessKey"
     invoke:
       kind: Assert.Schema
       schema:
@@ -89,18 +89,18 @@ steps:
           hasSignature: { const: true }
           accessKey: { const: AKIATEST }
         required: [ host, path, expires, hasSignature, accessKey ]
-  - name: SignOverride
+  - name: signOverride
     inputs:
       key: reports/2026-06.pdf
       expiresIn: 60
-    invoke: !ref Share
-  - name: ParseOverride
+    invoke: !ref share
+  - name: parseOverride
     inputs:
-      url: !cel "steps.SignOverride.result.url"
-    invoke: !ref ParseUrl
-  - name: AssertOverride
+      url: !cel "steps.signOverride.result.url"
+    invoke: !ref parseUrl
+  - name: assertOverride
     inputs:
-      expires: !cel "steps.ParseOverride.result.expires"
+      expires: !cel "steps.parseOverride.result.expires"
     invoke:
       kind: Assert.Schema
       schema:
@@ -110,23 +110,23 @@ steps:
         required: [ expires ]
 ---
 kind: Telo.Sequence
-metadata: { name: TestPresignPut }
+metadata: { name: testPresignPut }
 steps:
-  - name: Sign
+  - name: sign
     inputs:
       key: incoming/upload.pdf
       operation: put
       contentType: application/pdf
-    invoke: !ref Share
-  - name: Parse
+    invoke: !ref share
+  - name: parse
     inputs:
-      url: !cel "steps.Sign.result.url"
-    invoke: !ref ParseUrl
-  - name: AssertPut
+      url: !cel "steps.sign.result.url"
+    invoke: !ref parseUrl
+  - name: assertPut
     inputs:
-      path: !cel "steps.Parse.result.path"
-      hasSignature: !cel "steps.Parse.result.hasSignature"
-      signedHeaders: !cel "steps.Parse.result.signedHeaders"
+      path: !cel "steps.parse.result.path"
+      hasSignature: !cel "steps.parse.result.hasSignature"
+      signedHeaders: !cel "steps.parse.result.signedHeaders"
     invoke:
       kind: Assert.Schema
       schema:
@@ -138,17 +138,17 @@ steps:
         required: [ path, hasSignature, signedHeaders ]
 ---
 kind: Telo.Sequence
-metadata: { name: TestContentTypeOnGet }
+metadata: { name: testContentTypeOnGet }
 steps:
-  - name: TrySign
+  - name: trySign
     try:
-      - name: Sign
+      - name: sign
         inputs:
           key: reports/2026-06.pdf
           contentType: application/pdf
-        invoke: !ref Share
+        invoke: !ref share
     catch:
-      - name: Caught
+      - name: caught
         inputs:
           code: !cel "error.code"
         invoke:
@@ -160,16 +160,16 @@ steps:
             required: [ code ]
 ---
 kind: Telo.Sequence
-metadata: { name: TestEmptyKey }
+metadata: { name: testEmptyKey }
 steps:
-  - name: TrySign
+  - name: trySign
     try:
-      - name: Sign
+      - name: sign
         inputs:
           key: !cel "variables.badKey"
-        invoke: !ref Share
+        invoke: !ref share
     catch:
-      - name: Caught
+      - name: caught
         inputs:
           code: !cel "error.code"
         invoke:
@@ -177,7 +177,7 @@ steps:
           schema:
             type: object
             properties:
-              # The kernel validates inputs against Share's declared inputType
+              # The kernel validates inputs against share's declared inputType
               # before the controller runs, so an empty key is rejected at the
               # contract layer (ERR_INPUT_INVALID), not by the controller's own
               # ERR_INVALID_INPUT guard.
@@ -185,18 +185,18 @@ steps:
             required: [ code ]
 ---
 kind: Telo.Sequence
-metadata: { name: TestExpiryOutOfRange }
+metadata: { name: testExpiryOutOfRange }
 steps:
-  - name: TrySign
+  - name: trySign
     try:
       # 604801 exceeds the 7-day SigV4 cap.
-      - name: Sign
+      - name: sign
         inputs:
           key: reports/2026-06.pdf
           expiresIn: !cel "variables.badExpiry"
-        invoke: !ref Share
+        invoke: !ref share
     catch:
-      - name: Caught
+      - name: caught
         inputs:
           code: !cel "error.code"
         invoke:
@@ -204,6 +204,6 @@ steps:
           schema:
             type: object
             properties:
-              # Rejected at the contract layer — see TestEmptyKey.
+              # Rejected at the contract layer — see testEmptyKey.
               code: { const: ERR_INPUT_INVALID }
             required: [ code ]

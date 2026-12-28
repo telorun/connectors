@@ -10,8 +10,8 @@ metadata:
 # responses pass through as { status, headers, body }.
 imports:
   Gs: ../
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 ports:
   http:
     env: TEST_PORT
@@ -251,149 +251,149 @@ metadata: { name: testOperations }
 # holds the kernel open and the app never exits.
 with:
   - kind: Server.Server
-    metadata: { name: StubServer }
+    metadata: { name: stubServer }
     listen:
       port: !cel "ports.http"
     mounts:
       - path: /
         mount: !ref stubApi
 targets:
-  - !ref StubServer
+  - !ref stubServer
 steps:
   # --- GetSpreadsheet: GET, auth header baked, canned metadata ---
-  - name: GetSpreadsheet
+  - name: getSpreadsheet
     invoke: !ref getSpreadsheet
     inputs:
       spreadsheetId: sheet-1
 
-  - name: AssertGetSpreadsheetStatus
+  - name: assertGetSpreadsheetStatus
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetSpreadsheet.result.status"
+      actual: !cel "steps.getSpreadsheet.result.status"
       expected: 200
 
-  - name: AssertGetSpreadsheetMethod
+  - name: assertGetSpreadsheetMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetSpreadsheet.result.body.received.method"
+      actual: !cel "steps.getSpreadsheet.result.body.received.method"
       expected: GET
 
-  - name: AssertGetSpreadsheetAuth
+  - name: assertGetSpreadsheetAuth
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetSpreadsheet.result.body.received.auth"
+      actual: !cel "steps.getSpreadsheet.result.body.received.auth"
       expected: "Bearer test-token"
 
-  - name: AssertGetSpreadsheetId
+  - name: assertGetSpreadsheetId
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetSpreadsheet.result.body.spreadsheetId"
+      actual: !cel "steps.getSpreadsheet.result.body.spreadsheetId"
       expected: sheet-1
 
   # --- CreateSpreadsheet: POST, body forwarded ---
-  - name: CreateSpreadsheet
+  - name: createSpreadsheet
     invoke: !ref createSpreadsheet
     inputs:
       body:
         properties: { title: Q3 report }
 
-  - name: AssertCreateMethod
+  - name: assertCreateMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.CreateSpreadsheet.result.body.received.method"
+      actual: !cel "steps.createSpreadsheet.result.body.received.method"
       expected: POST
 
-  - name: AssertCreateBody
+  - name: assertCreateBody
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.CreateSpreadsheet.result.body.received.body.properties.title"
+      actual: !cel "steps.createSpreadsheet.result.body.received.body.properties.title"
       expected: Q3 report
 
-  - name: AssertCreateResult
+  - name: assertCreateResult
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.CreateSpreadsheet.result.body.spreadsheetId"
+      actual: !cel "steps.createSpreadsheet.result.body.spreadsheetId"
       expected: new-sheet-1
 
   # --- GetValues: GET, render option forwarded, values parsed ---
-  - name: GetValues
+  - name: getValues
     invoke: !ref getValues
     inputs:
       spreadsheetId: sheet-1
       range: "Sheet1!A1:B2"
       valueRenderOption: UNFORMATTED_VALUE
 
-  - name: AssertGetValuesMethod
+  - name: assertGetValuesMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetValues.result.body.received.method"
+      actual: !cel "steps.getValues.result.body.received.method"
       expected: GET
 
-  - name: AssertGetValuesRenderOption
+  - name: assertGetValuesRenderOption
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetValues.result.body.received.query.valueRenderOption"
+      actual: !cel "steps.getValues.result.body.received.query.valueRenderOption"
       expected: UNFORMATTED_VALUE
 
-  - name: AssertGetValuesCell
+  - name: assertGetValuesCell
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetValues.result.body.values[1][0]"
+      actual: !cel "steps.getValues.result.body.values[1][0]"
       expected: "3"
 
   # --- BatchGetValues: GET values:batchGet ---
-  - name: BatchGetValues
+  - name: batchGetValues
     invoke: !ref batchGetValues
     inputs:
       spreadsheetId: sheet-1
       ranges: ["Sheet1!A1:B1", "Sheet1!A2:B2"]
 
-  - name: AssertBatchGetMethod
+  - name: assertBatchGetMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchGetValues.result.body.received.method"
+      actual: !cel "steps.batchGetValues.result.body.received.method"
       expected: GET
 
-  - name: AssertBatchGetResult
+  - name: assertBatchGetResult
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchGetValues.result.body.valueRanges[0].values[0][0]"
+      actual: !cel "steps.batchGetValues.result.body.valueRanges[0].values[0][0]"
       expected: a
 
   # --- UpdateValues: PUT, default valueInputOption, body.values ---
-  - name: UpdateValues
+  - name: updateValues
     invoke: !ref updateValues
     inputs:
       spreadsheetId: sheet-1
       range: "Sheet1!A1"
       values: [["x", "y"]]
 
-  - name: AssertUpdateMethod
+  - name: assertUpdateMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.UpdateValues.result.body.received.method"
+      actual: !cel "steps.updateValues.result.body.received.method"
       expected: PUT
 
-  - name: AssertUpdateValueInputOption
+  - name: assertUpdateValueInputOption
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.UpdateValues.result.body.received.query.valueInputOption"
+      actual: !cel "steps.updateValues.result.body.received.query.valueInputOption"
       expected: USER_ENTERED
 
-  - name: AssertUpdateBodyValues
+  - name: assertUpdateBodyValues
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.UpdateValues.result.body.received.body.values[0][1]"
+      actual: !cel "steps.updateValues.result.body.received.body.values[0][1]"
       expected: y
 
-  - name: AssertUpdateBodyMajorDimension
+  - name: assertUpdateBodyMajorDimension
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.UpdateValues.result.body.received.body.majorDimension"
+      actual: !cel "steps.updateValues.result.body.received.body.majorDimension"
       expected: ROWS
 
   # --- AppendValues: POST :append, RAW input option forwarded ---
-  - name: AppendValues
+  - name: appendValues
     invoke: !ref appendValues
     inputs:
       spreadsheetId: sheet-1
@@ -401,98 +401,98 @@ steps:
       values: [["z"]]
       valueInputOption: RAW
 
-  - name: AssertAppendMethod
+  - name: assertAppendMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AppendValues.result.body.received.method"
+      actual: !cel "steps.appendValues.result.body.received.method"
       expected: POST
 
-  - name: AssertAppendValueInputOption
+  - name: assertAppendValueInputOption
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AppendValues.result.body.received.query.valueInputOption"
+      actual: !cel "steps.appendValues.result.body.received.query.valueInputOption"
       expected: RAW
 
-  - name: AssertAppendBody
+  - name: assertAppendBody
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AppendValues.result.body.received.body.values[0][0]"
+      actual: !cel "steps.appendValues.result.body.received.body.values[0][0]"
       expected: z
 
   # --- ClearValues: POST :clear ---
-  - name: ClearValues
+  - name: clearValues
     invoke: !ref clearValues
     inputs:
       spreadsheetId: sheet-1
       range: "Sheet1!A1:C10"
 
-  - name: AssertClearMethod
+  - name: assertClearMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.ClearValues.result.body.received.method"
+      actual: !cel "steps.clearValues.result.body.received.method"
       expected: POST
 
   # --- BatchUpdateValues: POST values:batchUpdate, body.data ---
-  - name: BatchUpdateValues
+  - name: batchUpdateValues
     invoke: !ref batchUpdateValues
     inputs:
       spreadsheetId: sheet-1
       data:
         - { range: "Sheet1!A1", values: [["1"]] }
 
-  - name: AssertBatchUpdateMethod
+  - name: assertBatchUpdateMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchUpdateValues.result.body.received.method"
+      actual: !cel "steps.batchUpdateValues.result.body.received.method"
       expected: POST
 
-  - name: AssertBatchUpdateBody
+  - name: assertBatchUpdateBody
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchUpdateValues.result.body.received.body.valueInputOption"
+      actual: !cel "steps.batchUpdateValues.result.body.received.body.valueInputOption"
       expected: USER_ENTERED
 
-  - name: AssertBatchUpdateData
+  - name: assertBatchUpdateData
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchUpdateValues.result.body.received.body.data[0].range"
+      actual: !cel "steps.batchUpdateValues.result.body.received.body.data[0].range"
       expected: "Sheet1!A1"
 
   # --- BatchClearValues: POST values:batchClear, body.ranges ---
-  - name: BatchClearValues
+  - name: batchClearValues
     invoke: !ref batchClearValues
     inputs:
       spreadsheetId: sheet-1
       ranges: ["Sheet1!A1:C10", "Sheet2!A:A"]
 
-  - name: AssertBatchClearMethod
+  - name: assertBatchClearMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchClearValues.result.body.received.method"
+      actual: !cel "steps.batchClearValues.result.body.received.method"
       expected: POST
 
-  - name: AssertBatchClearRanges
+  - name: assertBatchClearRanges
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchClearValues.result.body.received.body.ranges[1]"
+      actual: !cel "steps.batchClearValues.result.body.received.body.ranges[1]"
       expected: "Sheet2!A:A"
 
   # --- BatchUpdateSpreadsheet: POST :batchUpdate, body.requests ---
-  - name: BatchUpdateSpreadsheet
+  - name: batchUpdateSpreadsheet
     invoke: !ref batchUpdateSpreadsheet
     inputs:
       spreadsheetId: sheet-1
       requests:
         - addSheet: { properties: { title: New Tab } }
 
-  - name: AssertBatchUpdateSpreadsheetMethod
+  - name: assertBatchUpdateSpreadsheetMethod
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchUpdateSpreadsheet.result.body.received.method"
+      actual: !cel "steps.batchUpdateSpreadsheet.result.body.received.method"
       expected: POST
 
-  - name: AssertBatchUpdateSpreadsheetRequests
+  - name: assertBatchUpdateSpreadsheetRequests
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.BatchUpdateSpreadsheet.result.body.received.body.requests[0].addSheet.properties.title"
+      actual: !cel "steps.batchUpdateSpreadsheet.result.body.received.body.requests[0].addSheet.properties.title"
       expected: New Tab

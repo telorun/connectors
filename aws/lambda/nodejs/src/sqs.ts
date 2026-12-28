@@ -59,8 +59,8 @@ interface SqsBatchResponse {
  *   - `partialBatchResponse: false`: the controller always returns
  *     `{batchItemFailures: []}` on success. Per-message retries are not
  *     available — an unhandled throw is the only retry mechanism.
- *   - An unhandled throw propagates out of `invoke()` to the Function's poll
- *     loop, which posts the error to the AWS Runtime API. AWS treats this as
+ *   - An unhandled throw propagates out of `invoke()` to the bootstrap,
+ *     which reports the error to AWS. AWS treats this as
  *     a full-batch retry.
  */
 export class LambdaSqs implements ResourceInstance {

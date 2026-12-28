@@ -10,7 +10,7 @@ state; the kernel resolves resources and runs one **controller** per resource
 kind. You do not write imperative code — you declare resource kinds and wire them
 together with **references** (`!ref`) and **CEL expressions** (`!cel`). The kernel
 resolves dependencies through a multi-pass init loop, evaluates CEL, and drives
-each resource through its capability lifecycle.
+each resource through its role's lifecycle.
 
 Connectors in this repo are almost always **pure manifest** (no controller
 code): they specialize and compose kinds from the standard modules (chiefly
@@ -40,11 +40,13 @@ Other built-in kinds you author inside a module:
 - `Telo.Abstract` — declare a non-instantiable contract others `extends`. Use it
   only when there is no default implementation and you want to force implementers.
 
-Capabilities a kind can have (the lifecycle role):
+Roles a kind can have, reached through `extends:` (exactly one per kind — a server
+that is also called is two kinds). A controller has no `teardown()`: `init()` and
+`run()` return the effects to undo, built with `ctx.effect(...)`:
 
-- `Telo.Service` — `init()` + optional `teardown()`; long-lived servers/pools.
-- `Telo.Runnable` — `run()`; one-shot tasks.
-- `Telo.Invocable` — `invoke(inputs)`; request handlers, operations.
+- `Telo.Service` — `run()`; long-lived servers/pools. Started, never called.
+- `Telo.Task` — `run()`; one-shot work, started and awaited with no arguments.
+- `Telo.Operation` — `invoke(inputs)`; request handlers, operations, `Telo.Sequence`.
 - `Telo.Provider` — `provide()` a value; config/secret/value sources (an
   `Http.Client` is a Provider).
 - `Telo.Mount` — mounted into a Service (e.g. HTTP APIs).
@@ -86,7 +88,7 @@ Capabilities a kind can have (the lifecycle role):
 - `ports:` (Application only) — NAME-KEYED MAP; each binds an `env:` var, value is
   implicitly a port integer. Read as `ports.X`.
 - `targets:` (Application only) — a flat boot list. Each entry is a `!ref` to a
-  Runnable/Service, or an inline invoke step `{ invoke: !ref X, inputs: {…} }`.
+  Task/Service/Operation, or an inline invoke step `{ invoke: !ref X, inputs: {…} }`.
 - `include:` — array of partial-file globs merged into this module's scope.
 - `exports:` (Library only) — `kinds:` (kind names importers may use) and
   `resources:` (instance names importers may `!ref`). The gate is the list: a kind
@@ -146,14 +148,14 @@ a `bindings` list tags each element, never one inline CEL list literal.
 
 A `Telo.Definition` registers `<module-name>.<Name>`. It carries:
 
-- `capability:` — the lifecycle role (above). Inherited and immutable when
-  `extends` is present.
+- `extends:` — the lifecycle role (above), or a parent kind / abstract that
+  already reaches one. There is no `capability:` field; `telo migrate` rewrites it.
 - `schema:` — JSON Schema for the kind's author-facing config, with `x-telo-*`
   annotations.
 - One of: a `controllers:` npm locator (TS controller), a **template** body
   (`resources:` + `invoke:`/`provide:`/`run:`/`mount:` + `inputs:`/`result:`), or
   an **inheritance** body (`extends:` + `base:`).
-- `inputType:` / `outputType:` — optional typed call contract for Invocables /
+- `inputType:` / `outputType:` — optional typed call contract for Operations /
   Providers.
 
 Key `x-telo-*` annotations:
@@ -162,7 +164,7 @@ Key `x-telo-*` annotations:
   kind (or a subtype — see inheritance). Write the target as an
   **alias-qualified kind**: `<Alias>.<Kind>` for a module in this file's
   `imports:` map, `Self.<Kind>` for a kind declared in this same library, or
-  `Telo.<Kind>` for a built-in capability (`Telo.Invocable`, `Telo.Runnable`,
+  `Telo.<Kind>` for a built-in role (`Telo.Operation`, `Telo.Task`,
   `Telo.Mount`, `Telo.Type`, `Telo.Executable`). E.g. an operation's `client`
   field is `Http.Client`.
 
@@ -180,9 +182,8 @@ Key `x-telo-*` annotations:
   | `detached` | Dispatched in the background; you do not await it. | `Run`'s background `invoke` |
 
   For a dispatch slot prefer `kind: Telo.Executable` over an
-  `anyOf: [Telo.Invocable, Telo.Runnable]` — one kind covers both capabilities,
-  so dual-mode kinds like `Telo.Sequence` (a Runnable whose controller also
-  implements `invoke()`) fit and the kernel calls whichever is appropriate.
+  list of `Telo.Operation` and `Telo.Task` — it is the parent of both, and the
+  kernel enters whichever it is given.
   When in doubt, copy the slot from the standard module that does the same job
   (`telo module manifest`) rather than guessing a `use`.
 - `x-telo-eval: "compile" | "runtime"` — when `${{}}`/`!cel` in the field is
@@ -194,7 +195,7 @@ Key `x-telo-*` annotations:
   handler field (analyzer-only).
 
 Inside a `Telo.Definition` body, CEL sees `self` (typed from this kind's own
-`schema:`) and, for Invocable/Runnable kinds, `inputs` (the caller's invoke args,
+`schema:`) and, for Operation kinds, `inputs` (the caller's invoke args,
 typed from `inputType:`).
 
 **Mutually exclusive fields belong in one kind with a `oneOf`, not two sibling
@@ -252,7 +253,7 @@ http-client module's `Client` into a friendly, preconfigured client:
 ```yaml
 kind: Telo.Definition
 metadata: { name: GithubClient }
-extends: Http.Client                 # inherits the Client controller + Provider capability
+extends: Http.Client                 # inherits the Client controller + Provider role
 schema:
   type: object
   required: [token]
@@ -271,13 +272,13 @@ it into anything that expects an `Http.Client`.
 ### B. Composition — build an operation over another resource (template)
 
 When behavior varies **per call** (a path/body built from invoke args), use a
-template Invocable: declare an internal resource and dispatch to it. `base:`
+template Operation: declare an internal resource and dispatch to it. `base:`
 (construction-time) cannot express a per-call path; composition can.
 
 ```yaml
 kind: Telo.Definition
 metadata: { name: GetRepo }
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -302,7 +303,6 @@ controller code:
 ```yaml
 kind: Telo.Definition
 metadata: { name: MyCredential }
-capability: Telo.Invocable
 extends: Http.Credential             # the contract it satisfies
 schema: { type: object, required: [token], properties: { token: { type: string, x-telo-eval: compile } } }
 resources:
@@ -316,6 +316,9 @@ inputs:
   request: !cel "inputs.request"
   forceRefresh: !cel "inputs.?forceRefresh.orValue(false)"
 ```
+
+A **task** body starts its entries with `targets: [!ref seq]`; `run:` enters only a
+Task or Service, and `Telo.Sequence` is an Operation.
 
 Use **inheritance** for the client and for fixed/config-driven operations; use
 **composition** for operations whose URL/body depend on per-invocation inputs,
@@ -491,7 +494,7 @@ merging it makes `publish-modules` push the artifacts.
   `oci://ghcr.io/telorun/<name>@VERSION#sha256-…`, digest-pinned. Sibling modules 
   in this repo are imported by relative path.
 - Write `x-telo-ref` as an alias-qualified kind (`Http.Client`, `Self.Bucket`,
-  `Telo.Invocable`).
+  `Telo.Operation`).
 - Prefer composing existing registry modules and specializing existing kinds over
   inventing new kinds or writing controllers. `JS.Script` / TS controllers are a
   last resort — first check whether a generic, reusable kind (composed from the

@@ -6,14 +6,14 @@ kind: Telo.Application
 metadata: { name: LambdaDirectDispatchTest, version: 1.0.0 }
 imports:
   Lambda: ..
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 targets:
-  - !ref TestDirectDispatch
+  - !ref testDirectDispatch
 ---
 # User-supplied invocable. Receives the Direct-resolved inputs and returns
 # a greeting payload.
 kind: Telo.Value
-metadata: { name: Greet }
+metadata: { name: greet }
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -27,8 +27,8 @@ value:
 # Direct handler: maps the AWS event's `name` field to the JS handler's input,
 # returns the handler's result verbatim.
 kind: Lambda.Direct
-metadata: { name: Greeter }
-handler: !ref Greet
+metadata: { name: greeter }
+handler: !ref greet
 inputs:
   name: !cel "event.name"
 ---
@@ -38,23 +38,23 @@ inputs:
 kind: Lambda.Function
 metadata: { name: main }
 handlers:
-  - !ref Greeter
+  - !ref greeter
 ---
 # Telo.Sequence drives the test: call the Function with a synthetic payload
 # (simulates `kernel.invoke` from a managed-runtime bootstrap), assert the
 # returned message.
 kind: Telo.Sequence
-metadata: { name: TestDirectDispatch }
+metadata: { name: testDirectDispatch }
 steps:
-  - name: InvokeFunction
+  - name: invokeFunction
     inputs:
       event:
         name: "World"
       context: {}
     invoke: !ref main
-  - name: VerifyMessage
+  - name: verifyMessage
     inputs:
-      message: !cel "steps.InvokeFunction.result.message"
+      message: !cel "steps.invokeFunction.result.message"
     invoke:
       kind: Assert.Schema
       schema:

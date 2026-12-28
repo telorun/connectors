@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0 - 2026-12-28
+### Changed
+* Regenerated from build 1.8.1 of the Apify actor `danek/facebook-search-ppr` (was 1.11.0).
+
 ## 1.11.0 - 2026-12-21
 ### Changed
 * Regenerated from build 1.8.1 of the Apify actor `danek/facebook-search-ppr` (was 1.10.0).

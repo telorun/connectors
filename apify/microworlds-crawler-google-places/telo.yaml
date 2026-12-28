@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: MicroworldsCrawlerGooglePlaces
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Google Maps Scraper $1/1k places 📍 with emails 📧: the Apify actor
     microworlds/crawler-google-places as typed Telo kinds. `Run` runs it and waits for its results
@@ -18,7 +18,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM
+  Flow: oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA
 exports:
   kinds:
     - Run
@@ -105,7 +105,7 @@ metadata:
   description: >-
     Run Google Maps Scraper $1/1k places 📍 with emails 📧 and wait for its dataset items (runs of
     up to 5 minutes).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required:
@@ -169,7 +169,7 @@ metadata:
     Run Google Maps Scraper $1/1k places 📍 with emails 📧 in the background, poll until the run
     finishes, and return the run and its dataset items. Raises APIFY_RUN_NOT_SUCCEEDED when the run
     ends FAILED, TIMED-OUT or ABORTED.
-capability: Telo.Invocable
+extends: Telo.Operation
 throws:
   codes:
     APIFY_RUN_NOT_SUCCEEDED:

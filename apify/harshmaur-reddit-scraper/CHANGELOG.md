@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-28
+### Changed
+* Regenerated from build 0.0.863 of the Apify actor `harshmaur/reddit-scraper` (was 0.5.0).
+
 ## 0.5.0 - 2026-12-21
 ### Changed
 * Regenerated from build 0.0.859 of the Apify actor `harshmaur/reddit-scraper` (was 0.4.0).

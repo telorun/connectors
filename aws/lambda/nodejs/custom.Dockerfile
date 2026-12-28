@@ -5,8 +5,7 @@
 #
 # Used when the managed runtime's invocation envelope is too restrictive —
 # e.g. response streaming, long poll loops, custom Function bootstrapping.
-# The Lambda.Function controller observes $AWS_LAMBDA_RUNTIME_API at run()
-# and drives the AWS Runtime API poll loop itself.
+# The bootstrap (custom.mjs) drives the AWS Runtime API poll loop.
 #
 # Pre-installs @telorun/lambda at /var/task and wires `custom.mjs` as the
 # entrypoint. Node is copied from AWS's own managed nodejs image to keep

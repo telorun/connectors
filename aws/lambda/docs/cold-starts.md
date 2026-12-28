@@ -36,7 +36,7 @@ If your build pipeline strips `.telo/`, the kernel falls back to `$TELO_REGISTRY
 
 ## Bootstrap overhead
 
-The shipped bootstraps are under 20 lines each. `managed.mjs` does:
+`managed.mjs` does the following; `custom.mjs` does the same, then runs `targets:` and polls AWS for events instead of exporting a handler:
 
 1. Instantiate the kernel (no I/O), wiring a `LocalFileSource` plus a
    `LocalManifestCacheSource` over `.telo/manifests` — the latter is what makes

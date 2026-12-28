@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0 - 2026-12-28
+### Changed
+* Regenerated from build 3.0.30 of the Apify actor `apify/web-scraper` (was 3.4.0).
+
 ## 3.4.0 - 2026-12-21
 ### Changed
 * Regenerated from build 3.0.30 of the Apify actor `apify/web-scraper` (was 3.3.0).

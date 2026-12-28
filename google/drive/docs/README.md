@@ -3,7 +3,7 @@
 Typed [Google Drive API v3](https://developers.google.com/drive/api/reference/rest/v3)
 operations for Telo manifests. A friendly `Http.Client` (`GoogleDriveClient`,
 authenticated by a static OAuth2 access token or a refreshing
-`Http.Credential`), plus Invocable operations covering the whole REST surface.
+`Http.Credential`), plus typed operations covering the whole REST surface.
 Built on the `google/auth`, `http-client` and `multipart` modules — no
 controller code.
 

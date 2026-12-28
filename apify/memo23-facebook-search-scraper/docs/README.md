@@ -2,7 +2,7 @@
 
 # Facebook Search Scraper — People, Pages, Posts & More
 
-The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.98** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`memo23/facebook-search-scraper`](https://apify.com/memo23/facebook-search-scraper) as typed Telo kinds, generated from its default build **0.0.100** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 The most complete Facebook search: people, pages, places, events, posts, videos and top — in one actor, no login and no cookies. Get names, URLs, profile pictures, verified badges, event dates, and post text with authors. Auto-paginates across results. Export to JSON, CSV or Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/memo23-facebook-search-scraper@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/memo23-facebook-search-scraper@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

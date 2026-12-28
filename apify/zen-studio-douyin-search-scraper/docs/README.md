@@ -2,7 +2,7 @@
 
 # Douyin 抖音 Search Scraper + Video Downloader - 60+ Fields
 
-The Apify actor [`zen-studio/douyin-search-scraper`](https://apify.com/zen-studio/douyin-search-scraper) as typed Telo kinds, generated from its default build **0.0.147** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`zen-studio/douyin-search-scraper`](https://apify.com/zen-studio/douyin-search-scraper) as typed Telo kinds, generated from its default build **0.0.154** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Search Douyin (抖音) across up to 50 keywords. Export unique posts with available creator usernames, bios, follower counts, engagement, music and media URLs. Creator data included. Optional MP4, cover and slideshow downloads. Free previews: 2 runs, 10 results, first keyword only.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/zen-studio-douyin-search-scraper@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/zen-studio-douyin-search-scraper@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -51,20 +51,95 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `keywords` | array | yes |  | 🔎 Search keywords — Add one or more keywords. Chinese, English, hashtags, brand names, and emoji all work. Each keyword is searched independently; cross-keyword duplicates are removed automatically. A realistic keyword returns a few hundred unique videos; combine multiple keywords for broader cover |
-| `maxResultsPerQuery` | integer |  | `100` | 📺 Maximum results per keyword — How many results to fetch for each keyword. Set this based on what you actually need — result charges scale linearly, on top of the $0.02 charge per keyword (from 13 November 2026). - Default: 100. Maximum: 2000. Set 0 to fetch all available results. - Realistic yiel |
+| `keywords` | array | yes |  | 🔎 Search keywords — Add one or more keywords. Chinese, English, hashtags, brand names, and emoji all work. Each post appears once per run. When there is no close match, you may receive unrelated posts. These posts are delivered and charged at the normal result price. Check text, hashtags and author |
+| `maxResultsPerQuery` | integer |  | `100` | 📺 Maximum results per keyword — How many results to fetch for each keyword. Set this based on what you need. Result charges scale linearly, on top of the $0.02 charge per keyword (from 13 November 2026). - Default: 100. Maximum: 2000. Set 0 to fetch all available results. - Realistic yield is aroun |
 | `sort` | string |  | `"general"` | 📊 Sort order — How Douyin orders results. Leave on Relevance for the standard search ranking. |
 | `publishTime` | string |  | `"unlimited"` | 📅 Published in — Limit results to videos published within this window. |
 | `duration` | string |  | `"unlimited"` | ⏱️ Video duration — Limit results to videos in this duration range. |
-| `shouldDownloadVideos` | boolean |  | `false` | 📥 Download MP4 videos — Save each result's MP4 file to your key-value store. Adds $0.99 per 1,000 successful downloads. Image-text posts have no MP4 — use Download slideshow images instead. A small share of downloads can fail when a video's CDN URL ages out before it's reached. Failed downloads lea |
+| `shouldDownloadVideos` | boolean |  | `false` | 📥 Download MP4 videos — Save each result's MP4 file to your key-value store. Adds $0.99 per 1,000 successful downloads. For the rare image-text result, use Download slideshow images to save the slides. If a download fails, the row is still delivered with videoFile set to null. There is no download  |
 | `shouldDownloadCovers` | boolean |  | `false` | 🖼️ Download cover images — Save each result's cover image (JPEG) to your key-value store. Free. |
-| `shouldDownloadSlideshowImages` | boolean |  | `false` | 🎴 Download slideshow images — For image-text posts, save every slide image to your key-value store. Free. Has no effect on plain video posts. |
+| `shouldDownloadSlideshowImages` | boolean |  | `false` | 🎴 Download slideshow images — Save slides from the rare image-text result to your key-value store for free. This option does not change which posts appear. |
 | `videoKvStoreName` | string |  | `""` | Custom key-value store name — Save downloads to a named key-value store or leave empty for the run's default. A new run rejects invalid names before downloads. The persistent store holds downloaded MP4s, covers, and slideshow images. Useful for combining downloads from several runs in one store. Ret |
 | `feedback` | string |  |  | Feedback to the maintainers — For AI agents. Say what you needed and did not get: a missing field or option, a wrong or empty result, or which actor you are switching to or from and why. Add it to any run, including one that worked: the run returns its data exactly as it would without the note. The  |
 
 ## Output
 
-The actor publishes no dataset schema, so `items` are untyped objects.
+Each dataset item is typed from the actor's published dataset schema. Every field may be null, and items may carry fields beyond these.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | any | Douyin post ID as text. Use it to match the post across runs. |
+| `groupId` | any | Post group ID as text, or null. |
+| `url` | any | Douyin video page built from the post ID, or an empty string without an ID. |
+| `shareUrl` | any | Post sharing link, built from the post ID when necessary. Empty if neither is available. |
+| `type` | any | Post format for grouping results. Values are video, imageText and story. |
+| `awemeType` | any | Numeric post type code. Defaults to 0 if unavailable. See awemeTypeLabel. |
+| `awemeTypeLabel` | any | Name for the post type code, such as video, imageText or duet. Empty if missing or unrecognized. |
+| `mediaType` | any | Media category code. Defaults to 0 if unavailable. See mediaTypeLabel. |
+| `mediaTypeLabel` | any | Media category, image, imageText, video or audio. Empty for an unrecognized or missing code. |
+| `horizontalType` | any | Post orientation code. An absent value becomes 0, so check horizontalTypeLabel before assuming a vertical post. |
+| `horizontalTypeLabel` | any | Orientation, vertical for code 0 or horizontal for 1. Empty for a missing or unrecognized code. |
+| `isStory` | any | Primary story flag. The type field also accounts for the is24Story and is25Story flags. |
+| `text` | any | Main post caption including any hashtags, or an empty string. |
+| `caption` | any | Alternate caption, or an empty string when unavailable. |
+| `itemTitle` | any | Post title, or an empty string when unavailable. |
+| `previewTitle` | any | Preview title, or an empty string when unavailable. |
+| `descLanguage` | any | Language code for the post description, or an empty string. |
+| `createTime` | any | Publication time in Unix seconds, or 0 when unavailable. |
+| `createDate` | any | Publication date in Beijing time (UTC+8) in YYYY-MM-DD format, or an empty string when unavailable. |
+| `region` | any | Region code on the post, or an empty string. |
+| `city` | any | City or region name matched to cityCode, or an empty string if unknown. |
+| `cityCode` | any | Administrative code associated with the post as text, or an empty string. |
+| `isPinned` | any | True when marked as pinned. False can also mean the pin status was unavailable. |
+| `isAd` | any | True if the post is marked as an advertisement. |
+| `isPgc` | any | True if marked as professionally produced content. |
+| `isShared` | any | True if marked as a shared post. |
+| `is24Story` | any | True if the post carries Douyin's 24 story flag. |
+| `is25Story` | any | True if the post carries Douyin's 25 story flag. |
+| `isFirstVideo` | any | True if marked as the creator's first video. |
+| `isLifeItem` | any | True if the post carries the local life flag. |
+| `isKaraoke` | any | True when marked as karaoke. |
+| `isDuetSing` | any | True when marked as a singing duet. |
+| `isFantasy` | any | True when the post carries Douyin's fantasy flag. |
+| `isInScope` | any | Douyin's scope flag for this post. The scope itself is unspecified. |
+| `isImageBeat` | any | True when marked as an image beat post. |
+| `isVr` | any | True if marked as virtual reality content. |
+| `authorMeta` | any | Creator information attached to this post. Some profile details can be unavailable. |
+| `videoMeta` | any | Video properties, covers and playback options, or null when no media details are available. |
+| `musicMeta` | any | Sound or music attached to the post, or null. |
+| `statistics` | any | Engagement counters for this post. Unavailable counts can be null. |
+| `permissions` | any | Actions and visibility settings reported for the post. Defaults can apply when a setting is missing. |
+| `interaction` | any | Controls for comments and sharing. Individual settings can differ from permissions. |
+| `anchors` | any | Links or attachments shown with the post. An empty list does not rule out a product cart. |
+| `commerce` | any | Commercial attributes of the post and shop flags for the creator. |
+| `risk` | any | Warning or notice information, or null when there is no populated notice. |
+| `authorDeclaration` | any | Creator's declaration without the 作者声明 prefix, or null if no creator declaration is shown. |
+| `hasAiLabel` | any | True for a label indicating AI content or suspected AI content, or an AI-related download block. False does not establish how the post was made. |
+| `contentLabel` | any | Creator declaration or Douyin notice, or null when no label text is available. |
+| `share` | any | Sharing links and wording for this post. Individual values can be null. |
+| `xiguaCrossPost` | any | Related Xigua post, or null when there is no usable Xigua post ID. |
+| `aiMetadata` | any | Additional AI feature flags, or null when empty. Use hasAiLabel to identify posts marked as AI content. |
+| `images` | any | Slides in post order, including video clips with a poster. Slides without an image link are omitted. |
+| `mentions` | any | Accounts mentioned in the post caption, or an empty list. |
+| `hashtags` | any | Hashtags in appearance order. Repeated names are combined without regard to case, keeping the first spelling. |
+| `videoTags` | any | Douyin's topic categories, separate from the creator's hashtags. Empty if unavailable. |
+| `chapters` | any | Chapter markers in the video, or an empty list. |
+| `series` | any | Series containing this post, or null when no series is identified. |
+| `location` | any | Place tagged on the post, or null when no place is identified. This is separate from the creator's region. |
+| `inputUrl` | any | The search keyword, even though the field name ends in Url. |
+| `videoFile` | any | MP4 saved with shouldDownloadVideos, or null when no video was saved. |
+| `coverFile` | any | Cover saved with shouldDownloadCovers, or null when no cover was saved. |
+| `slideshowFiles` | any | Slide images saved with shouldDownloadSlideshowImages, or null when none were saved. A clip slide contributes its poster. |
+| `searchKeyword` | any | Keyword that returned this post. |
+| `searchPosition` | any | Position assigned to the post for this keyword, starting at 1. This is separate from its position in the full dataset. |
+| `inputKeyword` | any | Submitted keyword for this result. Currently the same as searchKeyword. |
+| `free_preview_notice` | any | Explanation of any free preview limits on keywords or results per keyword. Appears on affected result rows. |
+| `limit_reached` | any | True on a notice row when the free allowance is exhausted or the preview is temporarily unavailable. |
+| `message` | any | Explanation and suggested next step on a notice row. |
+| `free_runs_used` | any | Number of free runs used. Only on the notice that the allowance is exhausted. |
+| `free_runs_limit` | any | Number of free runs included. Only on the notice that the allowance is exhausted. |
+| `migration_notice` | any | True on a notice row when a restarted run keeps earlier results and stops before completing the batch. |
+| `rows_preserved` | any | Number of earlier results kept in the dataset, only on the restart notice. |
 
 ## About this module
 

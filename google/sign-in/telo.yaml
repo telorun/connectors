@@ -13,11 +13,11 @@ metadata:
   license: MIT
 requires:
   # `Telo.PublicUrl` is a kernel-declared need type from 0.118.0.
-  telo: ">=0.147.0"
+  telo: ">=0.150.0"
 imports:
   GoogleAuth: ../auth
-  OAuth: oci://ghcr.io/telorun/oauth-client@0.14.0#sha256-pqUXovcUsGgTNRCWy-MQjTcNhuJLRxZ6SUuMZhAuu9o
-  Http: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
+  OAuth: oci://ghcr.io/telorun/oauth-client@0.16.0#sha256-E2047AjS6tXxPP2G2A1b-ac3y63v0LfCkvUTpWiEyII
+  Http: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
 # The address Google sends the browser back to. It lives in this library rather
 # than in google/auth because an address need must be forwarded by every
 # importer: on google/auth it would be forced on every Gmail, Drive and Sheets
@@ -55,7 +55,7 @@ metadata:
     Mountable sign-in-with-Google routes whose redirect URI is built from the
     application's public address — starts consent, completes the callback and
     stores the grant.
-capability: Telo.Mount
+extends: Telo.Mount
 schema:
   type: object
   required: [source]

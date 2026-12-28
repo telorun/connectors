@@ -2,7 +2,7 @@
 
 # Reddit Scraper
 
-The Apify actor [`apify/reddit-scraper`](https://apify.com/apify/reddit-scraper) as typed Telo kinds, generated from its default build **0.0.27** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/reddit-scraper`](https://apify.com/apify/reddit-scraper) as typed Telo kinds, generated from its default build **0.0.28** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Reddit posts, comments, communities, and user profiles without a login or API key. Search any subreddit or keyword to see what people say about a brand or topic, with full comment threads and the scores that show what landed.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-reddit-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-reddit-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -83,7 +83,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `id` | string \| null | Reddit ID of the post, comment, community, or user. Null for users whose profile does not expose an ID. |
 | `url` | string \| null | Link to the scraped post, comment, community, or user on Reddit. |
 | `title` | string \| null | Post title in posts mode, community display title in communities mode. |
-| `body` | string \| null | Post text in posts mode, comment text in comments mode. Null for link posts. Deleted or removed content reads as "[deleted]" or "[removed]". |
+| `body` | string \| null | Post text in posts mode, comment text in comments mode. Null for posts without text, such as link posts or posts removed by moderators. Deleted or removed content can also read as "[deleted]" or "[removed]". |
 | `authorName` | string \| null | Username of the post or comment author. |
 | `authorUrl` | string \| null | Link to the author's Reddit profile. |
 | `communityName` | string \| null | Name of the community the post or comment belongs to, without the "r/" prefix. |
@@ -105,10 +105,10 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `isVideo` | boolean \| null | Whether the post is a Reddit-hosted video. |
 | `isGallery` | boolean \| null | Whether the post is a multi-image gallery. |
 | `postId` | string \| null | ID of the post the comment belongs to. |
-| `parentCommentId` | string \| null | ID of the comment this one replies to. Null for top-level comments. |
-| `depth` | number \| null | Nesting level of the comment, counted from the post's top-level comments (0 = top-level). Empty for a comment more than 8 levels deep scraped from its own permalink. |
+| `parentCommentId` | string \| null | ID of the comment this one replies to. Null for top-level comments. Can also be null for comments scraped from a user, if Reddit does not return it. |
+| `depth` | number \| null | Nesting level of the comment, counted from the post's top-level comments (0 = top-level). Empty for a comment more than 8 levels deep scraped from its own permalink. Can also be empty for comments scraped from a user. |
 | `isSubmitter` | boolean \| null | Whether the comment author is also the author of the post. |
-| `isControversial` | boolean \| null | Whether Reddit flags the comment as controversial (heavily up- and downvoted). Only known for comments scraped from user profiles, empty for the comments of a post. |
+| `isControversial` | boolean \| null | Whether Reddit marks the comment as controversial. Can be null if Reddit does not return it. |
 | `name` | string \| null | Community name, without the "r/" prefix. |
 | `description` | string \| null | Full community description from the sidebar, in Markdown. Null when Reddit hides it, as for a private, banned or quarantined community. |
 | `publicDescription` | string \| null | Short community description shown in search results and previews. |
@@ -127,16 +127,16 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `rules` | array \| null | Community rules. Empty unless "Include rules" is enabled. |
 | `username` | string \| null | Reddit username, without the "u/" prefix. |
 | `totalKarma` | number \| null | Combined post and comment karma of the user. |
-| `linkKarma` | number \| null | Karma the user earned from posts. |
-| `commentKarma` | number \| null | Karma the user earned from comments. |
-| `hasVerifiedEmail` | boolean \| null | Whether the user has a verified email address. |
-| `isVerified` | boolean \| null | Whether the account is verified by Reddit. |
-| `isPremium` | boolean \| null | Whether the user has a Reddit Premium subscription. |
-| `isMod` | boolean \| null | Whether the user moderates at least one community. |
+| `linkKarma` | number \| null | Karma the user earned from posts. Can be null if Reddit does not return it. |
+| `commentKarma` | number \| null | Karma the user earned from comments. Can be null if Reddit does not return it. |
+| `hasVerifiedEmail` | boolean \| null | Whether the user has a verified email address. Can be null if Reddit does not return it. |
+| `isVerified` | boolean \| null | Whether the account is verified by Reddit. Can be null if Reddit does not return it. |
+| `isPremium` | boolean \| null | Whether the user has a Reddit Premium subscription. Can be null if Reddit does not return it. |
+| `isMod` | boolean \| null | Whether the user moderates at least one community. Can be null if Reddit does not return it. |
 | `isEmployee` | boolean \| null | Whether the user is a Reddit employee. |
 | `isSuspended` | boolean \| null | Whether the account is suspended by Reddit. |
 | `bio` | string \| null | Text the user wrote on their profile. |
-| `reasonCode` | string \| null | Only on items that produced no result. Why a source you asked for produced nothing: not-found, unavailable, nsfw-skipped, or empty. |
+| `reasonCode` | string \| null | Only on items about a source you asked for that produced nothing: not-found, unavailable, nsfw-skipped, or empty. With failed, Reddit did not serve the source, and its results are missing or incomplete. |
 | `reasonDescription` | string \| null | Only on items that produced no result. Plain explanation of what was checked and why it produced nothing. |
 
 ## About this module

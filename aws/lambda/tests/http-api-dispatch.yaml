@@ -7,12 +7,12 @@ kind: Telo.Application
 metadata: { name: LambdaHttpApiDispatchTest, version: 1.0.0 }
 imports:
   Lambda: ..
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 targets:
-  - !ref TestHttpApiDispatch
+  - !ref testHttpApiDispatch
 ---
 kind: Telo.Value
-metadata: { name: GreetById }
+metadata: { name: greetById }
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -24,12 +24,12 @@ value:
   message: !cel "'Hello ' + inputs.id + '!'"
 ---
 kind: Lambda.HttpApi
-metadata: { name: Web }
+metadata: { name: web }
 routes:
   - request:
       method: GET
       path: "/users/{id}"
-    handler: !ref GreetById
+    handler: !ref greetById
     inputs:
       id: !cel "request.params.id"
     returns:
@@ -41,12 +41,12 @@ routes:
 kind: Lambda.Function
 metadata: { name: main }
 handlers:
-  - !ref Web
+  - !ref web
 ---
 kind: Telo.Sequence
-metadata: { name: TestHttpApiDispatch }
+metadata: { name: testHttpApiDispatch }
 steps:
-  - name: InvokeFunction
+  - name: invokeFunction
     inputs:
       event:
         version: "2.0"
@@ -59,10 +59,10 @@ steps:
           accept: application/json
       context: {}
     invoke: !ref main
-  - name: VerifyEnvelope
+  - name: verifyEnvelope
     inputs:
-      statusCode: !cel "steps.InvokeFunction.result.statusCode"
-      body: !cel "steps.InvokeFunction.result.body"
+      statusCode: !cel "steps.invokeFunction.result.statusCode"
+      body: !cel "steps.invokeFunction.result.body"
     invoke:
       kind: Assert.Schema
       schema:

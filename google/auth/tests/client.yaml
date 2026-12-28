@@ -11,9 +11,9 @@ metadata:
 # invalid-auth.yaml under __fixtures__, asserted by Assert.Manifest below).
 imports:
   GoogleAuth: ../
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 ports:
   http:
     env: TEST_GOOGLE_AUTH_PORT
@@ -90,14 +90,14 @@ kind: Telo.Sequence
 metadata: { name: test }
 with:
   - kind: Server.Server
-    metadata: { name: StubServer }
+    metadata: { name: stubServer }
     listen:
       port: !cel "ports.http"
     mounts:
       - path: /
         mount: !ref stubApi
 targets:
-  - !ref StubServer
+  - !ref stubServer
 steps:
   - name: viaToken
     invoke: !ref viaToken

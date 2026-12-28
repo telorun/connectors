@@ -41,7 +41,7 @@ routes:
 
 **`request.schema`** — optional `params` / `query` / `body` / `headers` JSON Schemas. Used for typing CEL access in `inputs:` and friends.
 
-**`handler`** — any `Telo.Invocable`. Receives the CEL-expanded `inputs` and returns a result.
+**`handler`** — any `Telo.Executable` (an operation or a task). Receives the CEL-expanded `inputs` and returns a result.
 
 **`returns:` / `catches:`** — shape the response. The full contract (status, when, mode, headers, per-MIME content, encoders) is the same as `Http.Api`'s; see [HTTP Server: returns & catches](../../http-server/docs/returns-and-catches.md) for the reference.
 

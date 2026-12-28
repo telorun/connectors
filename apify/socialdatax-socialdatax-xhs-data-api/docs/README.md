@@ -2,7 +2,7 @@
 
 # 小红书数据 API：笔记搜索与评论 | SocialDataX Xiaohongshu XHS RedNote
 
-The Apify actor [`socialdatax/socialdatax-xhs-data-api`](https://apify.com/socialdatax/socialdatax-xhs-data-api) as typed Telo kinds, generated from its default build **0.1.74** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`socialdatax/socialdatax-xhs-data-api`](https://apify.com/socialdatax/socialdatax-xhs-data-api) as typed Telo kinds, generated from its default build **0.1.76** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 搜索小红书笔记（note search），导出评论（comments export）。还可单独查询评论回复、笔记详情和博主作品。支持图片搜索、博主资料、用户搜索、搜索词建议、商品搜索与详情、商品评价及两级回复、话题笔记和搜索热榜。结果写入 Apify Dataset，可导出 CSV 或 Excel。由社媒数据助手 SocialDataX 提供，无需配置 SocialDataX API Key。
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/socialdatax-socialdatax-xhs-data-api@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/socialdatax-socialdatax-xhs-data-api@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.

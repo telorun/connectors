@@ -43,8 +43,8 @@ export async function register(_ctx: ControllerContext): Promise<void> {}
  *      function's return value. If `returns:` is omitted, return the handler's
  *      result verbatim.
  *   4. On `InvokeError`: walk `catches[]`, return the first entry whose `code`
- *      matches and `when:` is truthy. If none match, re-throw — the Function's
- *      poll loop POSTs the error to AWS Runtime API and the SDK caller sees a
+ *      matches and `when:` is truthy. If none match, re-throw — the
+ *      bootstrap reports the error to AWS Runtime API and the SDK caller sees a
  *      failed invocation.
  */
 export class LambdaDirect implements ResourceInstance {

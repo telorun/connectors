@@ -5,12 +5,13 @@ metadata:
   description: >-
     Typed YouTrack operations for Telo manifests. A friendly Http.Client
     (YouTrackClient) preconfigured with instance URL + API token, plus a set of
-    Invocable operations (time tracking, issues, comments, projects, users)
+    typed operations (time tracking, issues, comments, projects, users)
     built purely on the http-client module.
   repository: https://github.com/telorun/connectors
   license: MIT
+requires: { telo: ">=0.150.0" }
 imports:
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
 exports:
   kinds:
     - YouTrackClient
@@ -61,7 +62,7 @@ kind: Telo.Definition
 metadata:
   name: GetWorkItems
   description: Read logged work items (time tracking) from YouTrack, filtered by author/date/query.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -124,7 +125,7 @@ kind: Telo.Definition
 metadata:
   name: AddWorkItem
   description: Log a work item (time spent) against a YouTrack issue.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -182,7 +183,7 @@ kind: Telo.Definition
 metadata:
   name: SearchIssues
   description: Search YouTrack issues with a query, field selector, and pagination.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -241,7 +242,7 @@ kind: Telo.Definition
 metadata:
   name: GetIssue
   description: Read a single YouTrack issue by id or readable id.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -292,7 +293,7 @@ kind: Telo.Definition
 metadata:
   name: CreateIssue
   description: Create a YouTrack issue (project, summary, description, custom fields).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -347,7 +348,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateIssue
   description: Update fields of an existing YouTrack issue.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -403,7 +404,7 @@ kind: Telo.Definition
 metadata:
   name: AddComment
   description: Add a comment to a YouTrack issue.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -459,7 +460,7 @@ kind: Telo.Definition
 metadata:
   name: ListComments
   description: List comments on a YouTrack issue.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -510,7 +511,7 @@ kind: Telo.Definition
 metadata:
   name: ListProjects
   description: List YouTrack projects (admin/projects).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -565,7 +566,7 @@ kind: Telo.Definition
 metadata:
   name: GetCurrentUser
   description: Read the current user (the API token owner) from YouTrack.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]

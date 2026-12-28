@@ -7,7 +7,7 @@ sidebar_label: S3.Get
 
 > Examples below assume this module is imported with an `imports:` entry under alias `S3`. Kind references (`S3.Get`, `S3.Bucket`) follow that alias — if you import the module under a different name, substitute your alias accordingly.
 
-Streams an object's bytes from a bucket declared as `S3.Bucket`. Invocable — emits `output` as an async iterable of `Uint8Array` chunks, so downstream consumers stay byte-streaming end-to-end.
+Streams an object's bytes from a bucket declared as `S3.Bucket`. An operation — emits `output` as an async iterable of `Uint8Array` chunks, so downstream consumers stay byte-streaming end-to-end.
 
 The result's `output` property is annotated with `x-telo-stream: true`. Pair it with an Encoder (e.g. `Octet.Encoder` for raw bytes) when wiring through an `Http.Api` response so the body never buffers in memory.
 

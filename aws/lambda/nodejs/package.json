@@ -58,11 +58,11 @@
   },
   "dependencies": {
     "@sinclair/typebox": "^0.34.48",
-    "@telorun/http-dispatch": "^0.4.1"
+    "@telorun/http-dispatch": "^0.19.2"
   },
   "devDependencies": {
-    "@telorun/kernel": "^0.52.0",
-    "@telorun/sdk": "^0.50.0",
+    "@telorun/kernel": "^0.150.0",
+    "@telorun/sdk": "^0.150.0",
     "@types/node": "^20.0.0",
     "testcontainers": "^10.16.0",
     "typescript": "^5.0.0",

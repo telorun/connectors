@@ -2,7 +2,7 @@
 
 # Taobao 淘宝 Product Detail Scraper - SKUs, Prices, Reviews
 
-The Apify actor [`zen-studio/taobao-detail-scraper`](https://apify.com/zen-studio/taobao-detail-scraper) as typed Telo kinds, generated from its default build **0.0.166** (module version **0.2.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`zen-studio/taobao-detail-scraper`](https://apify.com/zen-studio/taobao-detail-scraper) as typed Telo kinds, generated from its default build **0.0.178** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract SKUs, prices, attributes, optional reviews, images, videos, shop data, and category metadata from Taobao (淘宝) and Tmall (天猫) product URLs or item IDs. Export clean JSON, CSV, and Excel rows.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/zen-studio-taobao-detail-scraper@0.2.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/zen-studio-taobao-detail-scraper@0.3.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -58,7 +58,73 @@ Only these fields are accepted — `telo check` rejects any other.
 
 ## Output
 
-The actor publishes no dataset schema, so `items` are untyped objects.
+Each dataset item is typed from the actor's published dataset schema. Every field may be null, and items may carry fields beyond these.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `input` | any | Product reference supplied for this row, such as a product number, link or mi_id. |
+| `inputType` | any | How the input was recognized. Possible values include id, url, share_url, affiliate_url and mi_id. |
+| `resolvedUrl` | any | Product link after resolving the input, or null for a bare product number or mi_id. |
+| `itemId` | any | Numeric product ID as text, or null when only the product link is known. |
+| `detailLevel` | any | complete or partial. Partial rows can include price, variants and pictures, but lack shipping, sales, video and listing timestamps. |
+| `priceVerified` | any | True when the price check succeeded. Even a checked price can differ from the shop price. Check stockVerified separately. |
+| `url` | any | Product page link, or null when unavailable. |
+| `isTmall` | any | True for a product identified as a Tmall listing. Can be null on a partial record. |
+| `title` | any | Product title, or null when unavailable. |
+| `titleOriginal` | any | Original product title, which can match title. |
+| `priceCurrency` | any | Currency of product, variant and shipping prices. |
+| `price` | any | Selling price in CNY as decimal text, including any applied shop promotion. Check priceVerified before relying on it. |
+| `priceUSD` | any | Reserved for a price in US dollars. Currently null. Use price for the CNY amount. |
+| `originalPrice` | any | Crossed-out list price in CNY paired with price. Null when no higher list price is known. |
+| `couponPrice` | any | Product price in CNY after public promotions, or null when no such price was identified. |
+| `suggestivePrice` | any | Suggested price in CNY, or null when absent or zero. |
+| `totalPrice` | any | Total price in CNY as listed, or null when absent or zero. |
+| `isPromotion` | any | Whether the listing indicates a promotion. Can be null when promotion information is unavailable. |
+| `hasDiscount` | any | True when the product or at least one variant shows a discount. Can be null if unknown. |
+| `promoType` | any | Promotion label or code, or null when unavailable. |
+| `brandName` | any | Brand as listed, or null. |
+| `brandId` | any | Brand identifier as text. A value of 0 can mean unknown. |
+| `categoryId` | any | Product category identifier as text. A value of 0 or -1 can mean unknown. |
+| `rootCategoryId` | any | Top-level category identifier as text. A value of 0 can mean unknown. |
+| `categoryCrumbs` | any | Category path in listing order, empty when unavailable. |
+| `stock` | any | Confirmed product stock, or null if unknown. The variants shown can be a subset, so their quantities need not add up to this figure. |
+| `stockVerified` | any | True when at least one product or variant stock figure was confirmed. False leaves stock and every variant quantity null. A null value never establishes that an item is sold out. |
+| `minOrderQuantity` | any | Smallest order quantity reported for the product. A value of 0 can mean unknown. |
+| `sales` | any | Reported sales count. Can repeat totalSold when a separate figure is unavailable. Null on partial rows. |
+| `totalSold` | any | Reported total sold, or null when unavailable. The reporting period is unspecified. |
+| `favCount` | any | Number of times the product was marked as a favorite, or null. |
+| `fansCount` | any | Reported follower count, or null. |
+| `skuCount` | any | Number of variants in skus. Zero can mean no variant information was available. |
+| `skus` | any | Available product variants. A partial product can still have variants. Check each quantity separately. |
+| `attributes` | any | Product specifications as name and value pairs. Empty when unavailable. |
+| `propsList` | any | Map of property and value ID pairs to option labels. Empty when unavailable. |
+| `propsImages` | any | Map of option IDs or combinations to swatch image links. Match the keys to propsIds in skus. |
+| `mainPictureUrl` | any | Main product image link, or null. |
+| `pictures` | any | Product gallery image links in listing order. Can be empty. |
+| `descriptionImages` | any | Image links from the product description. Empty when unavailable. |
+| `video` | any | Product video, or null when unavailable. |
+| `descriptionHtml` | any | Product description in HTML, or null. The text can consist entirely of image tags. |
+| `shop` | any | Shop details. On a partial row only shopId and shopName can have values. |
+| `location` | any | Ship-from location as stated for the product, or null. |
+| `postFee` | any | Postal delivery fee in CNY. A value of 0.00 can mean unknown. |
+| `expressFee` | any | Express delivery fee in CNY. A value of 0.00 can mean unknown. |
+| `emsFee` | any | EMS delivery fee in CNY. A value of 0.00 can mean unknown. |
+| `freight` | any | Reported freight charge in CNY, or null. |
+| `shippingTo` | any | Destination stated for shipping, or null. |
+| `itemWeight` | any | Weight as listed, with no assumed unit. A value of 0 can mean unknown. |
+| `itemSize` | any | Size or dimensions as listed, or null. |
+| `isVirtual` | any | Whether the listing identifies a virtual product, or null when unknown. |
+| `createdTime` | any | Product creation time as listed, or null. |
+| `modifiedTime` | any | Last product update time as listed, or null. |
+| `delistTime` | any | Time given for the listing to end, or null. |
+| `reviews` | any | Buyer reviews requested with fetchReviews, up to maxReviewsPerItem. Repeated review IDs are counted once per product row. Null when omitted and possibly empty or incomplete when requested. |
+| `_reviewsFetched` | any | True when review results were added, even if the list is empty or incomplete. |
+| `_reviewsCount` | any | Number of reviews included in this row, zero when none are included. |
+| `scrapedAt` | any | UTC timestamp for the run that collected this row. |
+| `_detailFetched` | any | True for delivered products, including those with detailLevel set to partial. |
+| `error` | any | Free plan notice code. free_tier_exhausted means the allowance is used up. free_tier_unavailable means the run could not start. |
+| `message` | any | Explanation and next steps on a Free plan notice row only. |
+| `upgradeUrl` | any | Link to plan options on a Free plan notice row only. |
 
 ## About this module
 

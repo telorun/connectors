@@ -6,15 +6,15 @@ kind: Telo.Application
 metadata: { name: LambdaSqsDispatchTest, version: 1.0.0 }
 imports:
   Lambda: ..
-  JavaScript: oci://ghcr.io/telorun/javascript@0.14.3#sha256-y5ImmpqTugeyF2R6JZrObCKK_0NWMY649CIPZ34fslw
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  JavaScript: oci://ghcr.io/telorun/javascript@0.15.0#sha256-fnA9pzDDOvULxEV83vafcW-hWwgE0kwes7dvy59gvxU
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 targets:
-  - !ref TestSqsDispatch
+  - !ref testSqsDispatch
 ---
 # Handler iterates the records and "fails" message id "bad" — surfaces it as a
 # partial-batch retry. Real consumers would do per-record business logic here.
 kind: JavaScript.Script
-metadata: { name: ProcessRecords }
+metadata: { name: processRecords }
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -48,22 +48,22 @@ code: |
   }
 ---
 kind: Lambda.Sqs
-metadata: { name: Orders }
+metadata: { name: orders }
 queue:
   queueName: orders
-handler: !ref ProcessRecords
+handler: !ref processRecords
 inputs:
   records: !cel "event.Records"
 ---
 kind: Lambda.Function
 metadata: { name: main }
 handlers:
-  - !ref Orders
+  - !ref orders
 ---
 kind: Telo.Sequence
-metadata: { name: TestSqsDispatch }
+metadata: { name: testSqsDispatch }
 steps:
-  - name: InvokeFunction
+  - name: invokeFunction
     inputs:
       event:
         Records:
@@ -77,9 +77,9 @@ steps:
             eventSourceARN: arn:aws:sqs:us-east-1:000000000000:orders
       context: {}
     invoke: !ref main
-  - name: VerifyPartialBatch
+  - name: verifyPartialBatch
     inputs:
-      batchItemFailures: !cel "steps.InvokeFunction.result.batchItemFailures"
+      batchItemFailures: !cel "steps.invokeFunction.result.batchItemFailures"
     invoke:
       kind: Assert.Schema
       schema:

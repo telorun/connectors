@@ -13,11 +13,11 @@ metadata:
 # bytes or a stream, and 308 Resume Incomplete is returned rather than thrown.
 imports:
   Gd: ../
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
-  Multipart: oci://ghcr.io/telorun/multipart@0.5.2#sha256-6W4QV3--q4nNE3FJK40HcBI2SXAzVKbYaCvOZhOd2-c
-  Ptc: oci://ghcr.io/telorun/plain-text-codec@0.13.0#sha256-5SYX6XdyzLJHKlQ_09wjaTYMYuKXdsz9xXV3NUs-f4s
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.0#sha256-jh8fn0p-bMOdcTVWjBdvoElCFTtrR33OkK4fjr7cvFo
+  Ptc: oci://ghcr.io/telorun/plain-text-codec@0.14.0#sha256-Nin3vSILe1vzemxZ23qe9W-XC4Ys9c6giR-JVb6OMYg
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 ports:
   http:
     env: TEST_PORT
@@ -863,7 +863,7 @@ metadata: { name: testOperations }
 # the steps and is torn down when they finish.
 with:
   - kind: Server.Server
-    metadata: { name: StubServer }
+    metadata: { name: stubServer }
     listen:
       port: !cel "ports.http"
     contentTypeParsers:
@@ -873,7 +873,7 @@ with:
       - path: /
         mount: !ref stubApi
   - kind: Server.Server
-    metadata: { name: UploadServer }
+    metadata: { name: uploadServer }
     listen:
       port: !cel "ports.httpUpload"
     contentTypeParsers:
@@ -883,8 +883,8 @@ with:
       - path: /
         mount: !ref uploadApi
 targets:
-  - !ref StubServer
-  - !ref UploadServer
+  - !ref stubServer
+  - !ref uploadServer
 steps:
   - name: listFiles
     invoke: !ref listFiles

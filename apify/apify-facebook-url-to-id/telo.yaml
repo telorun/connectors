@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: ApifyFacebookUrlToId
-  version: 0.4.0
+  version: 0.5.0
   description: >-
     Facebook URL to ID: the Apify actor apify/facebook-url-to-id as typed Telo kinds. `Run` runs it
     and waits for its results (Apify allows up to 5 minutes); `Start` runs it in the background and
@@ -16,7 +16,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM
+  Flow: oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA
 exports:
   kinds:
     - Run
@@ -50,7 +50,7 @@ kind: Telo.Definition
 metadata:
   name: Run
   description: Run Facebook URL to ID and wait for its dataset items (runs of up to 5 minutes).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required:
@@ -114,7 +114,7 @@ metadata:
     Run Facebook URL to ID in the background, poll until the run finishes, and return the run and
     its dataset items. Raises APIFY_RUN_NOT_SUCCEEDED when the run ends FAILED, TIMED-OUT or
     ABORTED.
-capability: Telo.Invocable
+extends: Telo.Operation
 throws:
   codes:
     APIFY_RUN_NOT_SUCCEEDED:

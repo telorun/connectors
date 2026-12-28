@@ -10,14 +10,13 @@ Working examples to start from: [`examples/aws/lambda/`](https://github.com/telo
 
 ## One Lambda
 
-**1. Author the manifest** with one `Telo.Application`, your handler resources, and one `Lambda.Function` listing them as `handlers:`. The Function MUST be in `targets:` — under the custom runtime model, Telo only starts the AWS-event loop for resources listed there.
+**1. Author the manifest** with one `Telo.Application`, your handler resources, and one `Lambda.Function` listing them as `handlers:`. Name the Function `main`: that is what the bootstraps call. Leave it out of `targets:` — it is called once per event, not started, and `telo check` rejects it there.
 
 ```yaml
 kind: Telo.Application
 metadata: { name: my-lambda, version: 1.0.0 }
 imports:
   Lambda: oci://ghcr.io/telorun/aws/lambda@0.9.0
-targets: [ main ]
 ---
 kind: Lambda.HttpApi
 metadata: { name: Web }
@@ -26,7 +25,7 @@ routes: [ ... ]
 kind: Lambda.Function
 metadata: { name: main }
 handlers:
-  - { kind: Lambda.HttpApi, name: Web }
+  - !ref Web
 ```
 
 **2. Install dependencies** hermetically into `.telo/npm/`:
@@ -47,14 +46,14 @@ cp node_modules/@telorun/lambda/managed.mjs ./index.mjs
 
 Point AWS at `index.handler`. Use this unless you have a specific reason not to.
 
-**Custom (`provided.al2023` or container image)** — Telo runs the event loop itself:
+**Custom (`provided.al2023` or container image)** — the bootstrap runs the event loop itself, after starting whatever the application lists in `targets:`:
 
 ```bash
 cp node_modules/@telorun/lambda/custom.mjs ./bootstrap
 chmod +x ./bootstrap
 ```
 
-The Function detects which model it's under via `$AWS_LAMBDA_RUNTIME_API` at runtime. **The manifest is identical** in both cases — you can swap models by recopying the other bootstrap and redeploying.
+**The manifest is identical** in both cases — you can swap models by recopying the other bootstrap and redeploying.
 
 **4. Package.**
 
@@ -129,7 +128,15 @@ cp node_modules/@telorun/lambda/managed.mjs ./build/index.mjs
 cp -r telo.yaml .telo node_modules ./build/
 ```
 
+## Upgrading from 0.15 and earlier
+
+`Lambda.Function` used to be a service that polled AWS itself under a custom runtime. It is now an operation, and the polling lives in the bootstrap:
+
+- Remove the Function from `targets:`.
+- Custom runtime: copy `custom.mjs` again. A `bootstrap` from an earlier version exits without serving an event.
+
 ## Known limitations
 
 - **SnapStart** isn't supported.
+- **`targets:` under a managed runtime** — `managed.mjs` initialises resources but does not run targets; only the custom bootstrap does.
 - **Lambda Extensions** — only basic `SIGTERM` handling is wired up; no log-shipping or OpenTelemetry extension hooks yet.

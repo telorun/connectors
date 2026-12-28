@@ -20,7 +20,7 @@ metadata:
       POST /v2/acts/acme~broken/run-sync-get-dataset-items — HTTP 400, the way
                                         Apify reports a failed synchronous run
 imports:
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
 exports:
   resources:
     - api

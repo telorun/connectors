@@ -3,7 +3,7 @@
 Typed [Google Sheets API v4](https://developers.google.com/sheets/api) operations
 for Telo manifests. A friendly `Http.Client` (`GoogleSheetsClient`,
 authenticated by a static OAuth2 access token or a refreshing
-`Http.Credential`), plus Invocable operations covering the full read/write
+`Http.Credential`), plus typed operations covering the full read/write
 surface. Built on the `google/auth` and `http-client` modules — no controller
 code.
 

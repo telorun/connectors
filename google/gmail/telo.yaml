@@ -6,7 +6,7 @@ metadata:
     Typed Gmail (API v1) operations for Telo manifests. A friendly Http.Client
     (GmailClient) specializing the shared google/auth client — authenticated by
     a static OAuth2 access token or a refreshing Http.Credential — plus
-    Invocable operations covering the whole REST surface: messages (list, get,
+    typed operations covering the whole REST surface: messages (list, get,
     send, insert, import, modify, batch modify/delete, trash, attachments),
     threads, labels, drafts, history, and every settings resource —
     auto-forwarding, IMAP, POP, vacation, language, delegates, filters,
@@ -18,11 +18,11 @@ metadata:
     multipart modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.147.0" }
+requires: { telo: ">=0.150.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
-  Multipart: oci://ghcr.io/telorun/multipart@0.5.2#sha256-6W4QV3--q4nNE3FJK40HcBI2SXAzVKbYaCvOZhOd2-c
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.0#sha256-jh8fn0p-bMOdcTVWjBdvoElCFTtrR33OkK4fjr7cvFo
 exports:
   kinds:
     - GmailClient
@@ -224,7 +224,7 @@ metadata:
   name: GetProfile
   description: >-
     Read the mailbox profile: address, totals and current historyId.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -285,7 +285,7 @@ kind: Telo.Definition
 metadata:
   name: WatchMailbox
   description: Subscribe the mailbox to Cloud Pub/Sub push notifications.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -358,7 +358,7 @@ kind: Telo.Definition
 metadata:
   name: StopMailbox
   description: Stop pushing Pub/Sub notifications for the mailbox.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -417,7 +417,7 @@ kind: Telo.Definition
 metadata:
   name: ListMessages
   description: List or search messages with the Gmail search grammar (ids only).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -510,7 +510,7 @@ kind: Telo.Definition
 metadata:
   name: GetMessage
   description: Read one message by id, in full, raw, metadata or minimal form.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -592,7 +592,7 @@ kind: Telo.Definition
 metadata:
   name: SendMessage
   description: Send an RFC 2822 message supplied base64url-encoded as message.raw (≤5 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -657,7 +657,7 @@ kind: Telo.Definition
 metadata:
   name: InsertMessage
   description: Insert a raw message into the mailbox, bypassing delivery scanning.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -734,7 +734,7 @@ kind: Telo.Definition
 metadata:
   name: ImportMessage
   description: Import a raw message through Gmail's normal delivery processing.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -823,7 +823,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteMessage
   description: Permanently delete a message, bypassing the trash (irreversible).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -886,7 +886,7 @@ kind: Telo.Definition
 metadata:
   name: BatchDeleteMessages
   description: Permanently delete many messages at once (≤1000 ids).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -951,7 +951,7 @@ kind: Telo.Definition
 metadata:
   name: ModifyMessage
   description: Add and remove labels on one message (read, star, archive, file).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1033,7 +1033,7 @@ kind: Telo.Definition
 metadata:
   name: BatchModifyMessages
   description: Apply one label change to many messages at once (≤1000 ids).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1112,7 +1112,7 @@ kind: Telo.Definition
 metadata:
   name: TrashMessage
   description: Move a message to the trash (recoverable for 30 days).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1174,7 +1174,7 @@ kind: Telo.Definition
 metadata:
   name: UntrashMessage
   description: Restore a message from the trash.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1239,7 +1239,7 @@ kind: Telo.Definition
 metadata:
   name: GetAttachment
   description: Fetch one attachment's body by attachmentId (base64url data).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1306,7 +1306,7 @@ kind: Telo.Definition
 metadata:
   name: ListThreads
   description: List or search threads with the Gmail search grammar.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1393,7 +1393,7 @@ kind: Telo.Definition
 metadata:
   name: GetThread
   description: Read one thread and all of its messages.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1468,7 +1468,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteThread
   description: Permanently delete a thread and its messages (irreversible).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1530,7 +1530,7 @@ kind: Telo.Definition
 metadata:
   name: ModifyThread
   description: Add and remove labels on every message in a thread.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1601,7 +1601,7 @@ kind: Telo.Definition
 metadata:
   name: TrashThread
   description: Move a whole thread to the trash.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1663,7 +1663,7 @@ kind: Telo.Definition
 metadata:
   name: UntrashThread
   description: Restore a whole thread from the trash.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1726,7 +1726,7 @@ kind: Telo.Definition
 metadata:
   name: ListLabels
   description: List every label in the mailbox, system and user.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1785,7 +1785,7 @@ kind: Telo.Definition
 metadata:
   name: GetLabel
   description: Read one label by id, with its message and thread counts.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1851,7 +1851,7 @@ kind: Telo.Definition
 metadata:
   name: CreateLabel
   description: Create a user label.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1915,7 +1915,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateLabel
   description: Replace a label wholesale (omitted fields are cleared).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1983,7 +1983,7 @@ kind: Telo.Definition
 metadata:
   name: PatchLabel
   description: Merge changes into a label, leaving unnamed fields alone.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2050,7 +2050,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteLabel
   description: Delete a user label and detach it from every message.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2112,7 +2112,7 @@ kind: Telo.Definition
 metadata:
   name: ListDrafts
   description: List drafts (ids and message stubs).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2193,7 +2193,7 @@ kind: Telo.Definition
 metadata:
   name: GetDraft
   description: Read one draft by id.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2262,7 +2262,7 @@ kind: Telo.Definition
 metadata:
   name: CreateDraft
   description: Create a draft from a base64url RFC 2822 message (≤5 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2326,7 +2326,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateDraft
   description: Replace a draft's content (≤5 MB on this JSON path).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2395,7 +2395,7 @@ kind: Telo.Definition
 metadata:
   name: SendDraft
   description: Send an existing draft, named by draft.id.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2460,7 +2460,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteDraft
   description: Delete a draft and the message it holds.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2525,7 +2525,7 @@ kind: Telo.Definition
 metadata:
   name: ListHistory
   description: List mailbox changes since a historyId — the incremental sync feed.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2617,7 +2617,7 @@ kind: Telo.Definition
 metadata:
   name: GetAutoForwarding
   description: Read the mailbox's autoforwarding settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2677,7 +2677,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateAutoForwarding
   description: Replace the mailbox's autoforwarding settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2739,7 +2739,7 @@ kind: Telo.Definition
 metadata:
   name: GetImap
   description: Read the mailbox's imap settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2799,7 +2799,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateImap
   description: Replace the mailbox's imap settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2861,7 +2861,7 @@ kind: Telo.Definition
 metadata:
   name: GetPop
   description: Read the mailbox's pop settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2920,7 +2920,7 @@ kind: Telo.Definition
 metadata:
   name: UpdatePop
   description: Replace the mailbox's pop settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2982,7 +2982,7 @@ kind: Telo.Definition
 metadata:
   name: GetVacation
   description: Read the mailbox's vacation settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3043,7 +3043,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateVacation
   description: Replace the mailbox's vacation settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3105,7 +3105,7 @@ kind: Telo.Definition
 metadata:
   name: GetLanguage
   description: Read the mailbox's language settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3164,7 +3164,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateLanguage
   description: Replace the mailbox's language settings.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3229,7 +3229,7 @@ kind: Telo.Definition
 metadata:
   name: ListDelegates
   description: List the mailbox's delegates (Workspace, service account only).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3288,7 +3288,7 @@ kind: Telo.Definition
 metadata:
   name: GetDelegate
   description: Read one delegate by email address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3351,7 +3351,7 @@ kind: Telo.Definition
 metadata:
   name: CreateDelegate
   description: Grant a delegate access to the mailbox.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3414,7 +3414,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteDelegate
   description: Revoke a delegate's access to the mailbox.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3476,7 +3476,7 @@ kind: Telo.Definition
 metadata:
   name: ListFilters
   description: List the mailbox's filters.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3533,7 +3533,7 @@ kind: Telo.Definition
 metadata:
   name: GetFilter
   description: Read one filter by id.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3596,7 +3596,7 @@ kind: Telo.Definition
 metadata:
   name: CreateFilter
   description: Create a filter (filters are immutable — delete and recreate).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3660,7 +3660,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteFilter
   description: Delete a filter.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3722,7 +3722,7 @@ kind: Telo.Definition
 metadata:
   name: ListForwardingAddresses
   description: List the mailbox's forwarding addresses.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3781,7 +3781,7 @@ kind: Telo.Definition
 metadata:
   name: GetForwardingAddress
   description: Read one forwarding address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3845,7 +3845,7 @@ kind: Telo.Definition
 metadata:
   name: CreateForwardingAddress
   description: Register a forwarding address (verification may be required).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3909,7 +3909,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteForwardingAddress
   description: Delete a forwarding address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3972,7 +3972,7 @@ kind: Telo.Definition
 metadata:
   name: ListSendAs
   description: List the mailbox's send-as addresses and their signatures.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4030,7 +4030,7 @@ kind: Telo.Definition
 metadata:
   name: GetSendAs
   description: Read one send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4096,7 +4096,7 @@ kind: Telo.Definition
 metadata:
   name: CreateSendAs
   description: Add a custom send-as address (verification required).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4162,7 +4162,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateSendAs
   description: Replace a send-as address wholesale (omitted fields are cleared).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4230,7 +4230,7 @@ kind: Telo.Definition
 metadata:
   name: PatchSendAs
   description: Merge changes into a send-as address (e.g. set a signature).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4296,7 +4296,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteSendAs
   description: Delete a custom send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4359,7 +4359,7 @@ kind: Telo.Definition
 metadata:
   name: VerifySendAs
   description: Send the verification email for a custom send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4421,7 +4421,7 @@ kind: Telo.Definition
 metadata:
   name: ListSmimeInfo
   description: List the S/MIME certificates for a send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4484,7 +4484,7 @@ kind: Telo.Definition
 metadata:
   name: GetSmimeInfo
   description: Read one S/MIME certificate.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4551,7 +4551,7 @@ metadata:
   name: InsertSmimeInfo
   description: >-
     Upload an S/MIME certificate (PKCS#12) for a send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4617,7 +4617,7 @@ kind: Telo.Definition
 metadata:
   name: SetDefaultSmimeInfo
   description: Make an S/MIME certificate the default for a send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4682,7 +4682,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteSmimeInfo
   description: Delete an S/MIME certificate.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4749,7 +4749,7 @@ kind: Telo.Definition
 metadata:
   name: ListCseIdentities
   description: List the mailbox's client-side encryption identities.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4818,7 +4818,7 @@ kind: Telo.Definition
 metadata:
   name: GetCseIdentity
   description: Read one client-side encryption identity.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4883,7 +4883,7 @@ kind: Telo.Definition
 metadata:
   name: CreateCseIdentity
   description: Create a client-side encryption identity for a send-as address.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4948,7 +4948,7 @@ kind: Telo.Definition
 metadata:
   name: PatchCseIdentity
   description: Change which key pair a client-side encryption identity uses.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5014,7 +5014,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteCseIdentity
   description: Delete a client-side encryption identity.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5075,7 +5075,7 @@ kind: Telo.Definition
 metadata:
   name: ListCseKeyPairs
   description: List the mailbox's client-side encryption key pairs.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5144,7 +5144,7 @@ kind: Telo.Definition
 metadata:
   name: GetCseKeyPair
   description: Read one client-side encryption key pair.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5209,7 +5209,7 @@ kind: Telo.Definition
 metadata:
   name: CreateCseKeyPair
   description: Create a client-side encryption key pair from a certificate chain.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5284,7 +5284,7 @@ kind: Telo.Definition
 metadata:
   name: EnableCseKeyPair
   description: Enable a client-side encryption key pair.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5348,7 +5348,7 @@ kind: Telo.Definition
 metadata:
   name: DisableCseKeyPair
   description: Disable a client-side encryption key pair.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5413,7 +5413,7 @@ kind: Telo.Definition
 metadata:
   name: ObliterateCseKeyPair
   description: Permanently destroy a CSE key pair (its mail becomes unreadable).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5483,7 +5483,7 @@ kind: Telo.Definition
 metadata:
   name: SendMessageUpload
   description: Send a message whose RFC 2822 content is uploaded as media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5615,7 +5615,7 @@ kind: Telo.Definition
 metadata:
   name: InsertMessageUpload
   description: Insert a message whose RFC 2822 content is uploaded as media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5762,7 +5762,7 @@ kind: Telo.Definition
 metadata:
   name: ImportMessageUpload
   description: Import a message whose RFC 2822 content is uploaded as media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -5925,7 +5925,7 @@ kind: Telo.Definition
 metadata:
   name: CreateDraftUpload
   description: Create a draft whose RFC 2822 content is uploaded as media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -6054,7 +6054,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateDraftUpload
   description: Replace a draft's content, uploaded as media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -6190,7 +6190,7 @@ kind: Telo.Definition
 metadata:
   name: SendDraftUpload
   description: Send a draft, replacing its content from uploaded media (≤35 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -6339,7 +6339,7 @@ metadata:
   description: >-
     Build an RFC 2822 message from friendly fields and base64url-encode it for
     Gmail's `raw` field. No network, no client.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
 inputType:
@@ -6616,7 +6616,7 @@ metadata:
   description: >-
     Compose an RFC 2822 message from friendly fields and send it —
     BuildRawMessage plus SendMessage in one call (≤5 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -6796,7 +6796,7 @@ metadata:
   description: >-
     Extract decoded text and HTML bodies, common headers and the attachment list
     from a `format: full` Message. No network, no client.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
 inputType:
@@ -6924,7 +6924,7 @@ metadata:
   description: >-
     Translate Gmail's base64url payload to padded standard base64, and decode it
     as UTF-8 text.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
 inputType:
@@ -6984,7 +6984,7 @@ metadata:
   description: >-
     Encode UTF-8 text (or re-encode standard base64) as unpadded base64url for
     Gmail's `raw` field.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
 inputType:

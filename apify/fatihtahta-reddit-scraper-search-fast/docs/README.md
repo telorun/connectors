@@ -2,7 +2,7 @@
 
 # Reddit Scraper | Enterprise Grade
 
-The Apify actor [`fatihtahta/reddit-scraper-search-fast`](https://apify.com/fatihtahta/reddit-scraper-search-fast) as typed Telo kinds, generated from its default build **2.0.23** (module version **1.13.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`fatihtahta/reddit-scraper-search-fast`](https://apify.com/fatihtahta/reddit-scraper-search-fast) as typed Telo kinds, generated from its default build **2.0.29** (module version **1.14.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract Reddit posts and full comment threads from searches, subreddits, user pages, and direct post URLs. Built for enterprise-grade speed, richest-in-class data coverage, advanced filtering, and clean JSON for market intelligence, sentiment analysis and analytics.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/fatihtahta-reddit-scraper-search-fast@1.13.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/fatihtahta-reddit-scraper-search-fast@1.14.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -73,6 +73,8 @@ Only these fields are accepted — `telo check` rejects any other.
 | `maximize_coverage` | boolean |  | `false` | Expand Each Search Seed for Broader Reddit Coverage — Enable this to make the actor automatically widen coverage for each search seed using internal Reddit-focused logic instead of asking you for more settings. When turned on, the actor can combine multiple hidden tactics such as fanning out across  |
 | `sentiment_analysis` | boolean |  | `false` | Add Sentiment Scores and Labels to Posts and Comments — Enable this to make the actor analyze each post using its title and body, and each scraped comment using its body, with a lexicon-plus-rules sentiment model. When turned on, the actor adds sentiment_score, sentiment_score_normalized, sentiment_ |
 | `content_analysis` | boolean |  | `false` | Classify Posts into Content Categories — Enable this to classify each post using its title and body, with subreddit and flair used as supporting signals. When turned on, the actor adds content_category_label and content_category_path to post records so they are easier to group, filter, and analyze b |
+| `track_brands` | array |  |  | Add Brands, Products or Competitors to Track — One name per line. Adds brand_mentions (name, count, tone, quote) to each post or comment that names them. Join spellings of one brand with a bar (`Dollar Shave Club \| DSC`); start with `=` to match exact capitals only (`=Dove`). A theme of your own wo |
+| `buying_signals` | boolean |  | `false` | Mark People Who Are Looking to Buy, Compare or Switch — Adds buying_signals and buying_signal_quote to each post or comment: asks for a recommendation, wants an alternative, compares options, is ready to buy, asks a price, looks for a supplier or leaves a product. Reads English, at no extra charge. |
 | `mcpConnectors` | array |  | `[]` | MCP Delivery Connectors — Choose user-authorized MCP connectors for optional post-run summary delivery or workflow handoff. The actor sends counts, top scopes, top subreddits, skip and enrichment summaries, and dataset/report links. It does not send the full Reddit dataset through MCP by default. Le |
 
 ## Output
@@ -94,6 +96,9 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `content_category_path` | array \| null | Topic path from broad category to matched category for a post when content analysis is enabled. |
 | `content_category_confidence` | number \| null | Heuristic confidence score for the matched post category when content analysis is enabled. |
 | `content_category_match_type` | string \| null | Actor-generated explanation of how the post category was matched. |
+| `brand_mentions` | array \| null | Your tracked names found in the text: brand, count, the sentiment of the sentences naming it and a quote. On post or comment records when track_brands is on. |
+| `buying_signals` | array \| null | What the author is after: asks_for_recommendation, wants_alternative, compares_options, ready_to_buy, asks_price, looks_for_supplier or leaves_product. On post or comment records when buying_signals is on. |
+| `buying_signal_quote` | string \| null | The sentence that shows it. On post or comment records when buying_signals is on. |
 | `post_content_category_label` | string \| null | Content category label copied onto comment records from the parent post when comment collection and content analysis provide that context. |
 | `post_content_category_path` | array \| null | Parent post category path copied onto comment records when available. |
 | `post_content_category_confidence` | number \| null | Heuristic confidence score for the parent post category copied onto comment records when available. |

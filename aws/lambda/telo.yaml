@@ -9,9 +9,10 @@ metadata:
     `Lambda.Function` is the AWS-facing transport; `Lambda.HttpApi`,
     `Lambda.Sqs`, and `Lambda.Direct` handlers dispatch API Gateway HTTP API,
     SQS, and direct / SDK invocations.
+requires: { telo: ">=0.148.0" }
 imports:
   # Shared HTTP outcome + matcher schemas for HTTP-shaped handler kinds.
-  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.23.0#sha256-STiKbLDyg--lK8eXx5NH5zHtVEwjsRxa1IQrKIafX8M
+  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.24.0#sha256-JnqgSAYtwXhmg7JJ0Z5cP1cEcdhZZQxudncriz5NZb0
 exports:
   kinds:
     - Handler
@@ -26,9 +27,9 @@ exports:
 kind: Telo.Abstract
 metadata:
   name: Handler
-capability: Telo.Invocable
+extends: Telo.Operation
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     properties:
@@ -36,7 +37,7 @@ inputType:
       context: { type: object }
     required: [ event, context ]
 outputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     # AWS-shaped response envelope. Concrete kinds narrow this per-source.
     type: object
@@ -48,11 +49,10 @@ metadata:
   name: HttpApi
   description: Handles API Gateway HTTP API v2 events, routing requests to a handler and mapping results to HTTP responses.
 extends: Self.Handler
-capability: Telo.Invocable
 controllers:
   - pkg:npm/@telorun/lambda@0.15.0?local_path=./nodejs#http-api
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     properties:
@@ -89,9 +89,8 @@ schema:
             x-telo-schema-from: "HttpDispatch.Request/$defs/Matcher"
           handler:
             x-telo-topology-role: handler
-            # Telo.Executable covers either capability, so dual-mode kinds like
-            # Telo.Sequence (Runnable whose controller also implements invoke())
-            # fit — the kernel calls whichever is appropriate.
+            # Telo.Executable covers both roles a flow can run: an operation
+            # or a task.
             x-telo-ref:
               kind: Telo.Executable
               use: trigger.inbound
@@ -169,11 +168,10 @@ metadata:
   name: Sqs
   description: Handles SQS queue events, invoking a handler per message and returning partial-batch-failure results.
 extends: Self.Handler
-capability: Telo.Invocable
 controllers:
   - pkg:npm/@telorun/lambda@0.15.0?local_path=./nodejs#sqs
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     properties:
@@ -256,11 +254,10 @@ metadata:
   name: Direct
   description: Handles direct SDK, Step Functions, or internal invocations, passing the raw payload to a handler.
 extends: Self.Handler
-capability: Telo.Invocable
 controllers:
   - pkg:npm/@telorun/lambda@0.15.0?local_path=./nodejs#direct
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     properties:
@@ -330,18 +327,27 @@ schema:
           body: {}
   required: [ handler ]
 ---
-# Function: AWS-facing transport. Represents the AWS Lambda function (one ARN).
+# Function: represents the AWS Lambda function (one ARN).
 # The bootstrap calls kernel.invoke against a Function instance; the Function
 # classifies the incoming AWS event by shape (API Gateway requestContext.http
 # → HttpApi; Records[].eventSource === "aws:sqs" → Sqs; Direct as catch-all)
-# and dispatches via ctx.invoke to the matching handler.
+# and dispatches via ctx.invoke to the matching handler. The bootstrap owns the
+# loop around it, so a Function is called, never started from `targets:`.
 kind: Telo.Definition
 metadata:
   name: Function
   description: Classifies each incoming AWS event by shape and dispatches it to the matching Lambda handler.
-capability: Telo.Service
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/lambda@0.15.0?local_path=./nodejs#function
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    properties:
+      event: { description: The AWS event, whose shape selects the handler. }
+      context: { type: object, description: The AWS invocation context. }
+    required: [ event, context ]
 schema:
   type: object
   properties:
@@ -351,8 +357,8 @@ schema:
       items:
         # x-telo-ref against the Lambda.Handler abstract; any concrete kind
         # extending it satisfies the ref structurally and by kind-check. The
-        # handlers are attached to this transport, not invoked by it — the
-        # AWS event dispatches to them (cf. an Http.Server's mounts).
+        # handlers are attached to this function; the AWS event picks which
+        # one runs.
         x-telo-ref:
           kind: Self.Handler
           use: dependency

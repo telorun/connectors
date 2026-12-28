@@ -2,7 +2,7 @@
 
 # Reddit Scraper: Posts, Comments, Subreddits & Search
 
-The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.246** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.298** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Several keywords per run, comment order, date range and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -50,26 +50,23 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `urls` | array \| string |  |  | Reddit URLs — Reddit URLs to scrape. Supports subreddit URLs, post URLs, user profile URLs, and search URLs. API callers may pass either an array or a single URL string. |
-| `url` | string |  |  | Single Reddit URL (alias) — Optional compatibility alias for MCP/LLM tools that send a single URL instead of the canonical urls array. Prefer urls for new integrations. |
-| `comment_url` | string |  |  | Single Reddit comment URL (snake_case alias) — Optional compatibility alias for MCP/LLM tools. Use with commentContextMode=true to fetch focused context around a target comment. |
-| `commentUrl` | string |  |  | Single Reddit comment URL (camelCase alias) — Optional compatibility alias for MCP/LLM tools. Use with commentContextMode=true to fetch focused context around a target comment. |
-| `searchQuery` | string |  |  | Reddit search query — Search Reddit for this query. Alternative to providing URLs. Put subreddit/community names in Search subreddit; a subreddit name alone is not treated as a matching search result. |
-| `searchQueries` | array |  |  | More search queries (one per line) — Run several Reddit searches in one run, for example brand names, competitors or keywords to monitor. Each query is searched separately with the same sort, time filter and post limit; duplicate posts are removed when Deduplicate Posts is on. Use together with or i |
-| `searchSubreddit` | string |  |  | Search subreddit (optional) — Limit Reddit search to one subreddit. Enter the name with or without r/ (for example: technology or r/apify). Leave empty to search all Reddit. |
-| `sort` | string |  | `"hot"` | Sort Order — Sort order for subreddit listings and search results. "Most comments" ranks search results by comment count; community listings read it as Hot. |
-| `timeFilter` | string |  | `"week"` | Time Filter — Time range filter (used with 'top' and 'relevance' sort). |
-| `maxPostsPerSource` | integer |  | `100` | Max posts per source (posts) — Maximum number of posts to scrape per subreddit, search, or user profile. Set 0 for unlimited posts. |
-| `includeComments` | boolean |  | `false` | Include Comments — Scrape available comments for each post using bounded public comment-tree and reply expansion. Increases runtime and proxy cost; complete coverage is not guaranteed. |
-| `maxCommentsPerPost` | integer |  | `100` | Max comments per post (comments) — Maximum distinct available comments returned per post after depth filtering. This is an output cap, not Reddit's total or a coverage guarantee; deadlines and public access can return fewer. |
-| `commentDepth` | integer |  | `3` | Comment reply depth (levels) — Maximum known reply levels returned: 1 includes top-level depth 0; 10 includes known depths 0 through 9. Public subthread expansion is bounded. Comments whose depth cannot be established are retained with depth=-1, not relabeled as top-level. |
+| `searchQuery` | string |  |  | Reddit search query — A topic, product or question to look up on Reddit, for example: standing desk. The filled-in text is an example: replace it, or clear it if you only want the links in Reddit URLs. Searches cover the past week unless you change Time Filter. |
+| `searchQueries` | array |  |  | More search queries (one per line) — Extra topics to search in the same run, for example brand names or competitors. They run in addition to Reddit search query above, with the same sort, time filter and post limit; duplicate posts are removed when Deduplicate Posts is on. |
+| `searchSubreddit` | string |  |  | Search only in this subreddit (optional) — Limits the searches above to one community. Enter its name with or without r/ (for example: technology or r/apify). Leave empty to search all Reddit. To get a community's posts without a search, put it in Reddit URLs instead. |
+| `urls` | array \| string |  |  | Reddit URLs (one per line) — Paste links to communities, posts, user profiles or Reddit searches, one per line, for example https://www.reddit.com/r/technology/. Short names such as r/technology and u/spez work too. Quotes and brackets are optional. Links are scraped in addition to any search above, |
+| `sort` | string |  | `"hot"` | Sort Order — Order of posts in communities and searches. Searches read Hot as Relevance. "Most comments" ranks search results by comment count; community listings read it as Hot. |
+| `timeFilter` | string |  | `"week"` | Time Filter — How far back searches and Top lists go. Applies to searches and to the Top sort order. Choose Past month or Past year if a search finds too little. |
+| `maxPostsPerSource` | integer |  | `100` | Max posts per search or link (posts) — How many posts to get from each search, community or user profile. Start small, then raise it. Set 0 for unlimited posts. |
+| `includeComments` | boolean |  | `false` | Include Comments — Also get the comments of each post found. Each comment is charged and the run takes longer; Reddit may not show every comment. |
+| `maxCommentsPerPost` | integer |  | `100` | Max comments per post (comments) — Up to this many comments are returned for each post, when Include Comments is on. A post can return fewer: Reddit does not show every comment publicly. |
+| `commentDepth` | integer |  | `3` | Comment reply depth (levels) — How many levels of replies to include: 1 is only direct comments on the post, 3 adds replies and replies to those. Comments whose level cannot be established are kept with depth=-1. |
 | `commentSort` | string |  |  | Comment order — Order in which Reddit returns each post's comments, as on the post page: Best, Top, New, Controversial, Old or Q&A. Leave empty for Best (or newest first when Sort Order is New). Takes effect when comments are included. |
-| `commentContextMode` | boolean |  | `false` | Targeted comment context mode — When enabled and a Reddit comment URL is provided, mark the target comment among the post's available public comments instead of treating the URL as a generic post URL. Default behavior stays unchanged when disabled. |
-| `commentContextDepth` | integer |  | `3` | Targeted comment context depth — Kept for compatibility; the available comment tree is returned and the target comment is flagged. |
 | `filterKeywords` | array |  | `[]` | Filter Keywords — Only keep posts matching these keywords (case-insensitive). Leave empty to keep all posts. Useful when Reddit search returns loosely related results. |
 | `filterKeywordMode` | string |  | `"any"` | Keyword Match Mode — How keywords are matched: 'any' = post title or body contains any keyword; 'titleOnly' = only match against post title (strict); 'all' = title or body must contain ALL keywords; 'exactPhrase' = title must contain the exact phrase. |
 | `postedAfter` | string |  |  | Posted after — Only return posts created at or after this point: a date ("2026-11-01", UTC), a date and time ("2026-11-01T12:00:00Z"), or an age ("24 hours", "7 days", "2 weeks"). Applies to subreddit listings, user profiles and searches, not to post URLs. With sort "new" the run stops paging once i |
 | `postedBefore` | string |  |  | Posted before — Only return posts created before this point, in the same formats as "Posted after". Combine both for a date range. |
+| `commentedAfter` | string |  |  | Comments posted after — Only return comments created at or after this point, in the same formats as "Posted after" ("2026-11-01", "24 hours"). Filters each post's comments, not the posts: combine it with "Posted after" or post URLs to follow new replies on a schedule. Without a Comment order, commen |
+| `commentedBefore` | string |  |  | Comments posted before — Only return comments created before this point, in the same formats as "Posted after". Combine with "Comments posted after" for a range. |
 | `includeNsfw` | boolean |  | `true` | Include NSFW posts — Turn off to skip posts Reddit marks NSFW (18+) in listings, profiles and searches. Skipped posts are not charged. Every post also carries an isNSFW field. |
 | `deduplicatePosts` | boolean |  | `true` | Deduplicate Posts — Remove duplicate posts that appear in multiple sources or pages. Enabled by default. |
 | `outputFormat` | string |  | `"default"` | Output Format — Controls the shape of output records. 'default' = standard post/comment objects (backward-compatible). 'jsonl-finetune' = instruction/response pairs for LLM supervised fine-tuning (SFT). 'rag-markdown' = markdown chunks with metadata for vector DB / RAG ingestion. |
@@ -77,6 +74,11 @@ Only these fields are accepted — `telo check` rejects any other.
 | `mcpDestinationToolName` | string |  |  | Exact MCP messaging tool (required for export) — Required when a connector is selected: exactly send_message or post_message. The tool must explicitly annotate destructiveHint=false and must not be read-only. Unknown, unannotated or destructive tools are refused without calls; there is no fallback. |
 | `mcpDestinationTarget` | string |  |  | Explicit MCP destination target (required for export) — Required for export: a nonempty destination identifier, at most 256 UTF-8 bytes with no control characters. The selected tool must require text and exactly one string field named channel, channel_id, destination or target. No page/database/crea |
 | `mcpExportMaxItems` | integer |  | `10` | Max items in MCP summary — Maximum sampled dataset records in the batch connector summary (1–25, default 10); the entire summary is also capped at 8192 UTF-8 bytes and may be truncated earlier. Full dataset output and billing are unchanged. Ignored without connector opt-in and by Standby endpoints. |
+| `url` | string |  |  | Single Reddit URL (API alias) — Optional compatibility alias for MCP/LLM tools that send a single URL instead of the canonical urls array. Prefer urls for new integrations. |
+| `comment_url` | string |  |  | Single Reddit comment URL (snake_case alias) — Optional compatibility alias for MCP/LLM tools. Use with commentContextMode=true to fetch focused context around a target comment. |
+| `commentUrl` | string |  |  | Single Reddit comment URL (camelCase alias) — Optional compatibility alias for MCP/LLM tools. Use with commentContextMode=true to fetch focused context around a target comment. |
+| `commentContextMode` | boolean |  | `false` | Targeted comment context mode — When enabled and a Reddit comment URL is provided, mark the target comment among the post's available public comments instead of treating the URL as a generic post URL. Default behavior stays unchanged when disabled. |
+| `commentContextDepth` | integer |  | `3` | Targeted comment context depth — Kept for compatibility; the available comment tree is returned and the target comment is flagged. |
 
 ## Output
 

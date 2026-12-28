@@ -2,7 +2,7 @@
 
 # YouTube Scraper
 
-The Apify actor [`streamers/youtube-scraper`](https://apify.com/streamers/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.350** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`streamers/youtube-scraper`](https://apify.com/streamers/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.353** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 YouTube crawler and video scraper. Alternative YouTube API with no limits or quotas. Extract and download channel name, likes, number of views, and number of subscribers.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -54,7 +54,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `maxResults` | integer |  | `0` | Maximum videos per search term — Limit the number of videos you want to crawl. If you scrape a channel, acts as a limit for regular videos. |
 | `maxResultsShorts` | integer |  | `0` | Maximum shorts per search term — Limit the number of Shorts videos you want to crawl. |
 | `maxResultStreams` | integer |  | `0` | Maximum streams per search term — Limit the number of Stream videos you want to crawl. |
-| `startUrls` | array |  | `[]` | Direct URLs — Enter a link to a YouTube video (https://www.youtube.com/watch?v=xObhZ0Ga7EQ), channel (https://www.youtube.com/c/Apify), playlist (https://www.youtube.com/playlist?list=PLObrtcm1Kw6PmbXg8bmfJN-o2Hgx8sidf) or search results page (https://www.youtube.com/results?search_query=crawlee). Y |
+| `startUrls` | array |  | `[]` | Direct URLs — Enter a link to a YouTube video (https://www.youtube.com/watch?v=xObhZ0Ga7EQ), channel (https://www.youtube.com/c/Apify), playlist (https://www.youtube.com/playlist?list=PLObrtcm1Kw6PmbXg8bmfJN-o2Hgx8sidf) search results page (https://www.youtube.com/results?search_query=crawlee) or so |
 | `transcriptionAndSubtitle` | string \| null |  | `"NONE"` | Transcription & subtitles — Choose whether to download subtitles, transcribe the video using speech-to-text AI, or both. Leave empty to skip subtitles and transcription. Subtitles are added to the dataset items, while transcripts are stored in the key-value store |
 | `subtitlesLanguage` | string |  | `"en"` | Subtitle language — Language to download subtitles in. Note: a subtitle-downloading option must be selected in Transcription & subtitles for this to work. |
 | `subtitlesFormat` | string |  | `"srt"` | Subtitle format — Select in what format you want to download subtitles |
@@ -113,6 +113,8 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `fromYTUrl` | string \| null | The YouTube URL where this video was found (e.g. search results or channel page) |
 | `order` | number \| null | The position of the video in the list as it appeared on the source page |
 | `commentsTurnedOff` | boolean \| null | Whether comments are disabled on the video |
+| `soundTitle` | string \| null | The sound used in the short, e.g. a song title or 'Original Sound' |
+| `soundUrl` | string \| null | The page listing the shorts that use the same sound; it can be used as a start URL |
 | `isMonetized` | boolean \| null | Whether the video is monetized |
 | `hashtags` | array \| null | Hashtags associated with the video |
 | `isMembersOnly` | boolean \| null | Whether the video is restricted to channel members |
