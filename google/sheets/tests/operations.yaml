@@ -378,7 +378,7 @@ steps:
     invoke: !ref Assert.equals
     inputs:
       actual: !cel "steps.updateValues.result.body.received.query.valueInputOption"
-      expected: USER_ENTERED
+      expected: RAW
 
   - name: assertUpdateBodyValues
     invoke: !ref Assert.equals
@@ -392,14 +392,13 @@ steps:
       actual: !cel "steps.updateValues.result.body.received.body.majorDimension"
       expected: ROWS
 
-  # --- AppendValues: POST :append, RAW input option forwarded ---
+  # --- AppendValues: POST :append, default input option, and a given one forwarded ---
   - name: appendValues
     invoke: !ref appendValues
     inputs:
       spreadsheetId: sheet-1
       range: "Sheet1!A1"
-      values: [["z"]]
-      valueInputOption: RAW
+      values: [["=1+1"]]
 
   - name: assertAppendMethod
     invoke: !ref Assert.equals
@@ -417,7 +416,21 @@ steps:
     invoke: !ref Assert.equals
     inputs:
       actual: !cel "steps.appendValues.result.body.received.body.values[0][0]"
-      expected: z
+      expected: "=1+1"
+
+  - name: appendFormula
+    invoke: !ref appendValues
+    inputs:
+      spreadsheetId: sheet-1
+      range: "Sheet1!A1"
+      values: [["=1+1"]]
+      valueInputOption: USER_ENTERED
+
+  - name: assertAppendFormulaOption
+    invoke: !ref Assert.equals
+    inputs:
+      actual: !cel "steps.appendFormula.result.body.received.query.valueInputOption"
+      expected: USER_ENTERED
 
   # --- ClearValues: POST :clear ---
   - name: clearValues
@@ -450,7 +463,7 @@ steps:
     invoke: !ref Assert.equals
     inputs:
       actual: !cel "steps.batchUpdateValues.result.body.received.body.valueInputOption"
-      expected: USER_ENTERED
+      expected: RAW
 
   - name: assertBatchUpdateData
     invoke: !ref Assert.equals

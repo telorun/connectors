@@ -1,0 +1,5 @@
+units:
+  sheets: Added
+body: "BREAKING: UpdateValues, AppendValues and BatchUpdateValues default
+  valueInputOption to RAW, so text starting with = is never run as a formula. Write
+  valueInputOption: USER_ENTERED for formulas."

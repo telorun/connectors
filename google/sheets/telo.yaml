@@ -352,8 +352,7 @@ inputs:
       ].filter(p, p.v != '').map(p, p.k + '=' + urlEncode(p.v)), '&')
 ---
 # PUT /spreadsheets/{id}/values/{range} — overwrite a range with `values`
-# (a 2-D array). valueInputOption defaults to USER_ENTERED (formulas/formatting
-# are parsed as if typed by a user); pass RAW to store values verbatim.
+# (a 2-D array).
 kind: Telo.Definition
 metadata:
   name: UpdateValues
@@ -391,7 +390,9 @@ inputType:
       valueInputOption:
         type: string
         enum: [RAW, USER_ENTERED]
-        description: How input is interpreted. Defaults to USER_ENTERED.
+        description: >-
+          How text is stored. RAW, the default, keeps it as text; USER_ENTERED reads it as if typed, so
+          text starting with `=` runs as a formula. Use it only for values you trust.
 outputType:
   kind: Type.JsonSchema
   schema:
@@ -416,7 +417,7 @@ inputs:
     majorDimension: !cel "inputs.?majorDimension.orValue('ROWS')"
   url: !cel >-
     '/spreadsheets/' + inputs.spreadsheetId + '/values/' + urlEncode(inputs.range) +
-    '?valueInputOption=' + urlEncode(inputs.?valueInputOption.orValue('USER_ENTERED'))
+    '?valueInputOption=' + urlEncode(inputs.?valueInputOption.orValue('RAW'))
 ---
 # POST /spreadsheets/{id}/values/{range}:append — append rows after the last
 # row of the table that overlaps `range`.
@@ -457,7 +458,9 @@ inputType:
       valueInputOption:
         type: string
         enum: [RAW, USER_ENTERED]
-        description: How input is interpreted. Defaults to USER_ENTERED.
+        description: >-
+          How text is stored. RAW, the default, keeps it as text; USER_ENTERED reads it as if typed, so
+          text starting with `=` runs as a formula. Use it only for values you trust.
       insertDataOption:
         type: string
         enum: [OVERWRITE, INSERT_ROWS]
@@ -486,7 +489,7 @@ inputs:
     majorDimension: !cel "inputs.?majorDimension.orValue('ROWS')"
   url: !cel >-
     '/spreadsheets/' + inputs.spreadsheetId + '/values/' + urlEncode(inputs.range) + ':append?' + join([
-      {'k': 'valueInputOption', 'v': inputs.?valueInputOption.orValue('USER_ENTERED')},
+      {'k': 'valueInputOption', 'v': inputs.?valueInputOption.orValue('RAW')},
       {'k': 'insertDataOption', 'v': inputs.?insertDataOption.orValue('')}
     ].filter(p, p.v != '').map(p, p.k + '=' + urlEncode(p.v)), '&')
 ---
@@ -575,7 +578,9 @@ inputType:
       valueInputOption:
         type: string
         enum: [RAW, USER_ENTERED]
-        description: How input is interpreted. Defaults to USER_ENTERED.
+        description: >-
+          How text is stored. RAW, the default, keeps it as text; USER_ENTERED reads it as if typed, so
+          text starting with `=` runs as a formula. Use it only for values you trust.
       includeValuesInResponse:
         type: boolean
         description: If true, echo the updated values back in the response.
@@ -600,7 +605,7 @@ inputs:
   method: POST
   body:
     data: !cel "inputs.data"
-    valueInputOption: !cel "inputs.?valueInputOption.orValue('USER_ENTERED')"
+    valueInputOption: !cel "inputs.?valueInputOption.orValue('RAW')"
     includeValuesInResponse: !cel "inputs.?includeValuesInResponse.orValue(false)"
   url: !cel "'/spreadsheets/' + inputs.spreadsheetId + '/values:batchUpdate'"
 ---

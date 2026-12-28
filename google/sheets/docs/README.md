@@ -115,9 +115,12 @@ automatically — pass it unencoded.
 ### Values shape
 
 `values` is a 2-D array. `majorDimension` (default `ROWS`) decides whether the
-outer array is rows or columns. `valueInputOption` (default `USER_ENTERED`, which
-parses formulas/formats as if typed by a user; use `RAW` to store verbatim)
-governs how written input is interpreted.
+outer array is rows or columns. `valueInputOption` says how text is stored:
+`RAW`, the default, keeps it as text, so `=1+1` shows as `=1+1` and a date stays
+text, while numbers and booleans keep their type. `USER_ENTERED` reads text as if
+a person typed it, which turns `=…` into a formula and recognises dates. Write it
+only for values you trust: a scraped or AI-written cell could otherwise run a
+formula that sends the sheet's data elsewhere.
 
 ## Examples
 
