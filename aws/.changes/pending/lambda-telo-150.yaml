@@ -1,3 +1,0 @@
-modules:
-  lambda: Added
-body: "Breaking: Lambda.Function is a Telo.Operation called once per event, no longer a service, because telo 0.148 stopped letting a service be called. Remove it from `targets:`, and on a custom runtime copy custom.mjs again: the Runtime API poll loop moved there from the Function. Standard-module imports are upgraded and kinds declare their role with `extends:`. Requires telo >=0.148.0."

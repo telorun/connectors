@@ -1,7 +1,0 @@
-modules:
-  auth: Added
-  drive: Added
-  gmail: Added
-  sheets: Added
-  sign-in: Added
-body: "Upgrade standard-module imports to their latest versions and declare kinds by role (`extends: Telo.Operation` and siblings) in place of the removed `capability:`. Requires telo >=0.150.0. No kind or field changes."
