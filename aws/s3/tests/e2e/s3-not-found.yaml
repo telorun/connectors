@@ -11,7 +11,7 @@ metadata:
     the docker-compose `storage` service; override via the `S3_*` env vars.
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 variables:
   s3Endpoint:
     env: S3_ENDPOINT
@@ -35,10 +35,10 @@ secrets:
     type: string
     default: telo-registry-secret
 targets:
-  - !ref CheckNotFound
+  - !ref checkNotFound
 ---
 kind: S3.Bucket
-metadata: { name: Store }
+metadata: { name: store }
 bucketName: !cel "variables.bucketName"
 endpoint: !cel "variables.s3Endpoint"
 forcePathStyle: !cel "variables.forcePathStyle"
@@ -47,16 +47,16 @@ secretAccessKey: !cel "secrets.secretAccessKey"
 createIfMissing: true
 ---
 kind: S3.Get
-metadata: { name: GetObject }
-bucketRef: !ref Store
+metadata: { name: getObject }
+bucketRef: !ref store
 ---
 kind: Telo.Sequence
-metadata: { name: CheckNotFound }
+metadata: { name: checkNotFound }
 steps:
   - name: attempt
     try:
       - name: get
-        invoke: !ref GetObject
+        invoke: !ref getObject
         inputs:
           key: e2e/definitely-absent.txt
       # Reached only if Get did NOT throw — force a failure so a swallowed
@@ -66,7 +66,7 @@ steps:
           reached: true
         invoke:
           kind: Assert.Schema
-          metadata: { name: AssertShouldHaveThrown }
+          metadata: { name: assertShouldHaveThrown }
           schema:
             type: object
             properties:
@@ -78,7 +78,7 @@ steps:
           code: !cel "error.code"
         invoke:
           kind: Assert.Schema
-          metadata: { name: AssertGetMissingNotFound }
+          metadata: { name: assertGetMissingNotFound }
           schema:
             type: object
             properties:

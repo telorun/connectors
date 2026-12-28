@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0 - 2026-12-28
+### Changed
+* Regenerated from build 2.0.29 of the Apify actor `fatihtahta/reddit-scraper-search-fast` (was 1.13.0).
+
 ## 1.13.0 - 2026-12-21
 ### Changed
 * Regenerated from build 2.0.23 of the Apify actor `fatihtahta/reddit-scraper-search-fast` (was 1.12.0).

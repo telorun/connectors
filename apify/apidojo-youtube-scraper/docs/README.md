@@ -2,7 +2,7 @@
 
 # YouTube Scraper
 
-The Apify actor [`apidojo/youtube-scraper`](https://apify.com/apidojo/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.1126** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apidojo/youtube-scraper`](https://apify.com/apidojo/youtube-scraper) as typed Telo kinds, generated from its default build **0.0.1140** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 YouTube scraper for videos, Shorts, channels, playlists and search results at $0.50 per 1,000 videos. Extract titles, views, likes, durations, publish dates, captions and channel details from YouTube URLs, handles or keywords.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apidojo-youtube-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apidojo-youtube-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -50,24 +50,29 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `startUrls` | array |  |  | Start URLs — Paste the Youtube URLs, and get the results immediately. Video, Channel, Playlist, Shorts and Search URLs are supported. |
-| `youtubeHandles` | array |  |  | Youtube handles — Youtube handles that you want to search on Youtube (e.g. @MrBeast, @babishculinaryuniverse) |
-| `includeShorts` | boolean |  |  | Include Shorts — When searching for channel videos or by keywords, includes shorts. |
-| `fetchLatestMetadata` | boolean |  |  | Fetch latest metadata — When enabled, makes an extra request for every video to fetch its latest view and like counts and adds them to the video as latestMetadata. |
-| `getTrending` | boolean |  |  | Get trending videos — If selected, returns trending videos. |
-| `keywords` | array |  |  | Search Keywords — Search keywords you want to search on YouTube. |
-| `gl` | string |  | `"us"` | Country — Location for the search results, which is passed to YouTube as the gl URL query parameter. (US, AF, AL, etc...) |
-| `hl` | string |  | `"en"` | Language — Language for the search results, which is passed to YouTube as the hl URL query parameter. (af, tr, de, etc...) |
-| `uploadDate` | string |  |  | Upload date — Upload date for the search results, which is passed to YouTube as the upload date URL query parameter. (any, hour, today, week, month, year) Only works with search keywords. |
-| `duration` | string |  |  | Video duration — Duration of the video for the search results, which is passed to YouTube as the duration URL query parameter. (any, short, long) |
-| `features` | string |  |  | Video features — Features for video. (any, 4k, hd, live, movie, cc, 3d, hdr, location, purchased, subtitles, vr180, vr360) |
-| `sort` | string |  |  | Sort by — Sorts search results by the given option. Only works with search keywords. |
-| `maxItems` | integer |  |  | Maximum number of items on output — Maximum number of items that you want as output. |
+| `keywords` | array |  |  | Search terms — Enter search terms the same way you would type them in the YouTube search bar. |
+| `maxVideosPerSearchTerm` | integer |  |  | Maximum videos per search term — Maximum number of regular videos from each search term, handle, channel or playlist, and from trending. Set it to 0 to skip videos. |
+| `maxShortsPerSearchTerm` | integer |  |  | Maximum shorts per search term — Maximum number of shorts from each search term, handle or channel. Set it to 0 to skip shorts, also for channel URLs that end with /shorts. |
+| `maxStreamsPerSearchTerm` | integer |  |  | Maximum streams per search term — Maximum number of live streams from each search term, handle or channel. Set it to 0 to skip streams, also for channel URLs that end with /streams. Search terms only find streams that are live now. |
+| `maxItems` | integer |  |  | Maximum items in total — The run stops when it reaches this number of items, across all search terms and URLs. |
+| `startUrls` | array |  |  | Direct URLs — Paste YouTube URLs of videos, shorts, channels, playlists or search results. |
+| `youtubeHandles` | array |  |  | Channel handles — Enter the handles of the channels you want to scrape, for example @MrBeast. |
+| `getTrending` | boolean |  |  | Trending videos — Adds the videos that are trending on YouTube. |
+| `sort` | string |  |  | Sort by — Order of the search results. |
+| `uploadDate` | string |  |  | Upload date — Only returns videos uploaded in this period. |
+| `duration` | string |  |  | Length — Only returns videos of this length. |
+| `features` | string |  |  | Feature — Only returns videos with this feature. |
+| `gl` | string |  | `"us"` | Country — Country to search from. It can change which videos are found. |
+| `hl` | string |  | `"en"` | Language — Language to search in. It can change which videos are found. |
+| `oldestPostDate` | string |  |  | Published after — Only returns videos, shorts and streams published on or after this date. You can also enter an age: 1 day returns only today, 2 days returns today and yesterday. |
+| `fetchLatestMetadata` | boolean |  |  | Fetch latest metadata — Makes an extra request for every video and adds its latest view and like counts as latestMetadata. |
 | `customMapFunction` | string \| null |  |  | Custom map function — JavaScript function to transform each output video. Use to add computed fields, modify values, or remove unnecessary data. NOT intended for filtering - filtering may result in automatic bans. Must be a single synchronous function, e.g. (object) => { return {...object} }. It run |
 | `outputConnector` | string |  |  | Send results to Notion, Todoist, … (optional) — Pick an MCP connector you authorized in Console → Settings → API & Integrations → MCP connectors (e.g. Notion, Todoist — any service whose MCP server offers non-destructive write tools works best-effort). The scraped results are written through your ow |
 | `deliverTarget` | string |  |  | Destination target — Where to write into the connector — paste the URL or ID. Notion example: https://www.notion.so/My-Posts-24f8a1b2c3d44e5f8a9b0c1d2e3f4a5b. Leave empty for services that need no target (e.g. Todoist Inbox, Slack). For Notion, share the page or database with your connector first (N |
 | `deliverMode` | string |  | `"perPost"` | Write mode — perPost writes one record per scraped item; summary writes a single roll-up for the run. |
 | `deliverMaxItems` | integer |  |  | Max records to deliver — perPost only (optional) — Cap on how many records perPost mode writes to the connector; ignored in summary mode. Leave empty to deliver everything scraped. |
+| `includeShorts` | boolean |  |  | Include shorts — Adds shorts to the videos of channels and search terms. Ignored when a maximum per search term is set. |
+| `includeLiveStreams` | boolean |  |  | Include live streams — Adds live streams to the videos of channels. Ignored when a maximum per search term is set. |
 
 ## Output
 

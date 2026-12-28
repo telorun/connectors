@@ -2,7 +2,7 @@
 
 # YouTube Video Transcript
 
-The Apify actor [`starvibe/youtube-video-transcript`](https://apify.com/starvibe/youtube-video-transcript) as typed Telo kinds, generated from its default build **0.0.98** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`starvibe/youtube-video-transcript`](https://apify.com/starvibe/youtube-video-transcript) as typed Telo kinds, generated from its default build **0.0.99** (module version **0.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This Apify Actor extracts full transcripts (with timestamps) and metadata from YouTube videos, including title, description, upload date, views, likes, channel info, and duration
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/starvibe-youtube-video-transcript@0.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/starvibe-youtube-video-transcript@0.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -84,6 +84,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `geo_restrict` | object \| null | Geographic restrictions for the video |
 | `status` | string \| null | Status of the video retrieval process |
 | `message` | string \| null | Message describing the result of the video retrieval |
+| `error_category` | string \| null | Why the transcript is missing, e.g. transcripts_disabled, language_not_available, no_transcript, video_private; only present on items without a transcript |
 | `available_languages` | array \| null | Available languages for the transcript; null when the list is not available |
 | `selected_language` | string \| null | Selected language for the transcript |
 | `is_auto_generated` | boolean \| null | Whether the transcript is auto-generated |

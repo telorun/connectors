@@ -5,7 +5,7 @@ metadata:
   description: >-
     Typed Google Sheets (API v4) operations for Telo manifests. A friendly
     Http.Client (GoogleSheetsClient) preconfigured with an OAuth2 Bearer access
-    token, plus Invocable operations covering the full read/write surface:
+    token, plus typed operations covering the full read/write surface:
     read values (single range, batch, whole spreadsheet), write values
     (update, append, batch update), clear (single, batch), and structural
     changes (create spreadsheet, batchUpdate requests). A RefreshAccessToken
@@ -13,10 +13,10 @@ metadata:
     the google/auth and http-client modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.96.0" }
+requires: { telo: ">=0.150.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
 exports:
   kinds:
     - GoogleSheetsClient
@@ -115,7 +115,7 @@ kind: Telo.Definition
 metadata:
   name: GetSpreadsheet
   description: Read a spreadsheet's metadata (and optionally grid data) by id.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -176,7 +176,7 @@ kind: Telo.Definition
 metadata:
   name: CreateSpreadsheet
   description: Create a new Google spreadsheet from a Spreadsheet resource.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -224,7 +224,7 @@ kind: Telo.Definition
 metadata:
   name: GetValues
   description: Read cell values for a single A1 range.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -289,7 +289,7 @@ kind: Telo.Definition
 metadata:
   name: BatchGetValues
   description: Read cell values for several A1 ranges in one request.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -358,7 +358,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateValues
   description: Overwrite a single A1 range with a 2-D array of values.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -424,7 +424,7 @@ kind: Telo.Definition
 metadata:
   name: AppendValues
   description: Append rows of values after the existing table in a range.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -496,7 +496,7 @@ kind: Telo.Definition
 metadata:
   name: ClearValues
   description: Clear the values of a single A1 range (keeps formatting).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -547,7 +547,7 @@ kind: Telo.Definition
 metadata:
   name: BatchUpdateValues
   description: Write several ranges of values in one request.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -609,7 +609,7 @@ kind: Telo.Definition
 metadata:
   name: BatchClearValues
   description: Clear the values of several A1 ranges in one request.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -663,7 +663,7 @@ kind: Telo.Definition
 metadata:
   name: BatchUpdateSpreadsheet
   description: Apply structural changes (add/delete/format sheets, etc.) via batchUpdate requests.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]

@@ -2,7 +2,7 @@
 
 # YouTube Shorts Scraper
 
-The Apify actor [`streamers/youtube-shorts-scraper`](https://apify.com/streamers/youtube-shorts-scraper) as typed Telo kinds, generated from its default build **0.0.292** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`streamers/youtube-shorts-scraper`](https://apify.com/streamers/youtube-shorts-scraper) as typed Telo kinds, generated from its default build **0.0.295** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Extract YouTube Shorts data from one or multiple YouTube channels. Get video URL, caption, timestamp, likes, dislikes, views and comments count, basic channel info, and more. This alternative YouTube API has no limits or quotas. Download the data in JSON, CSV, and Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-shorts-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-shorts-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -38,8 +38,7 @@ metadata: { name: main }
 steps:
   - name: scrape
     invoke: !ref scrape
-    inputs:
-      channels: []
+    inputs: {}
 ```
 
 - **`Run`** calls Apify's synchronous endpoint and returns `{ items }`. Apify holds the request open for at most 300 seconds; a longer run fails with HTTP 408.
@@ -51,10 +50,11 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `channels` | array | yes |  | Name(s) of the channel — Enter a username of a channel (without @ sign) or a link to it (e.g. https://www.youtube.com/c/Apify). |
-| `maxResultsShorts` | integer |  | `1` | Maximum number of shorts per search term — Limit the number of Shorts videos you want to crawl from the channel. |
+| `channels` | array |  |  | Name(s) of the channel — Enter a username of a channel (without @ sign) or a link to it (e.g. https://www.youtube.com/c/Apify). |
+| `soundUrls` | array |  |  | Sound URL(s) — Scrape the shorts that use a sound: enter a link to the sound's page (e.g. https://www.youtube.com/source/dQw4w9WgXcQ/shorts) or just its ID. Every scraped short has its sound in the soundUrl field. YouTube lists only around 300 shorts per sound. |
+| `maxResultsShorts` | integer |  | `1` | Maximum number of shorts per channel or sound — Limit the number of Shorts videos you want to crawl from each channel or sound. |
 | `oldestPostDate` | string \| null |  |  | Scrape shorts published after [date] — Only posts uploaded after or on this date will be scraped. Alternatively, specify how old the scraped videos should be in days. Putting 1 day will get you only today's posts, 2 days - yesterday's and today's, and so on. Note, that if you select this, sorting pa |
-| `sortChannelShortsBy` | string \| null |  |  | Sort shorts by — Maps to the three sorting buttons on the top of the channel shorts page. |
+| `sortChannelShortsBy` | string \| null |  |  | Sort shorts by — Maps to the three sorting buttons on the top of the channel shorts page. Doesn't apply to sounds, which can't be sorted. |
 
 ## Output
 
@@ -104,6 +104,8 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `isMembersOnly` | boolean \| null | Whether the video is restricted to channel members only |
 | `input` | string \| null | The input channel URL used for scraping |
 | `fromChannelListPage` | string \| null | The page type from which the video was scraped |
+| `soundTitle` | string \| null | The sound used in the short, e.g. a song title or 'Original Sound' |
+| `soundUrl` | string \| null | The page listing the shorts that use the same sound; it can be used as input in 'soundUrls' |
 | `error` | string \| null | Error message if the scraping encountered an issue |
 | `note` | string \| null | Additional notes about the scraping process |
 

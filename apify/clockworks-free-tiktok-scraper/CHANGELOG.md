@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-28
+### Changed
+* Regenerated from build 0.0.599 of the Apify actor `clockworks/free-tiktok-scraper` (was 0.5.0).
+
 ## 0.5.0 - 2026-12-21
 ### Changed
 * Regenerated from build 0.0.595 of the Apify actor `clockworks/free-tiktok-scraper` (was 0.4.0).

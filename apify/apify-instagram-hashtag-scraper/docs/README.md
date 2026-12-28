@@ -2,7 +2,7 @@
 
 # Instagram Hashtag Scraper
 
-The Apify actor [`apify/instagram-hashtag-scraper`](https://apify.com/apify/instagram-hashtag-scraper) as typed Telo kinds, generated from its default build **0.0.787** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`apify/instagram-hashtag-scraper`](https://apify.com/apify/instagram-hashtag-scraper) as typed Telo kinds, generated from its default build **0.0.789** (module version **0.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape Instagram posts and reels by hashtags. Just add one or more hashtags and extract captions, locations, likes, plays, shares, comments count, images, timestamps, audio, and other hashtags. Export scraped hashtags, run the scraper via API, schedule and monitor runs or integrate with other tools.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/apify-instagram-hashtag-scraper@0.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/apify-instagram-hashtag-scraper@0.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -53,7 +53,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | --- | --- | --- | --- | --- |
 | `hashtags` | string[] | yes |  | #️⃣ Hashtags or keywords — Type in or paste the hashtag with or without # symbol.  ⚠️ Each hashtag is treated as one single search term. If you put several words in one line (e.g. travel photography food), they'll be merged into a single hashtag (#travelphotographyfood). To search for terms separate |
 | `keywordSearch` | boolean |  |  | 🔎 Scrape with a keyword instead of hashtag — Enable this option if you want to get posts or reels by a specific keyword instead of a hashtag. Add your keywords to the Hashtags or keywords field above. Unlike with hashtags, multiple words are supported as keywords, just add spaces between them. The  |
-| `resultsType` | string |  | `"posts"` | 📝 🎞️ Content type — Choose whether to scrape posts or reels for the selected hashtags or keywords. |
+| `resultsType` | string |  | `"posts"` | 📝 🎞️ Content type — Choose whether to scrape posts or reels for the selected hashtags or keywords. For a hashtag, posts are its top posts. ⚠️ Hashtag reels are not reliable at the moment. We recommend scraping posts instead. |
 | `resultsLimit` | integer |  |  | 💯 Maximum posts or reels per hashtag or keyword — Set the maximum number of results (reels or posts) you want to scrape. If you set this to 5, you will scrape 5 posts for each hashtag or keyword you provide. With this setup, if you decide to add 7 different hashtags or keywords, you will scrape 35  |
 
 ## Output

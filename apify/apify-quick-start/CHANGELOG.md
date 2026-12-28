@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-28
+### Changed
+* Regenerated from build 0.0.15 of the Apify actor `apify/quick-start` (was 0.4.0).
+
 ## 0.4.0 - 2026-12-21
 ### Changed
 * Regenerated from build 0.0.15 of the Apify actor `apify/quick-start` (was 0.3.0).

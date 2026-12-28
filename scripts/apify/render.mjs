@@ -10,7 +10,7 @@ import { moduleDirName, moduleName } from "./lib.mjs";
 // The `run` module the Start kind's poll loop is built from. Bump with
 // `telo upgrade` on the sample fixture, then copy the pinned line here.
 export const RUN_IMPORT =
-  "oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM";
+  "oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA";
 
 const TERMINAL = ["SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"];
 
@@ -200,7 +200,7 @@ export function renderManifest({ id, act, build, version, coreImport = "../apify
       name: "Run",
       description: `Run ${title} and wait for its dataset items (runs of up to 5 minutes).`,
     },
-    capability: "Telo.Invocable",
+    extends: "Telo.Operation",
     schema: kindSchema(),
     inputType,
     outputType: {
@@ -222,7 +222,7 @@ export function renderManifest({ id, act, build, version, coreImport = "../apify
         `Run ${title} in the background, poll until the run finishes, and return the run and its ` +
         "dataset items. Raises APIFY_RUN_NOT_SUCCEEDED when the run ends FAILED, TIMED-OUT or ABORTED.",
     },
-    capability: "Telo.Invocable",
+    extends: "Telo.Operation",
     throws: {
       codes: {
         APIFY_RUN_NOT_SUCCEEDED: {

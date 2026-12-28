@@ -5,7 +5,7 @@ metadata:
   description: |
     Cross-import-boundary round trip: the bucket is declared and exported by the
     `storage-lib` fixture, and the S3 ops here reference it via
-    `bucketRef: !ref Storage.Store`. Validates that the kernel injects an
+    `bucketRef: !ref Storage.store`. Validates that the kernel injects an
     imported library's exported S3.Bucket into the bucketRef slot — the headline
     of the bucketRef x-telo-ref change — against a live backend.
 imports:
@@ -24,36 +24,36 @@ imports:
     secrets:
       accessKeyId: telo-registry-access
       secretAccessKey: telo-registry-secret
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
-  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.13.0#sha256-5SYX6XdyzLJHKlQ_09wjaTYMYuKXdsz9xXV3NUs-f4s
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.14.0#sha256-Nin3vSILe1vzemxZ23qe9W-XC4Ys9c6giR-JVb6OMYg
 targets:
-  - !ref CrossModuleRoundTrip
+  - !ref crossModuleRoundTrip
 ---
 kind: S3.Put
-metadata: { name: PutObject }
-bucketRef: !ref Storage.Store
+metadata: { name: putObject }
+bucketRef: !ref Storage.store
 ---
 kind: S3.Get
-metadata: { name: GetObject }
-bucketRef: !ref Storage.Store
+metadata: { name: getObject }
+bucketRef: !ref Storage.store
 ---
 kind: S3.Delete
-metadata: { name: DeleteObject }
-bucketRef: !ref Storage.Store
+metadata: { name: deleteObject }
+bucketRef: !ref Storage.store
 ---
 kind: Telo.Sequence
 metadata:
-  name: CrossModuleRoundTrip
+  name: crossModuleRoundTrip
 steps:
   - name: put
-    invoke: !ref PutObject
+    invoke: !ref putObject
     inputs:
       key: xmod/data.txt
       body: "cross-module bucket works"
       contentType: text/plain
 
   - name: get
-    invoke: !ref GetObject
+    invoke: !ref getObject
     inputs:
       key: xmod/data.txt
 
@@ -67,7 +67,7 @@ steps:
       text: !cel "steps.decode.result.text"
     invoke:
       kind: Assert.Schema
-      metadata: { name: AssertCrossModuleRoundTrip }
+      metadata: { name: assertCrossModuleRoundTrip }
       schema:
         type: object
         properties:
@@ -75,6 +75,6 @@ steps:
         required: [ text ]
 
   - name: cleanup
-    invoke: !ref DeleteObject
+    invoke: !ref deleteObject
     inputs:
       key: xmod/data.txt

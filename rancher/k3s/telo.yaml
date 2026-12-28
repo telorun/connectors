@@ -12,9 +12,9 @@ metadata:
     a changed version or a changed rendered config triggers work. Every k3s
     setting is a schema field, so `telo check` rejects a misspelled flag or a
     control-plane option placed on an agent.
-requires: { telo: ">=0.128.0" }
+requires: { telo: ">=0.148.0" }
 imports:
-  Shell: oci://ghcr.io/telorun/shell@0.14.0#sha256-TqeKsYnZRbt8QrPgX2PrBLFsKu5A3HB8rBxbM53iilg
+  Shell: oci://ghcr.io/telorun/shell@0.15.0#sha256-Zf-iwIS18ECkrhNpUUyjnXMWLq4LxWm2KnExhNS1ojI
 exports:
   kinds:
     - Node
@@ -42,7 +42,7 @@ metadata:
     agent share: identity, addressing, labels and taints, the data directory,
     the join token, and the runtime and kubelet arguments. Not instantiable on
     its own; install a K3s.Server or a K3s.Agent.
-capability: Telo.Runnable
+extends: Telo.Task
 schema:
   type: object
   required: [host, token]
@@ -548,7 +548,8 @@ resources:
         !(steps.desired.result.versionMatches && steps.desired.result.configMatches)
       config: !cel "steps.render.result.config"
 
-run: !ref converge
+targets:
+  - !ref converge
 
 ---
 # K3s.Agent — a worker node. Everything K3s.Node carries, plus the one field
@@ -700,4 +701,5 @@ resources:
         !(steps.desired.result.versionMatches && steps.desired.result.configMatches)
       config: !cel "steps.render.result.config"
 
-run: !ref converge
+targets:
+  - !ref converge

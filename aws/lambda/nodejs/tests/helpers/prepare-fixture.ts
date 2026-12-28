@@ -23,16 +23,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const LAMBDA_PKG_DIR = resolve(__dirname, "..", "..");
 const LAMBDA_MODULE_DIR = resolve(LAMBDA_PKG_DIR, "..");
 
-/** Sibling modules the fixtures import, by digest-pinned OCI ref. The kernel
- *  resolves these itself on cold boot inside the container (which has a
- *  network, same as CI), so nothing here is vendored: a published module ships
- *  its controller inside its own OCI layers, which a copied `telo.yaml` alone
- *  would leave behind. Only `@telorun/lambda` — the
- *  package under test, unpublished at this version — is sourced locally. */
-const OCI_MODULES = {
-  type: "oci://ghcr.io/telorun/type@0.8.0#sha256-z56gxs4HbdWHlUWWvLRFFHPy5wX52SU5A1Fo61s20-g",
-} as const;
-
 /** The kernel that actually resolves our manifest inside the container. It is
  *  read off the installed `telo` CLI's own `@telorun/kernel` dependency, so the
  *  container runs precisely the kernel that CLI ships rather than a pin someone
@@ -56,11 +46,11 @@ function resolveKernelVersion(): string {
   return kernel;
 }
 
-/** `source:` for each module's import in the fixture manifests. Lambda is the
- *  copied local module directory; the siblings are the OCI refs above. */
+/** `source:` for each module's import in the fixture manifests: the copied
+ *  local module directory. What Lambda itself imports is resolved by the kernel
+ *  on cold boot inside the container (which has a network, same as CI). */
 export const MODULE_SOURCES = {
   lambda: "./modules/lambda",
-  type: OCI_MODULES.type,
 } as const;
 
 /** Cached across all fixtures in a vitest run — packing + npm-installing is

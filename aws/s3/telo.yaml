@@ -11,8 +11,9 @@ metadata:
     download/upload links) operate on it. A bucket is also a `Blob.Store`, so
     the storage-neutral `Blob.Put`, `Blob.Get`, `Blob.Head` and `Blob.Delete`
     work against it unchanged.
+requires: { telo: ">=0.148.0" }
 imports:
-  Blob: oci://ghcr.io/telorun/blob@0.2.4#sha256-PTx-oftyWyFvIt8vq1kgBP5IaxFpcayC_-VMxzABZko
+  Blob: oci://ghcr.io/telorun/blob@0.3.0#sha256-NSC5uSF1cm3AfOf0VJQoweGDsIT4BCdlAi0gdsbBzSU
 exports:
   kinds:
     - Bucket
@@ -30,7 +31,6 @@ metadata:
     create-if-missing and public-read. Also a blob store: the storage-neutral
     blob operations save, read, inspect and delete objects in it, streaming
     uploads of any size as multipart uploads.
-capability: Telo.Provider
 extends: Blob.Store
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-bucket
@@ -84,7 +84,7 @@ kind: Telo.Definition
 metadata:
   name: List
   description: Lists object keys in the referenced S3 bucket.
-capability: Telo.Invocable
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-list
 schema:
@@ -105,7 +105,7 @@ kind: Telo.Definition
 metadata:
   name: Put
   description: Uploads an object (string or binary body) under a key in the referenced S3 bucket.
-capability: Telo.Invocable
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-put
 throws:
@@ -166,7 +166,7 @@ kind: Telo.Definition
 metadata:
   name: Get
   description: Streams an object's bytes from the referenced S3 bucket by key.
-capability: Telo.Invocable
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-get
 throws:
@@ -228,7 +228,7 @@ kind: Telo.Definition
 metadata:
   name: Delete
   description: Deletes an object from the referenced S3 bucket by key (idempotent).
-capability: Telo.Invocable
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-delete
 throws:
@@ -286,7 +286,7 @@ kind: Telo.Definition
 metadata:
   name: PresignedUrl
   description: Generates a time-limited SigV4 presigned URL for downloading or uploading an object.
-capability: Telo.Invocable
+extends: Telo.Operation
 controllers:
   - pkg:npm/@telorun/s3@0.11.0?local_path=./nodejs#s3-presigned-url
 throws:

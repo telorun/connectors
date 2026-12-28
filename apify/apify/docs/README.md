@@ -37,7 +37,7 @@ as `Authorization: Bearer <token>`. Every run is charged to that token's account
 
 ## Operations
 
-Each operation is an Invocable with a `client` and returns the HTTP response
+Each operation is a `Telo.Operation` with a `client` and returns the HTTP response
 `{ status, headers, body }`. An HTTP failure raises `ERR_HTTP_STATUS`, carrying
 Apify's error body, rather than returning it.
 

@@ -2,7 +2,7 @@
 
 Typed [Gmail API v1](https://developers.google.com/gmail/api/reference/rest)
 operations for Telo manifests. A friendly `Http.Client` (`GmailClient`),
-Invocable operations covering the whole REST surface, and a small set of
+typed operations covering the whole REST surface, and a small set of
 composition helpers that turn friendly fields into the base64url RFC 2822 string
 Gmail actually wants. Built on the `google/auth`, `http-client` and `multipart`
 modules — no controller code.

@@ -1,6 +1,6 @@
 # AWS Lambda
 
-Run your Telo manifest as an AWS Lambda function. One manifest equals one Lambda artifact — the manifest declares which AWS event sources the Lambda accepts and what each handler does; Telo owns the AWS-facing transport.
+Run your Telo manifest as an AWS Lambda function. One manifest equals one Lambda artifact — the manifest declares which AWS event sources the Lambda accepts and what each handler does; the shipped bootstrap owns the AWS-facing transport.
 
 ## Why use this
 
@@ -27,8 +27,7 @@ kind: Telo.Application
 metadata: { name: my-lambda, version: 1.0.0 }
 imports:
   Lambda: oci://ghcr.io/telorun/aws/lambda@0.9.0
-  JS: oci://ghcr.io/telorun/javascript@0.14.3#sha256-y5ImmpqTugeyF2R6JZrObCKK_0NWMY649CIPZ34fslw
-targets: [ !ref main ]
+  JS: oci://ghcr.io/telorun/javascript@0.15.0#sha256-fnA9pzDDOvULxEV83vafcW-hWwgE0kwes7dvy59gvxU
 ---
 kind: JS.Script
 metadata: { name: Worker }
@@ -85,7 +84,9 @@ Telo supports both AWS Lambda runtime models. The manifest is identical across t
 | Managed Node (`nodejs24.x`) | `cp node_modules/@telorun/lambda/managed.mjs ./index.mjs` | Most cases. AWS owns the outer loop and calls your exported handler. |
 | Custom (`provided.al2023` / container image) | `cp node_modules/@telorun/lambda/custom.mjs ./bootstrap` | Containers, SnapStart-incompatible runtimes, anywhere you want full control over the boot sequence. |
 
-The same manifest runs under either model — Telo detects which one AWS is using and adapts. You only change which bootstrap you copy.
+The same manifest runs under either model — each bootstrap calls the `Lambda.Function` named `main` once per event. You only change which bootstrap you copy.
+
+A `Lambda.Function` is called, never started: do not list it in `targets:`.
 
 ## Examples
 

@@ -12,8 +12,8 @@ metadata:
 imports:
   Sample: ./__fixtures__/acme-sample
   Stub: ./__fixtures__/apify-stub.yaml
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
 ports:
   http:
     env: TEST_APIFY_GENERATED_PORT
@@ -50,14 +50,14 @@ kind: Telo.Sequence
 metadata: { name: test }
 with:
   - kind: Server.Server
-    metadata: { name: StubServer }
+    metadata: { name: stubServer }
     listen:
       port: !cel "ports.http"
     mounts:
       - path: /
         mount: !ref Stub.api
 targets:
-  - !ref StubServer
+  - !ref stubServer
 steps:
   - name: run
     invoke: !ref sampleRun

@@ -10,8 +10,8 @@ metadata:
 # responses pass through as { status, headers, body }.
 imports:
   Yt: ../
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 targets:
   - !ref testOperations
 ---
@@ -172,83 +172,83 @@ metadata: { name: testOperations }
 # definitions, not `!ref`s to outer resources.
 with:
   - kind: Server.Server
-    metadata: { name: StubServer }
+    metadata: { name: stubServer }
     listen:
       port: 34817
     mounts:
       - path: /api
         mount: !ref stubApi
 targets:
-  - !ref StubServer
+  - !ref stubServer
 steps:
   # --- GetWorkItems: default fields applied, response parsed, hours summable ---
-  - name: GetWorkItems
+  - name: getWorkItems
     invoke: !ref getWorkItems
     inputs:
       author: me
 
-  - name: AssertWorkItemsStatus
+  - name: assertWorkItemsStatus
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetWorkItems.result.status"
+      actual: !cel "steps.getWorkItems.result.status"
       expected: 200
 
-  - name: AssertWorkItemsPath
+  - name: assertWorkItemsPath
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetWorkItems.result.body.received.path"
+      actual: !cel "steps.getWorkItems.result.body.received.path"
       expected: /api/workItems
 
-  - name: AssertWorkItemsAuth
+  - name: assertWorkItemsAuth
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetWorkItems.result.body.received.auth"
+      actual: !cel "steps.getWorkItems.result.body.received.auth"
       expected: "Bearer perm:test-token"
 
-  - name: AssertWorkItemsDefaultFields
+  - name: assertWorkItemsDefaultFields
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetWorkItems.result.body.received.query.fields"
+      actual: !cel "steps.getWorkItems.result.body.received.query.fields"
       expected: "duration(minutes),date,author(login),issue(idReadable)"
 
-  - name: AssertWorkItemsAuthorFilter
+  - name: assertWorkItemsAuthorFilter
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetWorkItems.result.body.received.query.author"
+      actual: !cel "steps.getWorkItems.result.body.received.query.author"
       expected: me
 
-  - name: AssertWorkHoursSum
+  - name: assertWorkHoursSum
     invoke: !ref Assert.equals
     inputs:
       actual: !cel >-
-        steps.GetWorkItems.result.body.workItems[0].duration.minutes +
-        steps.GetWorkItems.result.body.workItems[1].duration.minutes
+        steps.getWorkItems.result.body.workItems[0].duration.minutes +
+        steps.getWorkItems.result.body.workItems[1].duration.minutes
       expected: 120
 
   # --- GetCurrentUser: GET /users/me, auth header, default fields ---
-  - name: GetCurrentUser
+  - name: getCurrentUser
     invoke: !ref getCurrentUser
 
-  - name: AssertCurrentUserPath
+  - name: assertCurrentUserPath
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetCurrentUser.result.body.received.path"
+      actual: !cel "steps.getCurrentUser.result.body.received.path"
       expected: /api/users/me
 
-  - name: AssertCurrentUserFields
+  - name: assertCurrentUserFields
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetCurrentUser.result.body.received.query.fields"
+      actual: !cel "steps.getCurrentUser.result.body.received.query.fields"
       expected: "login,name,email"
 
-  - name: AssertCurrentUserLogin
+  - name: assertCurrentUserLogin
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetCurrentUser.result.body.user.login"
+      actual: !cel "steps.getCurrentUser.result.body.user.login"
       expected: jbuser
 
   # --- AddWorkItem: POST, issueId in path, body forwarded ---
-  - name: AddWorkItem
+  - name: addWorkItem
     invoke: !ref addWorkItem
     inputs:
       issueId: "2-15"
@@ -256,85 +256,85 @@ steps:
         duration: { minutes: 45 }
         text: worked
 
-  - name: AssertAddWorkItemPath
+  - name: assertAddWorkItemPath
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AddWorkItem.result.body.received.path"
+      actual: !cel "steps.addWorkItem.result.body.received.path"
       expected: /api/issues/2-15/timeTracking/workItems
 
-  - name: AssertAddWorkItemParam
+  - name: assertAddWorkItemParam
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AddWorkItem.result.body.received.params.issueId"
+      actual: !cel "steps.addWorkItem.result.body.received.params.issueId"
       expected: "2-15"
 
-  - name: AssertAddWorkItemBody
+  - name: assertAddWorkItemBody
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.AddWorkItem.result.body.received.body.duration.minutes"
+      actual: !cel "steps.addWorkItem.result.body.received.body.duration.minutes"
       expected: 45
 
   # --- SearchIssues: query + $top pagination + default fields ---
-  - name: SearchIssues
+  - name: searchIssues
     invoke: !ref searchIssues
     inputs:
       query: "project: ACME"
       top: "5"
 
-  - name: AssertSearchQuery
+  - name: assertSearchQuery
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.SearchIssues.result.body.received.query.query"
+      actual: !cel "steps.searchIssues.result.body.received.query.query"
       expected: "project: ACME"
 
-  - name: AssertSearchTop
+  - name: assertSearchTop
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.SearchIssues.result.body.received.query['$top']"
+      actual: !cel "steps.searchIssues.result.body.received.query['$top']"
       expected: "5"
 
-  - name: AssertSearchResultCount
+  - name: assertSearchResultCount
     invoke: !ref Assert.equals
     inputs:
       # Compare as a string: `size()` yields a CEL int (BigInt), which
       # assert@0.9.2 fails to serialize when rendering the match.
-      actual: !cel "string(size(steps.SearchIssues.result.body.issues))"
+      actual: !cel "string(size(steps.searchIssues.result.body.issues))"
       expected: "2"
 
   # --- GetIssue: path param + default fields ---
-  - name: GetIssue
+  - name: getIssue
     invoke: !ref getIssue
     inputs:
       issueId: ACME-42
 
-  - name: AssertGetIssueParam
+  - name: assertGetIssueParam
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetIssue.result.body.received.params.issueId"
+      actual: !cel "steps.getIssue.result.body.received.params.issueId"
       expected: ACME-42
 
-  - name: AssertGetIssueFields
+  - name: assertGetIssueFields
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.GetIssue.result.body.received.query.fields"
+      actual: !cel "steps.getIssue.result.body.received.query.fields"
       expected: "idReadable,summary,description"
 
   # --- CreateIssue: POST body forwarded ---
-  - name: CreateIssue
+  - name: createIssue
     invoke: !ref createIssue
     inputs:
       body:
         project: { id: "0-0" }
         summary: New issue
 
-  - name: AssertCreateIssueBody
+  - name: assertCreateIssueBody
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.CreateIssue.result.body.received.body.summary"
+      actual: !cel "steps.createIssue.result.body.received.body.summary"
       expected: New issue
 
-  - name: AssertCreateIssueResult
+  - name: assertCreateIssueResult
     invoke: !ref Assert.equals
     inputs:
-      actual: !cel "steps.CreateIssue.result.body.idReadable"
+      actual: !cel "steps.createIssue.result.body.idReadable"
       expected: ACME-99

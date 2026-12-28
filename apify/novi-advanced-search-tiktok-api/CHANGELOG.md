@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-28
+### Changed
+* Regenerated from build 0.1.88 of the Apify actor `novi/advanced-search-tiktok-api` (was 0.2.0).
+
 ## 0.2.0 - 2026-12-21
 ### Changed
 * Regenerated from build 0.1.88 of the Apify actor `novi/advanced-search-tiktok-api` (was 0.1.0).

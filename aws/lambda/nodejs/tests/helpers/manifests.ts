@@ -1,7 +1,7 @@
 import { MODULE_SOURCES } from "./prepare-fixture.js";
 
 /** Minimal Telo.Application fixtures, one per handler kind. Each imports the
- *  Lambda / Type modules by relative path from the LIVE workspace copy
+ *  Lambda module by relative path from the LIVE workspace copy
  *  `prepare-fixture` lays down in the fixture (no published-version pins to
  *  maintain) plus a small `Telo.Value` handler so the E2E test exercises
  *  Function → handler-kind → user invocable → outcome rendering end to end. */
@@ -13,18 +13,16 @@ metadata:
   version: 1.0.0
 imports:
   Lambda: ${MODULE_SOURCES.lambda}
-  Type: ${MODULE_SOURCES.type}
-targets: [!ref main]
 ---
 kind: Telo.Value
 metadata: { name: Echo }
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     additionalProperties: true
 outputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     additionalProperties: true
@@ -50,20 +48,18 @@ metadata:
   version: 1.0.0
 imports:
   Lambda: ${MODULE_SOURCES.lambda}
-  Type: ${MODULE_SOURCES.type}
-targets: [!ref main]
 ---
 kind: Telo.Value
 metadata: { name: GreetById }
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     required: [id]
     properties:
       id: { type: string }
 outputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     required: [message]
@@ -100,13 +96,11 @@ metadata:
   version: 1.0.0
 imports:
   Lambda: ${MODULE_SOURCES.lambda}
-  Type: ${MODULE_SOURCES.type}
-targets: [!ref main]
 ---
 kind: Telo.Value
 metadata: { name: ProcessRecords }
 inputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     required: [records]
@@ -119,7 +113,7 @@ inputType:
           properties:
             messageId: { type: string }
 outputType:
-  kind: Type.JsonSchema
+  kind: Telo.JsonSchema
   schema:
     type: object
     additionalProperties: true

@@ -1,15 +1,17 @@
 import { Static, Type } from "@sinclair/typebox";
 import {
+  CancellationSource,
+  celTimestampFromMillis,
   ControllerContext,
   Invocable,
   InvokeContext,
+  isCelTimestamp,
   KindRef,
   Ref,
   ResourceContext,
   ResourceInstance,
 } from "@telorun/sdk";
 import { CLASSIFIERS, HandlerKindKey } from "./common/classifier.js";
-import { pollNext, postError, postResponse } from "./common/runtime-api.js";
 
 const FunctionManifest = Type.Object({
   handlers: Type.Array(Type.Unsafe<KindRef<Invocable>>(Ref("aws/lambda#Handler")), {
@@ -21,28 +23,13 @@ type FunctionManifest = Static<typeof FunctionManifest>;
 export async function register(_ctx: ControllerContext): Promise<void> {}
 
 /**
- * Lambda.Function — `Telo.Service` that owns the AWS-facing transport for one
- * AWS Lambda artifact (one ARN). The bootstrap calls `kernel.invoke` against
- * this instance per AWS event; the Function classifies the event by shape and
- * dispatches to the matching handler via `ctx.invoke`.
- *
- * Lifecycle (mirrors `Http.Server`):
- *   - `init()` — prepare the classifier table; no outside-world engagement.
- *   - `run()`  — under custom runtimes (`$AWS_LAMBDA_RUNTIME_API` set), start
- *                the poll loop and `acquireHold()` the kernel. Under managed
- *                runtimes, `run()` is never called (the managed bootstrap
- *                stops at `kernel.boot()`) — AWS owns the outer loop.
- *   - `teardown()` — release the hold and stop the poll loop.
- *   - `invoke({event, context})` — called per AWS event by the bootstrap or
- *                                  the poll loop. Classify → dispatch.
+ * Lambda.Function — the `Telo.Operation` standing for one AWS Lambda artifact
+ * (one ARN). The bootstrap calls `kernel.invoke` against this instance per AWS
+ * event; the Function classifies the event by shape and dispatches to the
+ * matching handler. The outer loop is never here: AWS owns it under managed
+ * runtimes, `custom.mjs` under custom ones.
  */
 export class LambdaFunction implements ResourceInstance {
-  private releaseHold: (() => void) | null = null;
-  private polling = false;
-  /** Aborted by `teardown()` to interrupt the custom-mode poll loop's
-   *  in-flight `fetch /next` call — without this, AWS's SIGTERM shutdown
-   *  window can elapse before the long-poll returns naturally. */
-  private pollAbort: AbortController | null = null;
   /** Map from classified kind key → resolved handler instance (post Phase 5 injection). */
   private readonly handlersByKind = new Map<
     HandlerKindKey,
@@ -53,7 +40,6 @@ export class LambdaFunction implements ResourceInstance {
     private readonly ctx: ResourceContext,
     private readonly manifest: FunctionManifest,
     private readonly handlerRefs: Array<{ kind: string; name: string }>,
-    private readonly resourceName: string,
   ) {}
 
   async init(): Promise<void> {
@@ -80,49 +66,7 @@ export class LambdaFunction implements ResourceInstance {
     }
   }
 
-  async run(): Promise<void> {
-    const runtimeApi = this.ctx.env.AWS_LAMBDA_RUNTIME_API;
-    this.releaseHold = this.ctx.acquireHold("lambda-function-running");
-
-    // Mode is inferred from the environment: managed runtimes (nodejs24.x) leave
-    // $AWS_LAMBDA_RUNTIME_API unset — AWS owns the outer loop and calls the
-    // bootstrap-exported handler, so the hold is all we do here. Custom runtimes
-    // set it to the Runtime API endpoint we poll below.
-    if (!runtimeApi) return;
-
-    this.polling = true;
-    this.pollAbort = new AbortController();
-    // pollLoop is detached on purpose — run() must return so the kernel's
-    // runTargets() can proceed to wait-for-idle. We attach a catch handler so
-    // a pre-invocation failure (e.g. boot-time fetch /next throws before the
-    // first requestId) surfaces through the kernel lifecycle instead of
-    // becoming an unhandled promise rejection. The hold is released so the
-    // kernel can drain and exit; teardown() is left to the SIGTERM path.
-    void this.pollLoop(runtimeApi).catch((err) => {
-      this.polling = false;
-      void this.ctx.emitEvent(`${this.resourceName}.PollLoopFailed`, {
-        error: err instanceof Error ? { name: err.name, message: err.message } : String(err),
-      });
-      if (this.releaseHold) {
-        this.releaseHold();
-        this.releaseHold = null;
-      }
-    });
-  }
-
-  async teardown(): Promise<void> {
-    this.polling = false;
-    if (this.pollAbort) {
-      this.pollAbort.abort();
-      this.pollAbort = null;
-    }
-    if (this.releaseHold) {
-      this.releaseHold();
-      this.releaseHold = null;
-    }
-  }
-
-  /** Called per AWS event by the bootstrap (managed) or the poll loop (custom). */
+  /** Called per AWS event by the bootstrap. */
   async invoke(inputs: { event: unknown; context: unknown }): Promise<unknown> {
     const { event, context } = inputs;
     const classified = this.classifyEvent(event);
@@ -139,9 +83,15 @@ export class LambdaFunction implements ResourceInstance {
     // Arm cancellation at the AWS deadline so honoring handlers stop before the
     // platform hard-kills the invocation.
     const deadlineMs = (context as { deadlineMs?: number } | undefined)?.deadlineMs;
-    const source =
-      typeof deadlineMs === "number" ? this.ctx.createCancellationSource() : undefined;
-    source?.cancelAt(deadlineMs!);
+    let source: CancellationSource | undefined;
+    if (deadlineMs !== undefined) {
+      const deadline = celTimestampFromMillis(deadlineMs);
+      if (!isCelTimestamp(deadline)) {
+        throw new Error(`Lambda.Function: deadlineMs ${deadlineMs} is not a valid instant`);
+      }
+      source = this.ctx.createCancellationSource();
+      source.cancelAt(deadline);
+    }
     try {
       return await this.ctx.invokeResolved(
         entry.resource.kind,
@@ -153,34 +103,6 @@ export class LambdaFunction implements ResourceInstance {
     } finally {
       // Release the deadline timer when the handler finishes early.
       source?.dispose();
-    }
-  }
-
-  private async pollLoop(runtimeApi: string): Promise<void> {
-    while (this.polling) {
-      let requestId = "";
-      try {
-        const invocation = await pollNext(runtimeApi, this.pollAbort?.signal);
-        requestId = invocation.requestId;
-        const result = await this.invoke({
-          event: invocation.event,
-          context: invocation.context,
-        });
-        await postResponse(runtimeApi, requestId, result);
-      } catch (err) {
-        // Teardown-triggered abort surfaces as DOMException("AbortError") from
-        // fetch — exit cleanly without posting an error to a requestId we
-        // never received.
-        if (!this.polling || isAbortError(err)) return;
-        if (requestId) {
-          await postError(runtimeApi, requestId, err);
-        } else {
-          // Failure before an invocation was retrieved — the Runtime API has no
-          // requestId to attach the error to. Re-throw so the kernel surfaces
-          // the boot-time failure rather than spin-looping silently.
-          throw err;
-        }
-      }
     }
   }
 
@@ -211,15 +133,6 @@ export class LambdaFunction implements ResourceInstance {
   }
 }
 
-function isAbortError(err: unknown): boolean {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    ((err as { name?: string }).name === "AbortError" ||
-      (err as { code?: string }).code === "ABORT_ERR")
-  );
-}
-
 export async function create(
   resource: any,
   ctx: ResourceContext,
@@ -236,6 +149,5 @@ export async function create(
     ctx,
     resource as FunctionManifest,
     refs,
-    resource?.metadata?.name as string,
   );
 }

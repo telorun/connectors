@@ -2,7 +2,7 @@
 
 # Fast YouTube Channel Scraper
 
-The Apify actor [`streamers/youtube-channel-scraper`](https://apify.com/streamers/youtube-channel-scraper) as typed Telo kinds, generated from its default build **0.0.283** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`streamers/youtube-channel-scraper`](https://apify.com/streamers/youtube-channel-scraper) as typed Telo kinds, generated from its default build **0.0.286** (module version **0.6.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 This alternative YouTube Data API has no limits or quotas. Use it to scrape one or multiple YouTube channels: channel info, URL, total number of subscribers, videos and views, creation date. Try it and get basic video data. You can download extracted data in JSON, CSV, and Excel.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-channel-scraper@0.5.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/streamers-youtube-channel-scraper@0.6.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -93,6 +93,8 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `input` | string \| null | The input channel URL used for scraping |
 | `order` | number \| null | The order/position of the video in the scraped results |
 | `streamType` | string \| null | The type of stream if the video is a live stream (e.g., 'ended') |
+| `soundTitle` | string \| null | The sound used in the short, e.g. a song title or 'Original Sound' |
+| `soundUrl` | string \| null | The page listing the shorts that use the same sound; it can be used as a start URL |
 | `fromChannelListPage` | string \| null | The channel section from which the video was scraped (videos, streams, shorts) |
 | `standardizedUrl` | string \| null | The standardized/canonical URL for the channel |
 | `progressKey` | object \| null | Internal key used to track scraping progress, contains url (the channel section URL) and label (e.g. CHANNEL_VIDEOS, CHANNEL_STREAMS) |

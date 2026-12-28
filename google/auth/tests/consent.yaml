@@ -14,10 +14,10 @@ metadata:
 # nothing red in between. Named fields cannot be displaced, and this pins it.
 imports:
   GoogleAuth: ../
-  OAuth: oci://ghcr.io/telorun/oauth-client@0.14.0#sha256-pqUXovcUsGgTNRCWy-MQjTcNhuJLRxZ6SUuMZhAuu9o
-  Mem: oci://ghcr.io/telorun/kv-store-memory@0.8.4#sha256-TL-ZxM4Sz3a0ucmM5vBeQe0XDEyiAeSC1Mx4cdfniHM
-  Server: oci://ghcr.io/telorun/http-server@0.50.1#sha256-wIrq_bfOvGF6PVG-gIyp451vf3Yvq3x1PT8r-J1UcpU
-  Assert: oci://ghcr.io/telorun/assert@0.25.0#sha256-WlTKYCDrq7gSGdnyt6EF9leOH5MZ7J9OAytRVki7t-w
+  OAuth: oci://ghcr.io/telorun/oauth-client@0.16.0#sha256-E2047AjS6tXxPP2G2A1b-ac3y63v0LfCkvUTpWiEyII
+  Mem: oci://ghcr.io/telorun/kv-store-memory@0.10.0#sha256-YncdZQpdgvnAZlLwdnZSjPO55eI_QV9C-Z3yxSssyG4
+  Server: oci://ghcr.io/telorun/http-server@0.52.0#sha256-uIm9HE3f_jnxy52PupReuz3kc-TJwgQh8fJQTEIB3ew
+  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
 ports:
   http:
     env: TEST_GOOGLE_AUTH_CONSENT_PORT

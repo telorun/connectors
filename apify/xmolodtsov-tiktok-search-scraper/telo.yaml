@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: XmolodtsovTiktokSearchScraper
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     TikTok Search Scraper: Keywords, Hashtags, Creators: the Apify actor
     xmolodtsov/tiktok-search-scraper as typed Telo kinds. `Run` runs it and waits for its results
@@ -19,7 +19,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.35.2#sha256-S7HjuPLIl2hb9AzbJIYOjsrPoMBpTZhh_v6pWMP7MpM
+  Flow: oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA
 exports:
   kinds:
     - Run
@@ -355,7 +355,7 @@ metadata:
   description: >-
     Run TikTok Search Scraper: Keywords, Hashtags, Creators and wait for its dataset items (runs of
     up to 5 minutes).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required:
@@ -419,7 +419,7 @@ metadata:
     Run TikTok Search Scraper: Keywords, Hashtags, Creators in the background, poll until the run
     finishes, and return the run and its dataset items. Raises APIFY_RUN_NOT_SUCCEEDED when the run
     ends FAILED, TIMED-OUT or ABORTED.
-capability: Telo.Invocable
+extends: Telo.Operation
 throws:
   codes:
     APIFY_RUN_NOT_SUCCEEDED:

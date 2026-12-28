@@ -1,10 +1,10 @@
 kind: Telo.Library
 metadata:
-  name: storage-lib
+  name: StorageLib
   version: 1.0.0
   description: |
     Test fixture: a library that owns a configured S3.Bucket and exports the
-    instance. Importers reference it across the boundary as `!ref <Alias>.Store`,
+    instance. Importers reference it across the boundary as `!ref <Alias>.store`,
     exercising cross-module resolution of the `bucketRef` x-telo-ref slot.
 imports:
   S3: ../../../
@@ -17,14 +17,14 @@ secrets:
   secretAccessKey: { type: string, default: telo-registry-secret }
 exports:
   resources:
-    - Store
+    - store
 ---
 kind: S3.Bucket
 metadata:
-  name: Store
-bucketName: "${{ variables.bucketName }}"
-endpoint: "${{ variables.s3Endpoint }}"
-forcePathStyle: "${{ variables.forcePathStyle }}"
-accessKeyId: "${{ secrets.accessKeyId }}"
-secretAccessKey: "${{ secrets.secretAccessKey }}"
+  name: store
+bucketName: !cel "variables.bucketName"
+endpoint: !cel "variables.s3Endpoint"
+forcePathStyle: !cel "variables.forcePathStyle"
+accessKeyId: !cel "secrets.accessKeyId"
+secretAccessKey: !cel "secrets.secretAccessKey"
 createIfMissing: true

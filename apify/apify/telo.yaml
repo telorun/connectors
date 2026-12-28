@@ -11,8 +11,9 @@ metadata:
     one (apify/<user>-<actor>) are built on these operations.
   repository: https://github.com/telorun/connectors
   license: MIT
+requires: { telo: ">=0.150.0" }
 imports:
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
 exports:
   kinds:
     - ApifyClient
@@ -65,7 +66,7 @@ kind: Telo.Definition
 metadata:
   name: RunActorSync
   description: Run an Apify actor and wait for its dataset items (runs up to 5 minutes).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -148,7 +149,7 @@ kind: Telo.Definition
 metadata:
   name: RunActor
   description: Start an Apify actor run and return the run object.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -237,7 +238,7 @@ kind: Telo.Definition
 metadata:
   name: GetRun
   description: Read an Apify actor run's status, optionally waiting up to 60 s for it to finish.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -293,7 +294,7 @@ kind: Telo.Definition
 metadata:
   name: GetDatasetItems
   description: Read items from an Apify dataset (JSON), with paging and field selection.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -369,7 +370,7 @@ kind: Telo.Definition
 metadata:
   name: AbortRun
   description: Abort a running Apify actor run.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]

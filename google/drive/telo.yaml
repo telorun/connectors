@@ -5,7 +5,7 @@ metadata:
   description: >-
     Typed Google Drive (API v3) operations for Telo manifests. A friendly
     Http.Client (GoogleDriveClient) authenticated with either a static OAuth2
-    access token or a self-refreshing Http.Credential, plus Invocable
+    access token or a self-refreshing Http.Credential, plus typed
     operations covering the whole REST surface: files (list, get, download,
     export, create, multipart and resumable upload, update, copy, delete,
     trash, ids, watch, labels), permissions, comments, replies, revisions,
@@ -14,11 +14,11 @@ metadata:
     the http-client and multipart modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.128.0" }
+requires: { telo: ">=0.150.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.27.0#sha256-eGospPH85tFiSo1aALKXk0ZRbou9Ic5YoK4k5YGExZ8
-  Multipart: oci://ghcr.io/telorun/multipart@0.5.2#sha256-6W4QV3--q4nNE3FJK40HcBI2SXAzVKbYaCvOZhOd2-c
+  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.0#sha256-jh8fn0p-bMOdcTVWjBdvoElCFTtrR33OkK4fjr7cvFo
 exports:
   kinds:
     - GoogleDriveClient
@@ -209,7 +209,7 @@ kind: Telo.Definition
 metadata:
   name: ListFiles
   description: List or search files (GET /drive/v3/files) with the Drive query grammar.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -308,7 +308,7 @@ kind: Telo.Definition
 metadata:
   name: GetFile
   description: Read a file's metadata by id (GET /drive/v3/files/{fileId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -386,7 +386,7 @@ kind: Telo.Definition
 metadata:
   name: DownloadFile
   description: Download a file's binary content as bytes or a byte stream (alt=media).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -464,7 +464,7 @@ kind: Telo.Definition
 metadata:
   name: ExportFile
   description: Export a Google Workspace document to another MIME type (bytes or stream).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -532,7 +532,7 @@ kind: Telo.Definition
 metadata:
   name: CreateFile
   description: Create a file, folder or shortcut from metadata alone (POST /drive/v3/files).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -622,7 +622,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateFile
   description: Update a file's metadata, or move it with addParents/removeParents (PATCH).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -718,7 +718,7 @@ kind: Telo.Definition
 metadata:
   name: CopyFile
   description: Copy a file, optionally with new metadata (POST /drive/v3/files/{fileId}/copy).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -807,7 +807,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteFile
   description: Permanently delete a file, bypassing the trash (DELETE /drive/v3/files/{fileId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -866,7 +866,7 @@ kind: Telo.Definition
 metadata:
   name: EmptyTrash
   description: Permanently delete all trashed files (DELETE /drive/v3/files/trash).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -921,7 +921,7 @@ kind: Telo.Definition
 metadata:
   name: GenerateFileIds
   description: Reserve file ids for later create/upload calls (GET /drive/v3/files/generateIds).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -985,7 +985,7 @@ kind: Telo.Definition
 metadata:
   name: WatchFile
   description: Subscribe a webhook channel to changes on one file (POST /drive/v3/files/{fileId}/watch).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1064,7 +1064,7 @@ kind: Telo.Definition
 metadata:
   name: ListFileLabels
   description: List the labels applied to a file (GET /drive/v3/files/{fileId}/listLabels).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1128,7 +1128,7 @@ kind: Telo.Definition
 metadata:
   name: ModifyFileLabels
   description: Apply, change or remove labels on a file (POST /drive/v3/files/{fileId}/modifyLabels).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1198,7 +1198,7 @@ kind: Telo.Definition
 metadata:
   name: UploadFile
   description: Create a file with content in one multipart request (uploadType=multipart, ≤5 MB).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1351,7 +1351,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateFileContent
   description: Replace a file's content (and optionally metadata) in one multipart request.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1517,7 +1517,7 @@ kind: Telo.Definition
 metadata:
   name: StartResumableUpload
   description: Open a resumable upload session; the session URI is returned in headers.location.
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1631,7 +1631,7 @@ kind: Telo.Definition
 metadata:
   name: UploadResumableContent
   description: Send all or a chunk of a file's content to a resumable upload session (PUT).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1720,7 +1720,7 @@ kind: Telo.Definition
 metadata:
   name: UploadFileResumable
   description: Upload a file of any size via a resumable session (start + single PUT).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1904,7 +1904,7 @@ kind: Telo.Definition
 metadata:
   name: ListPermissions
   description: List a file's or shared drive's permissions (GET /drive/v3/files/{fileId}/permissions).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -1982,7 +1982,7 @@ kind: Telo.Definition
 metadata:
   name: GetPermission
   description: Read one permission by id (GET /drive/v3/files/{fileId}/permissions/{permissionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2054,7 +2054,7 @@ kind: Telo.Definition
 metadata:
   name: CreatePermission
   description: Share a file or shared drive with a user, group, domain or anyone (POST …/permissions).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2142,7 +2142,7 @@ kind: Telo.Definition
 metadata:
   name: UpdatePermission
   description: Change a permission's role or expiration (PATCH …/permissions/{permissionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2224,7 +2224,7 @@ kind: Telo.Definition
 metadata:
   name: DeletePermission
   description: Revoke a permission (DELETE …/permissions/{permissionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2290,7 +2290,7 @@ kind: Telo.Definition
 metadata:
   name: ListComments
   description: List a file's comments (GET /drive/v3/files/{fileId}/comments).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2364,7 +2364,7 @@ kind: Telo.Definition
 metadata:
   name: GetComment
   description: Read one comment by id (GET …/comments/{commentId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2430,7 +2430,7 @@ kind: Telo.Definition
 metadata:
   name: CreateComment
   description: Add a comment to a file (POST …/comments).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2494,7 +2494,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateComment
   description: Edit or resolve a comment (PATCH …/comments/{commentId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2560,7 +2560,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteComment
   description: Delete a comment (DELETE …/comments/{commentId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2617,7 +2617,7 @@ kind: Telo.Definition
 metadata:
   name: ListReplies
   description: List a comment's replies (GET …/comments/{commentId}/replies).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2690,7 +2690,7 @@ kind: Telo.Definition
 metadata:
   name: GetReply
   description: Read one reply by id (GET …/replies/{replyId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2760,7 +2760,7 @@ kind: Telo.Definition
 metadata:
   name: CreateReply
   description: Reply to a comment, or resolve/reopen it via action (POST …/replies).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2826,7 +2826,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateReply
   description: Edit a reply's content (PATCH …/replies/{replyId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2896,7 +2896,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteReply
   description: Delete a reply (DELETE …/replies/{replyId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -2956,7 +2956,7 @@ kind: Telo.Definition
 metadata:
   name: ListRevisions
   description: List a file's revisions (GET /drive/v3/files/{fileId}/revisions).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3022,7 +3022,7 @@ kind: Telo.Definition
 metadata:
   name: GetRevision
   description: Read a revision's metadata (GET …/revisions/{revisionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3088,7 +3088,7 @@ kind: Telo.Definition
 metadata:
   name: DownloadRevision
   description: Download a revision's binary content as bytes or a byte stream (alt=media).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3160,7 +3160,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateRevision
   description: Pin a revision or change its publish settings (PATCH …/revisions/{revisionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3227,7 +3227,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteRevision
   description: Permanently delete a file revision (DELETE …/revisions/{revisionId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3284,7 +3284,7 @@ kind: Telo.Definition
 metadata:
   name: ListDrives
   description: List shared drives (GET /drive/v3/drives).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3354,7 +3354,7 @@ kind: Telo.Definition
 metadata:
   name: GetDrive
   description: Read a shared drive's metadata (GET /drive/v3/drives/{driveId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3417,7 +3417,7 @@ kind: Telo.Definition
 metadata:
   name: CreateDrive
   description: Create a shared drive with an idempotent requestId (POST /drive/v3/drives).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3482,7 +3482,7 @@ kind: Telo.Definition
 metadata:
   name: UpdateDrive
   description: Update a shared drive's metadata (PATCH /drive/v3/drives/{driveId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3550,7 +3550,7 @@ kind: Telo.Definition
 metadata:
   name: DeleteDrive
   description: Permanently delete a shared drive (DELETE /drive/v3/drives/{driveId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3612,7 +3612,7 @@ kind: Telo.Definition
 metadata:
   name: HideDrive
   description: Hide a shared drive from the default view (POST /drive/v3/drives/{driveId}/hide).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3665,7 +3665,7 @@ kind: Telo.Definition
 metadata:
   name: UnhideDrive
   description: Restore a hidden shared drive to the default view (POST …/drives/{driveId}/unhide).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3719,7 +3719,7 @@ kind: Telo.Definition
 metadata:
   name: GetStartPageToken
   description: Get the page token that starts change tracking from now (GET /drive/v3/changes/startPageToken).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3782,7 +3782,7 @@ kind: Telo.Definition
 metadata:
   name: ListChanges
   description: List changes since a page token (GET /drive/v3/changes).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3882,7 +3882,7 @@ kind: Telo.Definition
 metadata:
   name: WatchChanges
   description: Subscribe a webhook channel to the changes feed (POST /drive/v3/changes/watch).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -3979,7 +3979,7 @@ kind: Telo.Definition
 metadata:
   name: GetAbout
   description: Read the user's Drive account info — quota, formats, limits (GET /drive/v3/about).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4035,7 +4035,7 @@ kind: Telo.Definition
 metadata:
   name: StopChannel
   description: Stop a push notification channel (POST /drive/v3/channels/stop).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4094,7 +4094,7 @@ kind: Telo.Definition
 metadata:
   name: ListApps
   description: List the user's installed Drive apps (GET /drive/v3/apps).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
@@ -4160,7 +4160,7 @@ kind: Telo.Definition
 metadata:
   name: GetApp
   description: Read one installed Drive app (GET /drive/v3/apps/{appId}).
-capability: Telo.Invocable
+extends: Telo.Operation
 schema:
   type: object
   required: [client]
