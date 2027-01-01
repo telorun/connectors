@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.0.425 of the Apify actor `apify/facebook-groups-scraper` (was 0.6.0).
+
 ## 0.6.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.0.425 of the Apify actor `apify/facebook-groups-scraper` (was 0.5.0).

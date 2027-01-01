@@ -1,0 +1,24 @@
+{
+  "name": "@telorun/sdk-pdf-build",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Build-only package for the pdf-net/sdk-pdf module: the browser entry the kernel bundles from src/editor.tsx. Never published; it declares what the bundle inlines, type-checks the source and holds the component's unit test.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sdk-pdf/react": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^25.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

@@ -50,14 +50,14 @@
     "postpack": "rm -f LICENSE && rm -f README.md"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1067.0",
-    "@aws-sdk/s3-request-presigner": "^3.1067.0",
-    "@sinclair/typebox": "^0.34.48"
+    "@aws-sdk/client-s3": "^3.1200.0",
+    "@aws-sdk/s3-request-presigner": "^3.1200.0",
+    "@sinclair/typebox": "^0.34.52"
   },
   "devDependencies": {
-    "@telorun/sdk": "^0.150.0",
-    "@types/node": "^20.0.0",
-    "typescript": "^5.0.0"
+    "@telorun/sdk": "^0.152.1",
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
     "@telorun/sdk": "*"

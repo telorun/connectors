@@ -14,11 +14,11 @@ metadata:
     the http-client and multipart modules — no controller code.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.150.0" }
+requires: { telo: ">=0.151.0" }
 imports:
   GoogleAuth: ../auth
-  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
-  Multipart: oci://ghcr.io/telorun/multipart@0.6.0#sha256-jh8fn0p-bMOdcTVWjBdvoElCFTtrR33OkK4fjr7cvFo
+  Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
 exports:
   kinds:
     - GoogleDriveClient

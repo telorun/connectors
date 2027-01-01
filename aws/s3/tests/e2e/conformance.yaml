@@ -1,0 +1,32 @@
+kind: Telo.Application
+metadata:
+  name: S3E2EConformance
+  version: 1.0.0
+  description: |
+    S3.Bucket as a Blob.Store against an AWS emulator: everything a blob store promises,
+    by the suite every backend runs, and the conditional puts only a real service can
+    answer. The emulator accepts a region AWS publishes and no other, so these requests
+    are signed for the one configured.
+imports:
+  S3: ../..
+  AwsEmulator:
+    source: ./__fixtures__/aws-emulator.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  BlobConformance: { source: oci://ghcr.io/telorun/blob-conformance@0.2.0#sha256-pJy_h5HCC8PL4O_lIpZzVPf6aGuSgI1_NrOp0uwhvwM, resources: { store: !ref store } }
+  ConditionalPut: { source: ../__fixtures__/conditional-put.yaml, resources: { bucket: !ref store } }
+variables:
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
+secrets:
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
+targets: [!ref BlobConformance.suite, !ref ConditionalPut.suite]
+---
+kind: S3.Bucket
+metadata: { name: store }
+bucketName: conformance
+endpoint: !interpolate "http://${{ resources.AwsEmulator.endpoint.status.host }}:${{ resources.AwsEmulator.endpoint.status.port }}"
+region: eu-central-1
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
+createIfMissing: true

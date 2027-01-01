@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.13.0 - 2027-01-01
+### Changed
+* Regenerated from build 2.7.30 of the Apify actor `curious_coder/facebook-ads-library-scraper` (was 2.12.0).
+
 ## 2.12.0 - 2026-12-28
 ### Changed
 * Regenerated from build 2.7.30 of the Apify actor `curious_coder/facebook-ads-library-scraper` (was 2.11.0).

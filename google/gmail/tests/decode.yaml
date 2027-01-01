@@ -13,7 +13,7 @@ metadata:
 # the attachment without mistaking either body part for one.
 imports:
   Gmail: ../
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
 targets:
   - !ref test
 ---

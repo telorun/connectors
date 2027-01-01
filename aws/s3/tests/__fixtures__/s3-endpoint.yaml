@@ -1,0 +1,459 @@
+# An S3-compatible endpoint that keeps every request it is sent, for asserting what
+# S3.Bucket puts on the wire. One wildcard route per method over in-memory tables of
+# objects and unfinished uploads: PutObject, HeadObject, DeleteObject, and
+# CreateMultipartUpload, UploadPart, CompleteMultipartUpload and AbortMultipartUpload.
+# The two that store an object compare and store it in one statement, and like S3 a
+# refused completion leaves the upload in place.
+#
+# Import it once per endpoint a test needs (each import has a state of its own), list
+# `ready` in `targets:`, and mount `api` under a path of one segment on a server taking
+# bodies of the size sent and streaming `application/octet-stream` and `application/xml`:
+#
+#   imports:
+#     Endpoint: { source: ./__fixtures__/s3-endpoint.yaml, variables: { honoursIfMatchOn: [PutObject] } }
+#   mounts: [{ path: /s3, mount: !ref Endpoint.api }]
+#
+# A key is written `<bucket>/<key>`. `fail` has an S3 operation answer an error for the
+# keys holding a text, until `recover`; `hold` has it answer only once `release` is called.
+# `requests` answers what arrived since it was last called, and `unfinished` counts the
+# uploads neither completed nor aborted for the keys holding a text.
+kind: Telo.Library
+metadata:
+  name: S3Endpoint
+  version: 1.0.0
+  description: Test fixture, an S3-compatible endpoint that records the requests it receives.
+imports:
+  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.16.0#sha256-MG0qR9YqoRYiv0ZVgpuA4iwRlRsUHyMrb4gsR2coHw4
+  Rendezvous: oci://ghcr.io/telorun/rendezvous@0.4.1#sha256-kPzN-Dm95AUbkrcZS4URFirQNJFq7K5iEStjRGs8mo4
+  Sqlite: oci://ghcr.io/telorun/sqlite@0.21.0#sha256-vaXZyhF54P2VWCNRa7C7E5TOT994rzq08Ob9IF0QgYk
+variables:
+  honoursIfMatchOn:
+    type: array
+    items: { type: string, enum: [PutObject, CompleteMultipartUpload] }
+    description: The operations whose If-Match is compared; on the others it is ignored.
+  etagForm:
+    type: string
+    enum: [quoted, weak, bareOnCompletion]
+    default: quoted
+    description: >-
+      How the answer to a write carries the object's ETag: as a strong, quoted one, as a
+      weak one, or as Ceph RGW does, quoted except in the answer to a completed upload.
+exports: { resources: [api, ready, fail, recover, hold, release, requests, unfinished] }
+---
+kind: Sqlite.Connection
+metadata: { name: db }
+file: ":memory:"
+---
+kind: Sqlite.Table
+metadata: { name: requestsTable }
+table: requests
+columns:
+  seq: { type: integer, primaryKey: true, identity: always }
+  operation: { type: text, nullable: false }
+  key: { type: text, nullable: false }
+  if_match: { type: text }
+  region: { type: text, nullable: false }
+---
+kind: Sqlite.Table
+metadata: { name: objectsTable }
+table: objects
+columns:
+  key: { type: text, primaryKey: true }
+  etag: { type: text, nullable: false }
+  size: { type: integer, nullable: false }
+---
+kind: Sqlite.Table
+metadata: { name: uploadsTable }
+table: uploads
+columns:
+  id: { type: text, primaryKey: true }
+  key: { type: text, nullable: false }
+  size: { type: integer, nullable: false }
+---
+kind: Sqlite.Table
+metadata: { name: faultsTable }
+table: faults
+columns:
+  operation: { type: text, nullable: false }
+  key_part: { type: text, nullable: false }
+  status: { type: integer, nullable: false }
+  code: { type: text, nullable: false }
+---
+kind: Sqlite.Schema
+metadata: { name: schema }
+connection: !ref db
+version: !cel "module.version"
+tables: [!ref requestsTable, !ref objectsTable, !ref uploadsTable, !ref faultsTable]
+---
+kind: Telo.Target
+metadata: { name: ready }
+targets: [!ref schema]
+---
+kind: Sqlite.Command
+metadata: { name: command }
+connection: !ref db
+---
+kind: Sqlite.Query
+metadata: { name: query }
+connection: !ref db
+---
+kind: Telo.Sequence
+metadata: { name: fail }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [operation, keyPart, status, code]
+    properties:
+      operation: { type: string }
+      keyPart: { type: string }
+      status: { type: integer }
+      code: { type: string }
+steps:
+  - name: added
+    invoke: !ref command
+    inputs:
+      sql: !sql "INSERT INTO faults (operation, key_part, status, code) VALUES (${{ inputs.operation }}, ${{ inputs.keyPart }}, ${{ inputs.status }}, ${{ inputs.code }})"
+---
+kind: Telo.Sequence
+metadata: { name: recover }
+steps:
+  - { name: removed, invoke: !ref command, inputs: { sql: DELETE FROM faults } }
+---
+# A held request is a fault of status 0.
+kind: Telo.Sequence
+metadata: { name: hold }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [operation, keyPart]
+    properties: { operation: { type: string }, keyPart: { type: string } }
+steps:
+  - name: held
+    invoke: !ref fail
+    inputs: { operation: !cel "inputs.operation", keyPart: !cel "inputs.keyPart", status: 0, code: "" }
+---
+kind: Rendezvous.MemoryPoint
+metadata: { name: gate }
+payloadType: { kind: Telo.JsonSchema, schema: { type: object, additionalProperties: false } }
+---
+kind: Telo.Sequence
+metadata: { name: release }
+steps:
+  - { name: released, invoke: { kind: Rendezvous.Deliver, point: !ref gate }, inputs: { key: held, payload: {} } }
+---
+kind: Telo.Sequence
+metadata: { name: requests }
+steps:
+  - { name: read, invoke: !ref query, inputs: { sql: "SELECT operation, key, if_match, region FROM requests ORDER BY seq" } }
+  - { name: cleared, invoke: !ref command, inputs: { sql: DELETE FROM requests } }
+outputs:
+  # The id a probe mints is written as `<uuid>`; a request with no If-Match answers ''.
+  requests: !cel "steps.read.result.rows.map(r, {'operation': r.operation, 'key': regexReplace(r.key, '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$', '<uuid>'), 'ifMatch': default(r.if_match, '')})"
+  regions: !cel "distinct(steps.read.result.rows.map(r, r.region))"
+---
+kind: Telo.Sequence
+metadata: { name: unfinished }
+inputType:
+  kind: Telo.JsonSchema
+  schema: { type: object, additionalProperties: false, required: [keyPart], properties: { keyPart: { type: string } } }
+steps:
+  - name: counted
+    invoke: !ref query
+    inputs: { sql: !sql "SELECT id FROM uploads WHERE instr(key, ${{ inputs.keyPart }}) > 0" }
+outputs: { count: !cel "steps.counted.result.rows.size()" }
+---
+# What every request goes through first: read the S3 operation it is, keep it, and look for
+# a fault set on it.
+kind: Telo.Sequence
+metadata: { name: receive }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [method, path, query, headers]
+    properties:
+      method: { type: string }
+      path: { type: string }
+      query: { type: object, additionalProperties: true }
+      headers: { type: object, additionalProperties: true }
+steps:
+  - name: key
+    value: !cel "regexReplace(inputs.path.split('?')[0], '^/[^/]+/', '')"
+  - name: operation
+    value: !cel >-
+      inputs.method == 'PUT' ? ('uploadId' in inputs.query ? 'UploadPart' : 'PutObject')
+      : inputs.method == 'POST' ? ('uploads' in inputs.query ? 'CreateMultipartUpload' : 'CompleteMultipartUpload')
+      : inputs.method == 'DELETE' ? ('uploadId' in inputs.query ? 'AbortMultipartUpload' : 'DeleteObject')
+      : 'HeadObject'
+  - name: kept
+    invoke: !ref command
+    inputs:
+      sql: !sql "INSERT INTO requests (operation, key, if_match, region) VALUES (${{ steps.operation.result }}, ${{ steps.key.result }}, ${{ inputs.headers[?'if-match'].orValue(null) }}, ${{ regexGroups(inputs.headers.authorization, 'Credential=[^/]+/[0-9]{8}/([^/]+)/s3/aws4_request')[0] }})"
+  - name: fault
+    invoke: !ref query
+    inputs:
+      sql: !sql "SELECT status, code FROM faults WHERE operation = ${{ steps.operation.result }} AND instr(${{ steps.key.result }}, key_part) > 0"
+  - name: status
+    value: !cel "steps.fault.result.rows.size() > 0 ? steps.fault.result.rows[0].status : 200"
+  - name: held
+    when: !cel "steps.status.result == 0"
+    invoke: { kind: Rendezvous.Await, point: !ref gate, timeout: 60s }
+    inputs: { key: held }
+outputs:
+  operation: !cel "steps.operation.result"
+  key: !cel "steps.key.result"
+  uploadId: !cel "string(inputs.query[?'uploadId'].orValue(''))"
+  status: !cel "steps.status.result == 0 ? 200 : steps.status.result"
+  code: !cel "steps.fault.result.rows.size() > 0 ? steps.fault.result.rows[0].code : ''"
+---
+# Stores an object for the request that makes it visible, in one statement with the
+# comparison of its If-Match. An absent key matches no If-Match and is NoSuchKey.
+kind: Telo.Sequence
+metadata: { name: commit }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [operation, key, tag, size, headers]
+    properties:
+      operation: { type: string }
+      key: { type: string }
+      tag: { type: string }
+      size: { type: integer }
+      headers: { type: object, additionalProperties: true }
+steps:
+  - name: ifMatch
+    value: !cel "inputs.operation in variables.honoursIfMatchOn ? inputs.headers[?'if-match'].orValue('') : ''"
+  - { name: etag, value: !interpolate '"${{ inputs.tag }}"' }
+  - name: stored
+    invoke: !ref command
+    inputs:
+      sql: !sql >-
+        INSERT INTO objects (key, etag, size)
+        SELECT ${{ inputs.key }}, ${{ steps.etag.result }}, ${{ inputs.size }}
+        WHERE ${{ steps.ifMatch.result }} = ''
+        OR EXISTS (SELECT 1 FROM objects WHERE key = ${{ inputs.key }} AND etag = ${{ steps.ifMatch.result }})
+        ON CONFLICT (key) DO UPDATE SET etag = excluded.etag, size = excluded.size
+  - name: present
+    invoke: !ref query
+    inputs: { sql: !sql "SELECT key FROM objects WHERE key = ${{ inputs.key }}" }
+outputs:
+  etag: !cel >-
+    variables.etagForm == 'weak' ? 'W/' + steps.etag.result
+    : (variables.etagForm == 'bareOnCompletion' && inputs.operation == 'CompleteMultipartUpload' ? inputs.tag : steps.etag.result)
+  status: !cel "steps.stored.result.rowCount > 0 ? 200 : (steps.present.result.rowCount > 0 ? 412 : 404)"
+  code: !cel "steps.stored.result.rowCount > 0 ? '' : (steps.present.result.rowCount > 0 ? 'PreconditionFailed' : 'NoSuchKey')"
+---
+# PutObject and UploadPart.
+kind: Telo.Sequence
+metadata: { name: put }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [method, path, query, headers, body]
+    properties:
+      method: { type: string }
+      path: { type: string }
+      query: { type: object, additionalProperties: true }
+      headers: { type: object, additionalProperties: true }
+      body: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } }
+steps:
+  - name: received
+    invoke: !ref receive
+    inputs: { method: !cel "inputs.method", path: !cel "inputs.path", query: !cel "inputs.query", headers: !cel "inputs.headers" }
+  - { name: content, invoke: { kind: PlainText.Decoder }, inputs: { input: !cel "inputs.body" } }
+  - name: written
+    value: { tag: !cel "md5(steps.content.result.text)", size: !cel "bytes(steps.content.result.text).size()" }
+  - name: answer
+    value: { etag: !interpolate '"${{ steps.written.result.tag }}"', status: !cel "steps.received.result.status", code: !cel "steps.received.result.code" }
+  - name: accepted
+    if: !cel "steps.received.result.status == 200"
+    then:
+      - name: whole
+        if: !cel "steps.received.result.operation == 'PutObject'"
+        then:
+          - name: committed
+            invoke: !ref commit
+            inputs:
+              operation: PutObject
+              key: !cel "steps.received.result.key"
+              tag: !cel "steps.written.result.tag"
+              size: !cel "steps.written.result.size"
+              headers: !cel "inputs.headers"
+          - { name: answer, value: { etag: !cel "steps.committed.result.etag", status: !cel "steps.committed.result.status", code: !cel "steps.committed.result.code" } }
+        else:
+          - name: added
+            invoke: !ref command
+            inputs: { sql: !sql "UPDATE uploads SET size = size + ${{ steps.written.result.size }} WHERE id = ${{ steps.received.result.uploadId }}" }
+outputs:
+  etag: !cel "steps.answer.result.etag"
+  status: !cel "steps.answer.result.status"
+  error: !interpolate "<Error><Code>${{ steps.answer.result.code }}</Code><Message>The endpoint answered ${{ steps.answer.result.code }}.</Message></Error>"
+---
+# CreateMultipartUpload and CompleteMultipartUpload.
+kind: Telo.Sequence
+metadata: { name: post }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [method, path, query, headers]
+    properties:
+      method: { type: string }
+      path: { type: string }
+      query: { type: object, additionalProperties: true }
+      headers: { type: object, additionalProperties: true }
+steps:
+  - name: received
+    invoke: !ref receive
+    inputs: { method: !cel "inputs.method", path: !cel "inputs.path", query: !cel "inputs.query", headers: !cel "inputs.headers" }
+  - { name: minted, value: !cel "uuidv4()" }
+  - name: answer
+    value: { body: "", status: !cel "steps.received.result.status", code: !cel "steps.received.result.code" }
+  - name: accepted
+    if: !cel "steps.received.result.status == 200"
+    then:
+      - name: which
+        if: !cel "steps.received.result.operation == 'CreateMultipartUpload'"
+        then:
+          - name: created
+            invoke: !ref command
+            inputs: { sql: !sql "INSERT INTO uploads (id, key, size) VALUES (${{ steps.minted.result }}, ${{ steps.received.result.key }}, 0)" }
+          - name: answer
+            value:
+              body: !interpolate "<InitiateMultipartUploadResult><UploadId>${{ steps.minted.result }}</UploadId></InitiateMultipartUploadResult>"
+              status: 200
+              code: ""
+        else:
+          - name: upload
+            invoke: !ref query
+            inputs: { sql: !sql "SELECT size FROM uploads WHERE id = ${{ steps.received.result.uploadId }}" }
+          - { name: answer, value: { body: "", status: 404, code: NoSuchUpload } }
+          - name: known
+            if: !cel "steps.upload.result.rows.size() > 0"
+            then:
+              - name: committed
+                invoke: !ref commit
+                inputs:
+                  operation: CompleteMultipartUpload
+                  key: !cel "steps.received.result.key"
+                  tag: !cel "md5(steps.received.result.uploadId)"
+                  size: !cel "steps.upload.result.rows[0].size"
+                  headers: !cel "inputs.headers"
+              - name: finished
+                when: !cel "steps.committed.result.status == 200"
+                invoke: !ref command
+                inputs: { sql: !sql "DELETE FROM uploads WHERE id = ${{ steps.received.result.uploadId }}" }
+              - name: answer
+                value:
+                  body: !interpolate "<CompleteMultipartUploadResult><ETag>${{ steps.committed.result.etag }}</ETag></CompleteMultipartUploadResult>"
+                  status: !cel "steps.committed.result.status"
+                  code: !cel "steps.committed.result.code"
+outputs:
+  body: !cel "steps.answer.result.body"
+  status: !cel "steps.answer.result.status"
+  error: !interpolate "<Error><Code>${{ steps.answer.result.code }}</Code><Message>The endpoint answered ${{ steps.answer.result.code }}.</Message></Error>"
+---
+kind: Telo.Sequence
+metadata: { name: head }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [method, path, query, headers]
+    properties:
+      method: { type: string }
+      path: { type: string }
+      query: { type: object, additionalProperties: true }
+      headers: { type: object, additionalProperties: true }
+steps:
+  - name: received
+    invoke: !ref receive
+    inputs: { method: !cel "inputs.method", path: !cel "inputs.path", query: !cel "inputs.query", headers: !cel "inputs.headers" }
+  - name: found
+    invoke: !ref query
+    inputs: { sql: !sql "SELECT etag, size FROM objects WHERE key = ${{ steps.received.result.key }}" }
+outputs:
+  objects: !cel "steps.found.result.rows"
+---
+# DeleteObject and AbortMultipartUpload.
+kind: Telo.Sequence
+metadata: { name: delete }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [method, path, query, headers]
+    properties:
+      method: { type: string }
+      path: { type: string }
+      query: { type: object, additionalProperties: true }
+      headers: { type: object, additionalProperties: true }
+steps:
+  - name: received
+    invoke: !ref receive
+    inputs: { method: !cel "inputs.method", path: !cel "inputs.path", query: !cel "inputs.query", headers: !cel "inputs.headers" }
+  - name: removed
+    when: !cel "steps.received.result.status == 200 && steps.received.result.operation == 'DeleteObject'"
+    invoke: !ref command
+    inputs: { sql: !sql "DELETE FROM objects WHERE key = ${{ steps.received.result.key }}" }
+  - name: aborted
+    when: !cel "steps.received.result.status == 200 && steps.received.result.operation == 'AbortMultipartUpload'"
+    invoke: !ref command
+    inputs: { sql: !sql "DELETE FROM uploads WHERE id = ${{ steps.received.result.uploadId }}" }
+outputs:
+  status: !cel "steps.received.result.status"
+  error: !interpolate "<Error><Code>${{ steps.received.result.code }}</Code><Message>The endpoint answered ${{ steps.received.result.code }}.</Message></Error>"
+---
+kind: Http.Api
+metadata: { name: api }
+# A held request nobody released: 400, which the client does not repeat.
+catches: [{ status: 400, content: { application/xml: { body: !interpolate "<Error><Code>${{ error.code }}</Code></Error>" } } }]
+routes:
+  - request:
+      path: "/{bucket}/*"
+      method: PUT
+      schema: { body: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } } }
+    inputs: { method: PUT, path: !cel "request.path", query: !cel "request.query", headers: !cel "request.headers", body: !cel "request.body" }
+    handler: !ref put
+    returns:
+      - { status: 200, when: !cel "result.status == 200", headers: { ETag: !cel "result.etag" } }
+      - { status: 404, when: !cel "result.status == 404", content: { application/xml: { body: !cel "result.error" } } }
+      - { status: 409, when: !cel "result.status == 409", content: { application/xml: { body: !cel "result.error" } } }
+      - { status: 412, when: !cel "result.status == 412", content: { application/xml: { body: !cel "result.error" } } }
+      - { status: 503, when: !cel "result.status == 503", content: { application/xml: { body: !cel "result.error" } } }
+  - request: { path: "/{bucket}/*", method: POST }
+    inputs: { method: POST, path: !cel "request.path", query: !cel "request.query", headers: !cel "request.headers" }
+    handler: !ref post
+    returns:
+      - { status: 200, when: !cel "result.status == 200", content: { application/xml: { body: !cel "result.body" } } }
+      - { status: 404, when: !cel "result.status == 404", content: { application/xml: { body: !cel "result.error" } } }
+      - { status: 412, when: !cel "result.status == 412", content: { application/xml: { body: !cel "result.error" } } }
+  - request: { path: "/{bucket}/*", method: HEAD }
+    inputs: { method: HEAD, path: !cel "request.path", query: !cel "request.query", headers: !cel "request.headers" }
+    handler: !ref head
+    returns:
+      - status: 200
+        when: !cel "result.objects.size() > 0"
+        headers:
+          ETag: !cel "result.objects[0].etag"
+          Content-Length: !cel "string(result.objects[0].size)"
+      - { status: 404 }
+  - request: { path: "/{bucket}/*", method: DELETE }
+    inputs: { method: DELETE, path: !cel "request.path", query: !cel "request.query", headers: !cel "request.headers" }
+    handler: !ref delete
+    returns:
+      - { status: 204, when: !cel "result.status == 200" }
+      - { status: 403, when: !cel "result.status == 403", content: { application/xml: { body: !cel "result.error" } } }

@@ -1,0 +1,67 @@
+kind: Telo.Application
+metadata:
+  name: S3E2EContention
+  version: 1.0.0
+  description: |
+    Two processes sharing one bucket save one blob at once, twenty-five times each, every
+    save a conditional put on the entity-tag it read. Of the two holding one tag exactly
+    one is stored and the other is refused and saves again, so neither process ever
+    misses a save it was told was stored.
+imports:
+  S3: ../../
+  S3Server:
+    source: ./__fixtures__/s3-server.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
+  App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE
+  Timer: oci://ghcr.io/telorun/timer@0.12.1#sha256-XnF3HCe8O-U4McJn5eDKJMt8RKmNRBoosF2s_hpqfUY
+  Octet: oci://ghcr.io/telorun/octet-codec@0.17.0#sha256-Q20KpX1TXJVhfbhQDyDrGwSYzwVEegjiLPXAVcM0Wj0
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+variables:
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
+secrets:
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
+targets: [!ref noSavesYet, !ref first, !ref second, !ref verdict]
+---
+kind: Telo.Sequence
+metadata: { name: noSavesYet }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref S3Server.store }
+    inputs: { key: shared, content: !cel "bytes('0,0')", contentType: text/plain }
+---
+kind: App.Instance
+metadata: { name: first }
+source: ./__fixtures__/contending-writer.yaml
+isolation: process
+awaitStart: false
+variables:
+  endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+  position: 0
+---
+kind: App.Instance
+metadata: { name: second }
+source: ./__fixtures__/contending-writer.yaml
+isolation: process
+awaitStart: false
+variables:
+  endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+  position: 1
+---
+kind: Telo.Sequence
+metadata: { name: verdict }
+steps:
+  - name: untilBothExited
+    while: !cel "resources.first.status.exitCode == null || resources.second.status.exitCode == null"
+    do:
+      - { name: pause, invoke: { kind: Timer.Delay }, inputs: { duration: 20ms } }
+  - { name: found, invoke: { kind: Blob.Get, store: !ref S3Server.store }, inputs: { key: shared } }
+  - { name: drained, invoke: { kind: Octet.Decoder }, inputs: { input: !cel "steps.found.result.output" } }
+  - name: check
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        exitCodes: !cel "[resources.first.status.exitCode, resources.second.status.exitCode]"
+        counts: !cel "string(steps.drained.result.bytes)"
+      expected: { exitCodes: [0, 0], counts: "25,25" }

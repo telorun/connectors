@@ -287,10 +287,10 @@ schema:
       x-telo-ref: { kind: Http.Client, use: dependency }
 resources:
   - kind: Http.Request
-    metadata: { name: !cel "self.name + '-req'" }
+    metadata: { name: !cel "self.metadata.name + '-req'" }
     client: !cel "self.client"
     throwOnHttpError: true
-invoke: !cel "self.name + '-req'"
+invoke: !cel "self.metadata.name + '-req'"
 inputs:                              # dispatch-site inputs, from the caller's invoke args
   url: !cel "'/repos/' + inputs.owner + '/' + inputs.repo"
   method: GET
@@ -307,11 +307,11 @@ extends: Http.Credential             # the contract it satisfies
 schema: { type: object, required: [token], properties: { token: { type: string, x-telo-eval: compile } } }
 resources:
   - kind: Http.BearerToken
-    metadata: { name: !cel "self.name + '-inner'" }
+    metadata: { name: !cel "self.metadata.name + '-inner'" }
     token: !cel "self.token"
 invoke:
   kind: Http.BearerToken
-  name: !cel "self.name + '-inner'"
+  name: !cel "self.metadata.name + '-inner'"
 inputs:
   request: !cel "inputs.request"
   forceRefresh: !cel "inputs.?forceRefresh.orValue(false)"
@@ -453,7 +453,7 @@ Write one with `telo release add` from inside the vendor directory, or by hand a
 `<vendor>/.changes/pending/<slug>.yaml` — one file, several modules, one body:
 
 ```yaml
-modules:
+units:
   youtrack: Added            # the key is the module DIRECTORY name inside the vendor
   sheets: Added
 body: "Short description. QUOTE the body — an unquoted ': ' breaks the YAML."

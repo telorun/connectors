@@ -57,16 +57,16 @@
     "prepack": "cp ../../../LICENSE . && cp ../README.md ."
   },
   "dependencies": {
-    "@sinclair/typebox": "^0.34.48",
+    "@sinclair/typebox": "^0.34.52",
     "@telorun/http-dispatch": "^0.19.2"
   },
   "devDependencies": {
-    "@telorun/kernel": "^0.150.0",
-    "@telorun/sdk": "^0.150.0",
-    "@types/node": "^20.0.0",
-    "testcontainers": "^10.16.0",
-    "typescript": "^5.0.0",
-    "vitest": "^2.1.8"
+    "@telorun/kernel": "^0.152.1",
+    "@telorun/sdk": "^0.152.1",
+    "@types/node": "^20.19.43",
+    "testcontainers": "^10.28.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
   },
   "peerDependencies": {
     "@telorun/sdk": "*"

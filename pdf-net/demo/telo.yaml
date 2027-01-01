@@ -1,0 +1,413 @@
+kind: Telo.Application
+metadata:
+  name: ContractDesk
+  version: 1.0.0
+  description: >-
+    Upload contracts as PDF files, edit them in the browser and save them back:
+    a sample to open at once, an upload form beside the editor, and a page of
+    its own for every document. Files are kept in a directory. Without a
+    license key of your own, a trial key is requested once, at the first start.
+imports:
+  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  HttpClient: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
+  Fs: oci://ghcr.io/telorun/fs@0.17.2#sha256-A01iAcFEKhOd9SG4LoA-TbdW1cxjZA3ErB881EiW5JE
+  Log: oci://ghcr.io/telorun/log@0.5.0#sha256-pffMINXVmDS0moApsLsOb2OTdzfZbKwHltyZEEfBO3Y
+  Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo
+  UiReact: oci://ghcr.io/telorun/ui-react@0.29.1#sha256-CtCsJLpzI-xjtwumTdRArXi8WeQOoMky5CgHJsTEYCk
+  BlobFs: oci://ghcr.io/telorun/blob-fs@0.6.1#sha256-vC2v05MwMOFlpr5cC8TBemEc3N9zYXxFBKoCAQXQ3qo
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
+  Octet: oci://ghcr.io/telorun/octet-codec@0.17.0#sha256-Q20KpX1TXJVhfbhQDyDrGwSYzwVEegjiLPXAVcM0Wj0
+  SdkPdf: ../sdk-pdf
+ports: { http: { env: PORT, protocol: http, default: 8080, exposure: network } }
+variables:
+  pdfLicenseKey:
+    env: PDF_LICENSE_KEY
+    type: string
+    $ref: "telo://SdkPdf/LicenseKey"
+    # All zeros stands for no key of your own: the kept trial key is used instead.
+    default: "000000000000000000000000000000000000000000000000"
+    description: The public license key of sdk.pdf.net, 48 hexadecimal digits. Unset, a trial key is used.
+  trialKeyUrl:
+    env: PDF_TRIAL_KEY_URL
+    type: string
+    format: uri
+    default: https://api.sdk.pdf.net/trial-keys
+    description: Where a trial key is requested when none is set and none is kept.
+  trialKeyDirectory:
+    env: PDF_TRIAL_KEY_DIRECTORY
+    type: string
+    x-telo-type: { name: Telo.HostPath, entry: directory }
+    default: data
+    description: The directory trial-key.json is kept in, the vendor's answer with the link that claims the key.
+  documentRoot:
+    env: DOCUMENT_ROOT
+    type: string
+    x-telo-type: { name: Telo.HostPath, entry: directory }
+    default: data/documents
+    description: The directory the documents are kept in, relative to where the application is started.
+needs:
+  # The address the application is reached at. Without one, the browser opens it on localhost.
+  site:
+    kind: Telo.PublicUrl
+    optional: true
+    parameters: { port: http, primary: true }
+    env: { url: PUBLIC_URL }
+targets:
+  - !ref placeSample
+  - !ref keepTrialKey
+  - !ref server
+  - invoke: { kind: Telo.OpenUrl }
+    inputs: { url: !cel "resources.?site.?url.optMap(u, string(u)).orValue('http://localhost:' + string(dyn(ports.http)))" }
+---
+kind: BlobFs.Store
+metadata: { name: documents }
+root: !cel "variables.documentRoot"
+---
+# Stores the sample contract on the first start, and leaves an edited one alone afterwards.
+kind: Telo.Sequence
+metadata: { name: placeSample }
+steps:
+  - name: present
+    try:
+      - { name: found, invoke: { kind: BlobFs.Head, store: !ref documents }, inputs: { key: documents/sample } }
+    catch:
+      - name: absent
+        if: !cel "error.code == 'ERR_BLOB_NOT_FOUND'"
+        then:
+          - name: stored
+            invoke: { kind: BlobFs.Put, store: !ref documents }
+            inputs: { key: documents/sample, content: !include-bytes ./sample-contract.pdf, contentType: application/pdf }
+        else: [{ name: failed, rethrow: {} }]
+---
+kind: Fs.TreeSnapshot
+metadata: { name: findTrialKey }
+cwd: !cel "variables.trialKeyDirectory"
+---
+# Requests a trial key when none is set and none is kept. A failure is logged and the
+# application starts without the editor; the next start asks again.
+kind: Telo.Sequence
+metadata: { name: keepTrialKey }
+steps:
+  - name: unset
+    if: !cel "variables.pdfLicenseKey.matches('^0+$')"
+    then:
+      - { name: kept, invoke: !ref findTrialKey, inputs: { paths: [trial-key.json] } }
+      - name: absent
+        if: !cel "size(steps.kept.result.missing) > 0"
+        then:
+          - name: obtain
+            try:
+              - name: requested
+                invoke: { kind: HttpClient.Request, method: POST, timeout: 10000, throwOnHttpError: true, responseType: text }
+                inputs: { url: !cel "variables.trialKeyUrl", headers: { content-type: application/json }, body: "{}" }
+              - name: unreadable
+                if: !cel "!string(parseJson(steps.requested.result.body).license_key).matches('^[0-9a-fA-F]{48}$')"
+                then: [{ name: refuse, throw: { code: ERR_TRIAL_KEY_UNREADABLE, message: The answer holds no license key. } }]
+              - name: store
+                invoke: { kind: Fs.FileWrite, cwd: !cel "variables.trialKeyDirectory" }
+                inputs: { path: trial-key.json, content: !cel "steps.requested.result.body", createParents: true }
+            catch:
+              - name: report
+                invoke: !ref Log.emit
+                inputs:
+                  level: warn
+                  message: No trial key was obtained; the editor is not drawn
+                  attributes: { code: !cel "error.code", reason: !cel "error.message" }
+---
+kind: Http.Server
+metadata: { name: server }
+listen:
+  port: !cel "ports.http"
+  address: 0.0.0.0
+contentTypeParsers:
+  - { contentType: application/pdf, stream: true }
+mounts:
+  - { path: /api/documents, mount: !ref documentsApi }
+  - { path: /api/license, mount: !ref licenseApi }
+  - path: /
+    mount:
+      kind: UiReact.App
+      title: Contract desk
+      theme: !ref UiReact.defaultTheme
+      router:
+        kind: Ui.PageRouter
+        layout: !ref chrome
+        pages: [!ref home, !ref review, !ref document]
+---
+kind: Ui.PageLayout
+metadata: { name: chrome }
+header:
+  - kind: Ui.Navbar
+    title: Contract desk
+    navigation:
+      items:
+        - { kind: Ui.NavigationPage, page: !ref home }
+        - { kind: Ui.NavigationPage, page: !ref review }
+    placement: { kind: Ui.HeaderNavigation }
+---
+kind: Ui.Page
+metadata: { name: home }
+path: /
+title: Start
+children:
+  - { kind: Ui.Text, style: title, text: Edit a contract }
+  - { kind: Ui.Text, text: "Open the sample, change its text or fill in its fields, and save it." }
+  - kind: Ui.Bar
+    start:
+      - kind: Ui.Link
+        text: Open the sample contract
+        style: accent
+        button: { kind: Ui.TextButton }
+        to: { kind: Ui.Navigate, href: { path: !ref document, pathParams: { id: sample } } }
+      - kind: Ui.Link
+        text: Upload a contract of your own
+        button: { kind: Ui.TextButton }
+        to: { kind: Ui.Navigate, href: { path: !ref review } }
+  - !ref whereDocumentsGo
+---
+kind: Ui.Page
+metadata: { name: review }
+path: /review
+title: Review
+query: { doc: { type: string } }
+children:
+  - kind: Ui.Columns
+    children:
+      - kind: Ui.Stack
+        children:
+          - kind: Ui.Form
+            model:
+              kind: Telo.JsonSchema
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file: { title: Contract, x-telo-type: { name: Telo.Stream, of: Telo.Bytes } }
+            fields:
+              - { kind: Ui.FileField, property: file, display: dropzone, mediaTypes: [application/pdf], maxBytes: 52428800 }
+            onSubmit:
+              mutation:
+                kind: Ui.Mutation
+                inputModel:
+                  kind: Telo.JsonSchema
+                  schema:
+                    type: object
+                    required: [file]
+                    properties: { file: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } } }
+                outputModel:
+                  kind: Telo.JsonSchema
+                  schema: { type: object, required: [id], properties: { id: { type: string } } }
+                url: /api/documents
+              label: Upload
+              inputs: { file: !cel "values.file" }
+            onSuccess:
+              - { kind: Ui.Navigate, href: { path: !ref review, queryParams: { doc: !cel "result.id" } } }
+          - !ref whereDocumentsGo
+      - kind: Ui.QueryView
+        query:
+          kind: Ui.Query
+          model: !ref License
+          url: /api/license
+          query: { doc: { type: string } }
+        content:
+          - kind: Ui.Placement
+            fill: true
+            element:
+              kind: Ui.Component
+              component: !ref SdkPdf.editor
+              props:
+                url: { path: "/api/documents/{id}", pathParams: { id: !cel "has(query.doc) ? query.doc : ''" } }
+                licenseKey: !cel "data.licenseKey"
+        failure:
+          - !ref keyNotice
+          - kind: Ui.Link
+            text: Open the stored PDF
+            visible: !cel "has(query.doc)"
+            # A hidden link is still resolved, so the id it has no use for names a document too.
+            to: { kind: Ui.Navigate, href: { path: "/api/documents/{id}", pathParams: { id: !cel "has(query.doc) ? query.doc : 'sample'" } } }
+---
+kind: Ui.Page
+metadata: { name: document }
+path: "/documents/{id}"
+title: Contract
+children:
+  - kind: Ui.QueryView
+    query: { kind: Ui.Query, model: !ref License, url: /api/license }
+    content:
+      - kind: Ui.Placement
+        fill: true
+        element:
+          kind: Ui.Component
+          component: !ref SdkPdf.editor
+          props:
+            url: { path: "/api/documents/{id}", pathParams: { id: !cel "params.id" } }
+            licenseKey: !cel "data.licenseKey"
+    failure:
+      - !ref keyNotice
+      - kind: Ui.Link
+        text: Open the stored PDF
+        to: { kind: Ui.Navigate, href: { path: "/api/documents/{id}", pathParams: { id: !cel "params.id" } } }
+---
+kind: Ui.Stack
+metadata: { name: whereDocumentsGo }
+children:
+  - !ref storageNotice
+  - !ref vendorNotice
+---
+kind: Ui.Markdown
+metadata: { name: storageNotice }
+value: |
+  **Where your PDF goes.** It is uploaded to the server running this application and kept there as a
+  file, in the directory set by `DOCUMENT_ROOT` (`data/documents` by default). There is no sign-in:
+  anyone who can reach this address can open and change it.
+---
+kind: Ui.Markdown
+metadata: { name: vendorNotice }
+value: |
+  **What a third party receives.** The editor is a service of [pdf.net](https://sdk.pdf.net). Its code
+  is loaded from `cdn.sdk.pdf.net`, and each time a document is opened `license.sdk.pdf.net` is told so,
+  with the license key, your IP address and possibly this page's address. By the
+  [vendor's license](https://sdk.pdf.net/legal/cdn-license), the PDF and its contents are not sent.
+---
+# Drawn where the editor would be, when no key is set and no trial key was obtained.
+kind: Ui.Markdown
+metadata: { name: keyNotice }
+value: |
+  ## Editing needs a license key
+
+  No trial key could be obtained from sdk.pdf.net when this application started; its log says why.
+  Restart it to ask again, or set a key of your own as `PDF_LICENSE_KEY`. Uploading and downloading
+  documents works without a key.
+---
+kind: Telo.JsonSchema
+metadata: { name: License }
+schema:
+  type: object
+  additionalProperties: false
+  required: [licenseKey]
+  properties: { licenseKey: { $ref: "telo://SdkPdf/LicenseKey" } }
+---
+# The key the editor runs with: the one set, else the trial key kept at start. The key is public.
+kind: Http.Api
+metadata: { name: licenseApi }
+routes:
+  - request: { path: /, method: GET }
+    handler:
+      kind: Telo.Sequence
+      steps:
+        - name: key
+          if: !cel "variables.pdfLicenseKey.matches('^0+$')"
+          then:
+            - { name: kept, invoke: !ref findTrialKey, inputs: { paths: [trial-key.json] } }
+            - name: absent
+              if: !cel "size(steps.kept.result.missing) > 0"
+              then: [{ name: refuse, throw: { code: ERR_NO_LICENSE_KEY, message: No license key is set and no trial key is kept. } }]
+            - name: read
+              invoke: { kind: Fs.File, cwd: !cel "variables.trialKeyDirectory" }
+              inputs: { path: trial-key.json }
+            - { name: trial, value: !cel "string(parseJson(steps.read.result.content).license_key)" }
+          else: [{ name: own, value: !cel "variables.pdfLicenseKey" }]
+      outputs: { licenseKey: !cel "steps.?trial.?result.orValue(variables.pdfLicenseKey)" }
+    returns:
+      - status: 200
+        headers: { Cache-Control: no-store }
+        content: { application/json: { body: { licenseKey: !cel "result.licenseKey" } } }
+    catches:
+      - { when: !cel "error.code == 'ERR_NO_LICENSE_KEY'", status: 404, content: { application/problem+json: {} } }
+      - { status: 500, content: { application/problem+json: {} } }
+---
+# POST creates a document under a fresh id; GET answers its bytes with their
+# ETag; PUT replaces them only while the document still holds the ETag sent.
+kind: Http.Api
+metadata: { name: documentsApi }
+routes:
+  - request:
+      path: /
+      method: POST
+      schema: { body: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } } }
+    maxBodyBytes: 53477376            # the part bound plus room for the multipart envelope
+    inputs:
+      id: !cel "uuidv4()"
+      body: !cel "request.body"
+      contentType: !cel "request.headers['content-type']"
+    handler:
+      kind: Telo.Sequence
+      inputType:
+        kind: Telo.JsonSchema
+        schema:
+          type: object
+          required: [id, body, contentType]
+          properties:
+            id: { type: string }
+            body: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } }
+            contentType: { type: string }
+      steps:
+        - name: part
+          invoke: { kind: Multipart.ReadPart }
+          inputs:
+            input: !cel "inputs.body"
+            contentType: !cel "inputs.contentType"
+            name: file
+            maxPartBytes: 52428800
+        - name: stored
+          invoke: { kind: BlobFs.Put, store: !ref documents }
+          inputs:
+            key: !interpolate "documents/${{ inputs.id }}"
+            content: !cel "steps.part.result.content"
+            contentType: application/pdf
+            maxBytes: 52428800
+      outputs: { id: !cel "inputs.id" }
+    returns:
+      - status: 201
+        headers: { Location: !interpolate "/api/documents/${{ result.id }}" }
+        content:
+          application/json: { body: { id: !cel "result.id" } }
+    catches:
+      - when: !cel "error.code == 'ERR_MULTIPART_PART_MISSING' || error.code == 'ERR_MULTIPART_MALFORMED'"
+        status: 400
+        content: { application/problem+json: {} }
+      - when: !cel "error.code == 'ERR_MULTIPART_LIMIT_EXCEEDED' || error.code == 'ERR_BLOB_TOO_LARGE'"
+        status: 413
+        content: { application/problem+json: {} }
+  - request:
+      path: "/{id}"
+      method: GET
+      schema:
+        params:
+          type: object
+          required: [id]
+          properties: { id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$" } }
+    inputs: { key: !interpolate "documents/${{ request.params.id }}", maxBytes: 104857600 }
+    handler: { kind: BlobFs.Get, store: !ref documents }
+    returns:
+      - status: 200
+        mode: stream
+        headers: { ETag: !cel "result.etag" }
+        content: { application/pdf: { encoder: { kind: Octet.Encoder } } }
+    catches:
+      - { when: !cel "error.code == 'ERR_BLOB_NOT_FOUND'", status: 404, content: { application/problem+json: {} } }
+      - { when: !cel "error.code == 'ERR_BLOB_TOO_LARGE'", status: 500, content: { application/problem+json: {} } }
+  - request:
+      path: "/{id}"
+      method: PUT
+      schema:
+        params:
+          type: object
+          required: [id]
+          properties: { id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$" } }
+        headers: { type: object, required: [if-match], properties: { if-match: { type: string, minLength: 1 } } }
+        body: { x-telo-type: { name: Telo.Stream, of: Telo.Bytes } }
+    maxBodyBytes: 104857600           # twice the upload bound: every incremental save appends
+    inputs:
+      key: !interpolate "documents/${{ request.params.id }}"
+      content: !cel "request.body"
+      contentType: application/pdf
+      maxBytes: 104857600
+      ifMatch: !cel "request.headers['if-match']"
+    handler: { kind: BlobFs.Put, store: !ref documents }
+    returns:
+      - status: 204
+        headers: { ETag: !cel "result.etag" }
+    catches:
+      - { when: !cel "error.code == 'ERR_BLOB_PRECONDITION_FAILED'", status: 412, content: { application/problem+json: {} } }
+      - { when: !cel "error.code == 'ERR_BLOB_TOO_LARGE'", status: 413, content: { application/problem+json: {} } }

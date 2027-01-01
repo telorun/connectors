@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.2.18 of the Apify actor `apify/ai-web-agent` (was 0.7.0).
+
 ## 0.7.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.2.18 of the Apify actor `apify/ai-web-agent` (was 0.6.0).

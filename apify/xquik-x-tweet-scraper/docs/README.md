@@ -2,7 +2,7 @@
 
 # X (Twitter) Tweet Scraper | $0.00015/Tweet | Pay-Per-Result
 
-The Apify actor [`xquik/x-tweet-scraper`](https://apify.com/xquik/x-tweet-scraper) as typed Telo kinds, generated from its default build **1.12.463** (module version **0.3.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`xquik/x-tweet-scraper`](https://apify.com/xquik/x-tweet-scraper) as typed Telo kinds, generated from its default build **1.12.471** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Xquik requires a paid Apify plan. Free-plan runs return only a notice. Twitter scraper & tweet scraper for Twitter search, replies & profiles. Run Twitter scraping with 50+ filters from $0.00015 per delivered tweet. World's fastest & cheapest X (Twitter) scraper service. Not affiliated with X Corp.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/xquik-x-tweet-scraper@0.3.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/xquik-x-tweet-scraper@0.4.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -50,7 +50,7 @@ Only these fields are accepted — `telo check` rejects any other.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `startUrls` | array |  |  | Start URLs — Add Tweet, profile, search, or List URLs as strings or {"url":"..."} objects. Profile URLs may use /with_replies, /media, or best-effort /likes. For example, ["https://x.com/elonmusk", "https://x.com/search?q=AI"]. |
+| `startUrls` | array |  |  | Start URLs — Add Tweet, profile, search, or List URLs as strings or {"url":"..."} objects. Profile URLs may use /with_replies or /media. X no longer shows public /likes. For example, ["https://x.com/elonmusk", "https://x.com/search?q=AI"]. |
 | `twitterContent` | string |  |  | Search query — Search query using X advanced search syntax. Supports keywords, hashtags, exact phrases, boolean operators, and date or Unix time windows. Every returned tweet falls inside your dates. For example, web scraping OR #datascience. |
 | `searchTerms` | string[] |  |  | Search terms — Run multiple searches in one Actor run. Max Items applies across the run. Every result matches the date and Unix time operators in its term. For example, from:elonmusk AI, #bitcoin lang:en. |
 | `twitterHandles` | string[] |  |  | X handles — X usernames whose posts to collect. Profile Tweets returns posts, reposts & the author's replies to their own posts. Add Exclude replies under Tweet type filters for original posts only. Profile With Replies keeps target-authored posts and replies. Add usernames with or without @. For ex |
@@ -90,7 +90,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `outputPreset` | string |  | `"nested"` | Output preset — Nested preserves the current object shape. Flat + nested also adds CSV-friendly author and media URL fields. |
 | `includeSearchTerms` | boolean |  | `false` | Tag each result with its search term — Attach the first matching search term as `searchTerm` on each unique Tweet. Use it to identify which query produced each deduplicated result. |
 | `inputStatus` | boolean |  | `true` | List inputs with no tweets — Each input with no tweets gets 1 Input status entry at $0, with its reason. Every tweet row names its input in `input` either way. |
-| `respectProfileSubpages` | boolean |  | `false` | Respect profile subpages — Honor profile subpage paths such as /with_replies, /media, and /likes in profile URLs. /with_replies returns target-authored posts and replies. The Actor excludes conversation context from other authors. |
+| `respectProfileSubpages` | boolean |  | `false` | Respect profile subpages — Honor profile subpage paths such as /with_replies and /media in profile URLs. X no longer shows public /likes. /with_replies returns target-authored posts and replies. The Actor excludes conversation context from other authors. |
 | `articleTweetIds` | string[] |  |  | Article Tweet IDs — Tweet IDs to read with mode article. |
 | `replyTweetIds` | string[] |  |  | Reply Tweet IDs — Tweet IDs whose direct replies to collect. Nested replies never count as direct. If replies look incomplete, the Actor adds a diagnostic when your limit allows. Real replies always come first. |
 | `quoteTweetIds` | string[] |  |  | Quote Tweet IDs — Tweet IDs to read with mode quotes. |
@@ -146,7 +146,7 @@ Only these fields are accepted — `telo check` rejects any other.
 | `omitFields` | string[] |  |  | Fields to drop — Drop these fields and keep the rest. Every row keeps its id. |
 | `renameFields` | array |  |  | Rename fields — Give a field a new column name. The key is the field. The value is the new name. A renamed field becomes a top-level column. |
 | `flatten` | boolean |  | `false` | Flat columns — Turn each nested object into top-level columns, such as authorId. Lists stay lists. Use it for CSV and spreadsheets. |
-| `fillMissingFields` | boolean |  | `true` | Fill missing fields with null — With Fields to keep, a field a row lacks arrives as null. Every row then has the same columns. Turn it off to leave such fields out. |
+| `fillMissingFields` | boolean |  | `true` | Fill missing fields with null — With Fields to keep, a field a row lacks arrives as null. Every row then has the same columns. Rows from a stored copy still keep isCopy, and unknownCounts or failedFields when counts or fields are missing, while live rows do not. Turn it off to leave such fields out. |
 | `joinFields` | string[] |  |  | Lists to join — Turn each of these lists into 1 text value. Use it for CSV cells. |
 | `joinSeparator` | string |  | `", "` | Join separator — Text between the items of a joined list. |
 | `constantFields` | array |  |  | Constant columns — Add a column with the same text on every row. The key is the column name, such as campaign. The value is its text. |
@@ -171,7 +171,9 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `quoteCount` | number \| null | Number of quote tweets. |
 | `viewCount` | number \| null | Number of views (impressions). |
 | `bookmarkCount` | number \| null | Number of bookmarks. |
-| `unknownCounts` | array \| null | The counts X did not send for this post, named like the count fields. Each one reads 0, so treat it as unknown, not as a real 0. Left out when X sent every count. |
+| `isCopy` | boolean \| null | Present and true only when this post row comes from a stored copy instead of a live read from X. The row shows the post as it was when copied. Text, likes, views, other counts, and whether the post still exists on X may have changed since then. A list served from stored copies can miss some posts wi |
+| `unknownCounts` | array \| null | Counts unavailable for this post, named like the count fields, including counts X did not send and counts missing from a recent copy (`isCopy: true`). A listed count reads 0 on live rows and is empty (`null`) on copied rows, along with any calculated totals that depend on it, so treat it as unknown  |
+| `failedFields` | array \| null | Field paths missing from this stored copy, such as `author.mediaCount` or nested paths like `quoted_tweet.author.protected`. Lists only fields X sends for every post, so optional fields such as `source` can be missing without appearing here. Present only on copied rows (`isCopy: true`) and omitted o |
 | `unknownFields` | array \| null | The fields X did not send for this post. Its text reads empty, so treat it as unknown. Left out when X sent the text. |
 | `media` | array \| null | Attached media items (images, videos, GIFs) with URLs and dimensions. |
 | `mediaUrls` | array \| null | Flat output list of all media URLs extracted from media objects. |
@@ -326,7 +328,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `quote_count` | number \| null | Snake-case quote count for expanded output. |
 | `view_count` | number \| null | Snake-case view count for expanded output. |
 | `bookmark_count` | number \| null | Snake-case bookmark count for expanded output. |
-| `unknown_counts` | array \| null | The counts X did not send for this post, named like the count fields. Each one reads 0, so treat it as unknown, not as a real 0. Left out when X sent every count. |
+| `unknown_counts` | array \| null | Counts unavailable for this post, named like the count fields, including counts X did not send and counts missing from a recent copy (`isCopy: true`). A listed count reads 0 on live rows and is empty (`null`) on copied rows, along with any calculated totals that depend on it, so treat it as unknown  |
 | `tweet_url` | string \| null | Snake-case tweet URL for flat expanded output. |
 | `media_urls` | array \| null | Snake-case media URLs for flat expanded output. |
 | `status` | string \| null | Diagnostic status for incomplete replies, no input, invalid input, zero output, aborts, or unexpected errors. |
@@ -349,7 +351,7 @@ Each dataset item is typed from the actor's published dataset schema. Every fiel
 | `engagement_mode` | string \| null | Snake-case engagement mode for expanded output. |
 | `search_term` | string \| null | Snake-case search term for expanded output. |
 | `raw` | object \| null | Optional safe source object for raw output variants. |
-| `totalEngagement` | number \| null | likeCount + replyCount + retweetCount + quoteCount of the post. A missing count adds 0. Null for a row with none of those counts. It arrives when Fields to keep or Rename fields names it. |
+| `totalEngagement` | number \| null | likeCount + replyCount + retweetCount + quoteCount of the post. A missing count adds 0 on live rows, or makes the total null on copied rows. Null for a row with none of those counts. It arrives when Fields to keep or Rename fields names it. |
 | `engagementRate` | number \| null | totalEngagement × 100 ÷ the author's followers, to 4 decimals. Null when the follower count is missing or 0. It arrives when Fields to keep or Rename fields names it. |
 | `engagementPerView` | number \| null | totalEngagement × 100 ÷ viewCount, to 4 decimals. Null when the view count is missing or 0. It arrives when Fields to keep or Rename fields names it. |
 

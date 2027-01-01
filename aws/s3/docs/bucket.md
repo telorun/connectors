@@ -42,11 +42,22 @@ createIfMissing: true
 |-------|------|----------|-------------|
 | `bucketName` | string | yes | Name of the bucket. |
 | `endpoint` | string | yes | S3 endpoint URL. Examples: `https://s3.amazonaws.com`, `https://<accountId>.r2.cloudflarestorage.com`, `http://storage:9000`. |
+| `region` | string | no | Region every request is signed for, presigned URLs included. AWS S3 requires the bucket's own (`eu-central-1`). Cloudflare R2 accepts the default. Defaults to `auto`. See [Region](#region). |
 | `accessKeyId` | string | yes | Access key. Wire from a secret in the importing module. |
 | `secretAccessKey` | string | yes | Secret key. Wire from a secret in the importing module. |
 | `forcePathStyle` | boolean | no | Use path-style URLs (`endpoint/bucket/key`) instead of virtual-host style. Required for MinIO, RustFS, and most self-hosted S3. Defaults to `false`. |
 | `createIfMissing` | boolean | no | When `true`, the controller issues `CreateBucket` during init and silently tolerates `BucketAlreadyOwnedByYou` / `BucketAlreadyExists`. Intended for self-hosted/dev backends. Leave `false` on managed clouds where the app may lack `CreateBucket` permission. Defaults to `false`. |
 | `publicRead` | boolean | no | When `true`, the controller applies a bucket policy during init that grants anonymous `s3:GetObject` on all keys. Defaults to `false`. See [`publicRead`](#publicread). |
+
+---
+
+## Region
+
+A signature names a region, and the service decides which ones it accepts:
+
+- **AWS S3** accepts only the region the bucket is in, whatever the `endpoint` — set `region` to it.
+- **Cloudflare R2** and other services with no regions of their own accept `auto`, the default.
+- **RustFS, MinIO** and similar servers have one configured region (`us-east-1` unless changed). `createIfMissing` asks for the bucket in `region`, so set it to the server's when the server refuses the bucket with `InvalidLocationConstraint`.
 
 ---
 

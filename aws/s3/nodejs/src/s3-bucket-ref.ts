@@ -42,3 +42,14 @@ export function isS3NotFound(err: unknown): boolean {
   const name = s3ErrorName(err);
   return name === "NoSuchKey" || name === "NotFound" || s3ErrorStatus(err) === 404;
 }
+
+/** Whether a write carrying `If-Match` was refused because the object is not the
+ *  one named: another entity-tag (412), or no object at all (`NoSuchKey`). A
+ *  missing bucket or upload is a 404 too, and is a failure instead. A missing
+ *  upload stays one under any status: the client repeats a completion whose
+ *  answer was lost, so the first one may have been accepted. */
+export function isPreconditionRefusal(err: unknown): boolean {
+  const name = s3ErrorName(err);
+  if (name === "NoSuchUpload") return false;
+  return name === "PreconditionFailed" || name === "NoSuchKey" || s3ErrorStatus(err) === 412;
+}

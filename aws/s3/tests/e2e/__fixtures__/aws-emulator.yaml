@@ -1,0 +1,43 @@
+# An AWS emulator of its own for one test (Floci), removed with its data when the test
+# ends. It answers S3 as AWS does where RustFS cannot: a key holds segments longer than
+# 255 bytes, and a request signed for a region AWS does not publish is refused. Import it
+# once per test file, and connect with:
+#
+#   endpoint: !interpolate "http://${{ resources.AwsEmulator.endpoint.status.host }}:${{ resources.AwsEmulator.endpoint.status.port }}"
+#   forcePathStyle: true
+#   region: eu-central-1
+#   accessKeyId: telo-s3-access       # any pair is accepted
+#   secretAccessKey: telo-s3-secret
+#   createIfMissing: true
+kind: Telo.Library
+metadata:
+  name: AwsEmulator
+  version: 1.0.0
+  description: Test fixture, a disposable AWS emulator whose S3 honours If-Match.
+imports:
+  Container: oci://ghcr.io/telorun/container@0.5.1#sha256-Kk1omduiBem7eyH4uyUqbbTVM6_gTuHdW_LEES73fk8
+  Docker: oci://ghcr.io/telorun/docker@0.5.1#sha256-FdZ5chmhxbHu0PfFO2LjWwcZr7lJ_Zza5-lzz1i_Wes
+variables: { engineUrl: { type: string, description: The container engine's endpoint. } }
+secrets:
+  engineToken: { type: string, description: The bearer token the engine asks for; empty for none. }
+exports: { resources: [server, endpoint] }
+---
+kind: Docker.Engine
+metadata: { name: engine }
+endpoint: !cel "variables.engineUrl"
+token: !cel "secrets.engineToken"
+---
+kind: Container.Instance
+metadata: { name: server }
+engine: !ref engine
+# Floci 2.7.0.
+image: floci/floci@sha256:a1e100040c3930a17ac3cf475a26688bd9c11b87ddfed37a3064259312338687
+user: "1001:0"
+ports: [4566]
+readiness: { kind: Container.LogReady, text: "Listening on: http://0.0.0.0:4566" }
+lifetime: 1h
+---
+kind: Container.Port
+metadata: { name: endpoint }
+container: !ref server
+port: 4566

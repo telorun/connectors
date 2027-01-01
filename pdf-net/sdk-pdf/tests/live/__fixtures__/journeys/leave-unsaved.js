@@ -1,0 +1,10 @@
+await opened(page);
+const path = address(page).pathname;
+await addText(page, "Not saved yet");
+await page.getByRole("link", { name: "Review", exact: true }).click();
+await button(page, "Keep editing").click();
+const stayed = address(page).pathname === path && (await button(page, "Save").isEnabled());
+await page.getByRole("link", { name: "Review", exact: true }).click();
+await page.locator('[data-surface="confirmation"]').getByRole("button", { name: "Discard", exact: true }).click();
+await page.waitForURL("**/review");
+return { stayed };

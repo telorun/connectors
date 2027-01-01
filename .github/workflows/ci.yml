@@ -46,6 +46,13 @@ jobs:
       - name: Manifest tests
         run: telo ./test-suite.yaml
 
+      - name: Unit tests
+        run: pnpm -r --if-present run test
+
+      # Every test starts the S3-compatible server it needs as a container.
+      - name: S3 end-to-end tests
+        run: telo ./aws/s3/test-suite-e2e.yaml
+
   release-hygiene:
     name: Release hygiene
     runs-on: ubuntu-latest

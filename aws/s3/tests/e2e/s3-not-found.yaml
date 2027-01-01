@@ -7,43 +7,28 @@ metadata:
     backend error. Regression guard for the cross-controller identity trap: the
     S3 client lives in the S3.Bucket controller, so classifying the not-found by
     `instanceof S3ServiceException` breaks once controllers are bundled
-    separately (each inlines its own @aws-sdk copy). Connection defaults match
-    the docker-compose `storage` service; override via the `S3_*` env vars.
+    separately (each inlines its own @aws-sdk copy).
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  S3Server:
+    source: ./__fixtures__/s3-server.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
 variables:
-  s3Endpoint:
-    env: S3_ENDPOINT
-    type: string
-    default: http://localhost:9000
-  bucketName:
-    env: S3_E2E_BUCKET
-    type: string
-    default: telo-s3-e2e
-  forcePathStyle:
-    env: S3_FORCE_PATH_STYLE
-    type: boolean
-    default: true
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
 secrets:
-  accessKeyId:
-    env: S3_ACCESS_KEY_ID
-    type: string
-    default: telo-registry-access
-  secretAccessKey:
-    env: S3_SECRET_ACCESS_KEY
-    type: string
-    default: telo-registry-secret
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
 targets:
   - !ref checkNotFound
 ---
 kind: S3.Bucket
 metadata: { name: store }
-bucketName: !cel "variables.bucketName"
-endpoint: !cel "variables.s3Endpoint"
-forcePathStyle: !cel "variables.forcePathStyle"
-accessKeyId: !cel "secrets.accessKeyId"
-secretAccessKey: !cel "secrets.secretAccessKey"
+bucketName: not-found
+endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
 createIfMissing: true
 ---
 kind: S3.Get

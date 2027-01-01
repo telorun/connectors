@@ -10,10 +10,11 @@ metadata:
     bytes), `S3.List`, `S3.Delete`, and `S3.PresignedUrl` (time-limited
     download/upload links) operate on it. A bucket is also a `Blob.Store`, so
     the storage-neutral `Blob.Put`, `Blob.Get`, `Blob.Head` and `Blob.Delete`
-    work against it unchanged.
-requires: { telo: ">=0.148.0" }
+    work against it unchanged, conditional writes (`If-Match` over an ETag)
+    included.
+requires: { telo: ">=0.152.0" }
 imports:
-  Blob: oci://ghcr.io/telorun/blob@0.3.0#sha256-NSC5uSF1cm3AfOf0VJQoweGDsIT4BCdlAi0gdsbBzSU
+  Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
 exports:
   kinds:
     - Bucket
@@ -30,7 +31,8 @@ metadata:
     Provides a configured handle to an S3-compatible bucket, with optional
     create-if-missing and public-read. Also a blob store: the storage-neutral
     blob operations save, read, inspect and delete objects in it, streaming
-    uploads of any size as multipart uploads.
+    uploads of any size as multipart uploads and refusing a conditional write
+    whose ETag no longer matches.
 extends: Blob.Store
 controllers:
   - pkg:npm/@telorun/s3@0.12.0?local_path=./nodejs#s3-bucket
@@ -39,6 +41,7 @@ schema:
   examples:
     - bucketName: my-bucket
       endpoint: https://s3.us-east-1.amazonaws.com
+      region: us-east-1
       accessKeyId: !cel "secrets.accessKeyId"
       secretAccessKey: !cel "secrets.secretAccessKey"
       forcePathStyle: false
@@ -52,6 +55,15 @@ schema:
       title: Endpoint
       type: string
       description: S3-compatible endpoint URL (e.g. https://<accountId>.r2.cloudflarestorage.com)
+    region:
+      title: Region
+      type: string
+      minLength: 1
+      default: auto
+      description: >-
+        The region every request is signed for. AWS S3 requires the bucket's own
+        (e.g. eu-central-1); services without regions, such as Cloudflare R2,
+        accept the default.
     accessKeyId:
       title: Access Key ID
       type: string

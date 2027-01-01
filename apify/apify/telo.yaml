@@ -11,9 +11,9 @@ metadata:
     one (apify/<user>-<actor>) are built on these operations.
   repository: https://github.com/telorun/connectors
   license: MIT
-requires: { telo: ">=0.150.0" }
+requires: { telo: ">=0.151.0" }
 imports:
-  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
 exports:
   kinds:
     - ApifyClient

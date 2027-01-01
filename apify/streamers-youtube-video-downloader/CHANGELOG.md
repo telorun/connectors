@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.0.155 of the Apify actor `streamers/youtube-video-downloader` (was 0.5.0).
+
 ## 0.5.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.0.151 of the Apify actor `streamers/youtube-video-downloader` (was 0.4.0).

@@ -1,0 +1,198 @@
+# The editor with the vendor's SDK, in Chrome, on pdf-net/demo: what a user does to a
+# document and what is stored of it. The unit test makes the same claims over a stand-in SDK.
+# Live: it needs Chrome, a license key of sdk.pdf.net and the vendor's servers, which are told
+# of every document opened.
+#     PDF_LICENSE_KEY=<key> telo ./pdf-net/sdk-pdf/tests/live/edits-documents.yaml
+kind: Telo.Application
+metadata: { name: SdkPdfEditsDocumentsTest, version: 1.0.0 }
+imports:
+  App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE
+  Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
+  Pdf: oci://ghcr.io/telorun/pdf@0.13.1#sha256-IEPDei9bWt40dVIg3wJKhvV8fiZDVZT8jALO8UtTjlQ
+  Pw: oci://ghcr.io/telorun/playwright-local@0.4.1#sha256-RhgldhCf15idS2tmI2Yumza9Y7-Ks7QvCsFWgJpt80Q
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+variables:
+  licenseKey: { env: PDF_LICENSE_KEY, type: string }
+  stateRoot:
+    env: SDK_PDF_LIVE_TEST_DIR
+    type: string
+    x-telo-type: { name: Telo.HostPath, entry: directory }
+    default: ./.telo
+# A number of its own, not 0: on a port the kernel picked, an upload answered 413 before its end never settles in the browser.
+ports: { http: { env: SDK_PDF_LIVE_TEST_PORT, protocol: http, default: 18471 } }
+targets: [!ref test]
+---
+kind: Pw.Host
+metadata: { name: browser }
+engine: chromium
+executable: chrome
+timeout: 4m
+---
+# Runs one journey in a session of its own, from a page of the demo; answers what the journey observed.
+kind: Telo.Sequence
+metadata: { name: journey }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [url, code]
+    properties: { url: { type: string }, code: { type: string } }
+outputType:
+  kind: Telo.JsonSchema
+  schema: { type: object, required: [observed], properties: { observed: { type: object } } }
+with:
+  - { kind: Pw.Session, metadata: { name: user }, host: !ref browser, viewport: { width: 1280, height: 800 }, replay: false }
+steps:
+  - { name: helpers, value: !include-text ./__fixtures__/journeys/editor-page.js }
+  - name: open
+    invoke: { kind: Pw.Navigate, host: !ref browser }
+    inputs: { session: !cel "resources.user.status.session", url: !cel "inputs.url" }
+  - name: observed
+    invoke: { kind: Pw.RunCode, host: !ref browser, valueType: { kind: Telo.JsonSchema, schema: { type: object } } }
+    inputs:
+      session: !cel "resources.user.status.session"
+      code: !interpolate |-
+        async (page) => {
+        ${{ steps.helpers.result }}
+        ${{ inputs.code }}
+        }
+      maxBytes: 10485760
+outputs: { observed: !cel "steps.observed.result.value" }
+---
+# Stores a document of its own for one journey, and answers its id.
+kind: Telo.Sequence
+metadata: { name: place }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [base, content]
+    properties: { base: { type: string }, content: { x-telo-type: Telo.Bytes } }
+steps:
+  - name: form
+    invoke: { kind: Multipart.Encoder }
+    inputs: { parts: [{ name: file, filename: contract.pdf, contentType: application/pdf, content: !cel "inputs.content" }] }
+  - name: created
+    invoke: { kind: Http.Request, method: POST, throwOnHttpError: true }
+    inputs:
+      url: !interpolate "${{ inputs.base }}/api/documents"
+      headers: { content-type: !cel "steps.form.result.contentType" }
+      body: !cel "steps.form.result.output"
+outputs: { id: !cel "string(steps.created.result.body.id)" }
+---
+# The text a stored document holds.
+kind: Telo.Sequence
+metadata: { name: textOf }
+inputType:
+  kind: Telo.JsonSchema
+  schema: { type: object, additionalProperties: false, required: [url], properties: { url: { type: string } } }
+steps:
+  - name: stored
+    invoke: { kind: Http.Request, method: GET, responseType: bytes, throwOnHttpError: true }
+    inputs: { url: !cel "inputs.url" }
+  - { name: read, invoke: { kind: Pdf.Text }, inputs: { data: !cel "steps.stored.result.body" } }
+outputs: { text: !cel "steps.read.result.text" }
+---
+kind: Telo.Sequence
+metadata: { name: test }
+with:
+  - kind: App.Instance
+    metadata: { name: desk }
+    source: ../../../demo/telo.yaml
+    variables:
+      pdfLicenseKey: !cel "variables.licenseKey"
+      documentRoot: !cel "variables.stateRoot.joinPath('sdk-pdf-live-' + uuidv4())"
+    ports: { http: !cel "ports.http" }
+targets: [!ref desk]
+steps:
+  - { name: base, value: !interpolate "http://127.0.0.1:${{ resources.desk.status.ports.http }}" }
+  - name: sample
+    invoke: { kind: Http.Request, method: GET, responseType: bytes, throwOnHttpError: true }
+    inputs: { url: !cel "steps.base.result + '/api/documents/sample'" }
+
+  # An added text is in the stored document and the document opens again. Two copies of React
+  # would show as a hook error on the page.
+  - { name: savedDocument, invoke: !ref place, inputs: { base: !cel "steps.base.result", content: !cel "steps.sample.result.body" } }
+  - name: saving
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/documents/' + steps.savedDocument.result.id"
+      code: !include-text ./__fixtures__/journeys/save-and-reload.js
+  - { name: savedText, invoke: !ref textOf, inputs: { url: !cel "steps.base.result + '/api/documents/' + steps.savedDocument.result.id" } }
+  - name: saves
+    invoke: { kind: Assert.Equals }
+    inputs:
+      actual: { broken: !cel "steps.saving.result.observed.broken", kept: !cel "steps.savedText.result.text.contains('Countersigned in the browser')" }
+      expected: { broken: [], kept: true }
+
+  # A second tab's save is refused with its edits kept: its download holds them, the stored
+  # document the first tab's.
+  - { name: contested, invoke: !ref place, inputs: { base: !cel "steps.base.result", content: !cel "steps.sample.result.body" } }
+  - name: conflicting
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/documents/' + steps.contested.result.id"
+      code: !include-text ./__fixtures__/journeys/stale-save.js
+  - { name: contestedText, invoke: !ref textOf, inputs: { url: !cel "steps.base.result + '/api/documents/' + steps.contested.result.id" } }
+  - name: downloadedText
+    invoke: { kind: Pdf.Text }
+    inputs: { data: !cel "bytesFromBase64(string(steps.conflicting.result.observed.downloaded))" }
+  - name: conflicts
+    invoke: { kind: Assert.Equals }
+    inputs:
+      actual:
+        canSave: !cel "steps.conflicting.result.observed.canSave"
+        stored: !cel "[steps.contestedText.result.text.contains('Written first'), steps.contestedText.result.text.contains('Written second')]"
+        downloaded: !cel "steps.downloadedText.result.text.contains('Written second')"
+      expected: { canSave: false, stored: [true, false], downloaded: true }
+
+  # Leaving with an unsaved edit asks first.
+  - name: leaving
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/documents/sample'"
+      code: !include-text ./__fixtures__/journeys/leave-unsaved.js
+  - { name: leaves, invoke: { kind: Assert.Equals }, inputs: { actual: !cel "steps.leaving.result.observed", expected: { stayed: true } } }
+
+  # Another document chosen mid-edit: the edits go to the one they were made in, then the other opens.
+  - name: choosing
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/review'"
+      code: !include-text ./__fixtures__/journeys/choose-another.js
+  - { name: firstText, invoke: !ref textOf, inputs: { url: !cel "steps.base.result + '/api/documents/' + string(steps.choosing.result.observed.first)" } }
+  - name: chooses
+    invoke: { kind: Assert.Equals }
+    inputs:
+      actual: { ordered: !cel "steps.choosing.result.observed.ordered", kept: !cel "steps.firstText.result.text.contains('Kept for the first')" }
+      expected: { ordered: true, kept: true }
+
+  # A digital signature made before the edit still covers the bytes it signed.
+  - name: signed
+    invoke: !ref place
+    inputs: { base: !cel "steps.base.result", content: !include-bytes ./__fixtures__/signed-contract.pdf }
+  - name: signing
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/documents/' + steps.signed.result.id"
+      code: !include-text ./__fixtures__/journeys/save-signed.js
+  - name: signs
+    invoke: { kind: Assert.Equals }
+    inputs:
+      actual: !cel "steps.signing.result.observed"
+      expected: { grew: true, signedBytesKept: true, signatureHolds: true }
+
+  # Grown past what the route takes, over a slow upload: the save after an undo is stored,
+  # whether the 413 reached the page or was lost with the upload it ended.
+  - { name: large, invoke: !ref place, inputs: { base: !cel "steps.base.result", content: !cel "steps.sample.result.body" } }
+  - name: growing
+    invoke: !ref journey
+    inputs:
+      url: !cel "steps.base.result + '/documents/' + steps.large.result.id"
+      code: !include-text ./__fixtures__/journeys/past-the-bound.js
+  - name: grows
+    invoke: { kind: Assert.Matches }
+    inputs: { actual: !cel "string(steps.growing.result.observed.refused)", pattern: "^The document could not be saved( \\(413\\))?$" }

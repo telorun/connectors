@@ -2,9 +2,9 @@
 
 # Reddit Scraper: Posts, Comments, Subreddits & Search
 
-The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.298** (module version **0.4.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`automation-lab/reddit-scraper`](https://apify.com/automation-lab/reddit-scraper) as typed Telo kinds, generated from its default build **0.1.323** (module version **0.5.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
-Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Several keywords per run, comment order, date range and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
+Scrape Reddit posts, comments, subreddits, user profiles and Reddit search results. Full post text, several keywords per run, comment order, date and NSFW filters. No login or API key. From $1.15 per 1,000 posts and $0.75 per 1,000 comments; empty runs are free. Export JSON, CSV, Excel or AI/RAG.
 
 ## Pricing
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.4.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/automation-lab-reddit-scraper@0.5.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -57,8 +57,8 @@ Only these fields are accepted — `telo check` rejects any other.
 | `sort` | string |  | `"hot"` | Sort Order — Order of posts in communities and searches. Searches read Hot as Relevance. "Most comments" ranks search results by comment count; community listings read it as Hot. |
 | `timeFilter` | string |  | `"week"` | Time Filter — How far back searches and Top lists go. Applies to searches and to the Top sort order. Choose Past month or Past year if a search finds too little. |
 | `maxPostsPerSource` | integer |  | `100` | Max posts per search or link (posts) — How many posts to get from each search, community or user profile. Start small, then raise it. Set 0 for unlimited posts. |
-| `includeComments` | boolean |  | `false` | Include Comments — Also get the comments of each post found. Each comment is charged and the run takes longer; Reddit may not show every comment. |
-| `maxCommentsPerPost` | integer |  | `100` | Max comments per post (comments) — Up to this many comments are returned for each post, when Include Comments is on. A post can return fewer: Reddit does not show every comment publicly. |
+| `includeComments` | boolean |  | `false` | Include Comments — Also get the comments of each post found by a search, community or profile. A post URL always brings its comments, also when this is off. Each comment is charged and the run takes longer; Reddit may not show every comment. |
+| `maxCommentsPerPost` | integer |  | `100` | Max comments per post (comments) — Up to this many comments are returned for each post, when Include Comments is on or the input is a post URL. A post can return fewer: Reddit does not show every comment publicly. |
 | `commentDepth` | integer |  | `3` | Comment reply depth (levels) — How many levels of replies to include: 1 is only direct comments on the post, 3 adds replies and replies to those. Comments whose level cannot be established are kept with depth=-1. |
 | `commentSort` | string |  |  | Comment order — Order in which Reddit returns each post's comments, as on the post page: Best, Top, New, Controversial, Old or Q&A. Leave empty for Best (or newest first when Sort Order is New). Takes effect when comments are included. |
 | `filterKeywords` | array |  | `[]` | Filter Keywords — Only keep posts matching these keywords (case-insensitive). Leave empty to keep all posts. Useful when Reddit search returns loosely related results. |

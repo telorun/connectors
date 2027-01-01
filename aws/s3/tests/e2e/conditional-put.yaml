@@ -1,0 +1,60 @@
+kind: Telo.Application
+metadata:
+  name: S3E2EConditionalPut
+  version: 1.0.0
+  description: |
+    The conditional puts only a real service can answer, against RustFS with no `region`
+    configured: a content longer than one part, puts racing on one entity-tag, and
+    nothing left behind by a refusal, by content over its bound or by the probe. RustFS
+    refuses a key segment over 255 bytes, so the probe is also sent for a blob at that length.
+imports:
+  S3: ../..
+  S3Server:
+    source: ./__fixtures__/s3-server.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  ConditionalPut: { source: ../__fixtures__/conditional-put.yaml, resources: { bucket: !ref store } }
+variables:
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
+secrets:
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
+targets: [!ref ConditionalPut.suite, !ref longestSegment]
+---
+kind: S3.Bucket
+metadata: { name: store }
+bucketName: conditional-put
+endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
+createIfMissing: true
+---
+# A bucket of its own, so its first conditional put is the one that sends the probe.
+kind: S3.Bucket
+metadata: { name: longNames }
+bucketName: conditional-put-long-names
+endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
+createIfMissing: true
+---
+kind: Blob.Put
+metadata: { name: put }
+store: !ref longNames
+---
+kind: Telo.Sequence
+metadata: { name: longestSegment }
+steps:
+  - { name: key, value: !cel "'names/' + range(255).map(i, 'n').join('')" }
+  - name: first
+    invoke: !ref put
+    inputs: { key: !cel "steps.key.result", content: !cel "bytes('first')", contentType: text/plain }
+  - name: second
+    invoke: !ref put
+    inputs: { key: !cel "steps.key.result", content: !cel "bytes('second')", contentType: text/plain, ifMatch: !cel "steps.first.result.etag" }
+  - name: replaced
+    invoke: { kind: Assert.Equals }
+    inputs: { actual: !cel "steps.second.result.etag != steps.first.result.etag", expected: true }

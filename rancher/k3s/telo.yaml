@@ -14,7 +14,7 @@ metadata:
     control-plane option placed on an agent.
 requires: { telo: ">=0.148.0" }
 imports:
-  Shell: oci://ghcr.io/telorun/shell@0.15.0#sha256-Zf-iwIS18ECkrhNpUUyjnXMWLq4LxWm2KnExhNS1ojI
+  Shell: oci://ghcr.io/telorun/shell@0.15.1#sha256-iZjlW7ejg9vnwFd8SFzdtJcSFhLcX8XLyVHlUeYoWWg
 exports:
   kinds:
     - Node
@@ -513,7 +513,7 @@ resources:
                 throw:
                   code: K3S_INSTALL_FAILED
                   message: !cel >-
-                    'k3s server install failed on ' + self.name +
+                    'k3s server install failed on ' + self.metadata.name +
                     ' (exit ' + string(steps.install.result.exitCode) + '): ' +
                     steps.install.result.stderr
 
@@ -540,7 +540,7 @@ resources:
                 throw:
                   code: K3S_NOT_READY
                   message: !cel >-
-                    'k3s server ' + self.name + ' did not report ready within ' +
+                    'k3s server ' + self.metadata.name + ' did not report ready within ' +
                     string(self.readyTimeoutMs) + 'ms'
 
     outputs:
@@ -667,7 +667,7 @@ resources:
                 throw:
                   code: K3S_INSTALL_FAILED
                   message: !cel >-
-                    'k3s agent install failed on ' + self.name +
+                    'k3s agent install failed on ' + self.metadata.name +
                     ' (exit ' + string(steps.install.result.exitCode) + '): ' +
                     steps.install.result.stderr
 
@@ -693,7 +693,7 @@ resources:
                 throw:
                   code: K3S_NOT_READY
                   message: !cel >-
-                    'k3s agent ' + self.name + ' did not report ready within ' +
+                    'k3s agent ' + self.metadata.name + ' did not report ready within ' +
                     string(self.readyTimeoutMs) + 'ms'
 
     outputs:

@@ -3,14 +3,13 @@ metadata:
   name: S3E2ESuite
   version: 1.0.0
   description: |
-    End-to-end suite for the s3 module against a live S3-compatible backend
-    (the docker-compose `storage` / rustfs service, published on :9000). Kept
-    separate from the in-process suite (`test-suite.yaml` at the repo root),
-    which has no S3 backend and therefore can't exercise the controllers'
-    network path. Bring the backend up with `docker compose up -d storage`
-    (which now publishes 9000) and run via `pnpm run test:e2e:s3`.
+    End-to-end suite for the s3 module against live S3-compatible servers. Each
+    test starts the one it needs as a container of its own and removes it, so
+    the suite needs a container engine and nothing else. Kept separate from the
+    in-process suite (`test-suite.yaml` at the repo root), whose tests need
+    none. Run via `pnpm run test:e2e:s3`; tests/live/ runs against AWS S3.
 imports:
-  Test: oci://ghcr.io/telorun/test@0.17.2#sha256-_Kv7uTORxqibQU3gLYLVhz0G9pWy51jD9RgQO2xhwdM
+  Test: oci://ghcr.io/telorun/test@0.17.3#sha256-G3l3f1-YagNXY6d_OIS1IG90peRi5xRiX6HCFxkx0bk
 targets:
   - !ref runAll
 ---
@@ -19,3 +18,5 @@ metadata:
   name: runAll
 include:
   - "tests/e2e/*.yaml"
+exclude:
+  - "**/__fixtures__/**"

@@ -1,0 +1,63 @@
+/* The editor's own look, in the `telo.component` layer: every value reads a design token. */
+
+/* A height of its own, for a page that gives it none; the node's when it fills the room. */
+.sdk-pdf {
+  box-sizing: border-box;
+  position: relative;
+  block-size: 40rem;
+  overflow: hidden;
+  border: 1px solid var(--telo-color-border);
+  border-radius: var(--telo-radius-md);
+  background: var(--telo-color-surface);
+  color: var(--telo-color-text);
+}
+[data-telo-part="component"][data-fill="true"] > .sdk-pdf { block-size: 100%; }
+
+.sdk-pdf-session { block-size: 100%; }
+.sdk-pdf-document { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.sdk-pdf-viewport { flex: 1; min-block-size: 0; }
+
+.sdk-pdf-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--telo-space-sm);
+  block-size: 100%;
+  margin: 0;
+  color: var(--telo-color-muted);
+  text-align: center;
+}
+.sdk-pdf-message p { margin: 0; }
+/* The SDK draws nothing while it loads, and a text of its own when it cannot be loaded. */
+.sdk-pdf-session:empty { display: none; }
+.sdk-pdf-session:not(:empty) + .sdk-pdf-message { display: none; }
+.sdk-pdf-session > div:not(.sdk-pdf-document) { display: grid; place-content: center; block-size: 100%; color: var(--telo-color-muted); }
+
+.sdk-pdf-bar, .sdk-pdf-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--telo-space-xs);
+  padding: var(--telo-space-sm);
+  border-block-end: 1px solid var(--telo-color-border);
+}
+.sdk-pdf-notice { color: var(--telo-color-danger); }
+.sdk-pdf-notice p { flex-basis: 100%; margin: 0; }
+
+:is(.sdk-pdf-bar, .sdk-pdf-notice, .sdk-pdf-message) button {
+  padding: var(--telo-space-xs) var(--telo-space-sm);
+  border: 1px solid var(--telo-color-border);
+  border-radius: var(--telo-radius-sm);
+  background: var(--telo-color-background);
+  color: var(--telo-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+:is(.sdk-pdf-bar, .sdk-pdf-notice, .sdk-pdf-message) button:disabled { opacity: 0.5; cursor: default; }
+.sdk-pdf-bar button[aria-pressed="true"] { border-color: var(--telo-color-accent); color: var(--telo-color-accent); }
+.sdk-pdf-bar .sdk-pdf-save:not(:disabled) {
+  border-color: var(--telo-color-accent);
+  background: var(--telo-color-accent);
+  color: var(--telo-color-accent-text);
+}

@@ -5,8 +5,9 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { Static, Type } from "@sinclair/typebox";
-import type { InvokeContext, Logger, ResourceContext, ResourceInstance } from "@telorun/sdk";
+import type { Clock, InvokeContext, Logger, ResourceContext, ResourceInstance } from "@telorun/sdk";
 import {
+  BLOB_STORE_ABI,
   deleteBlob,
   getBlob,
   headBlob,
@@ -14,40 +15,57 @@ import {
   type BlobAbsent,
   type BlobContent,
   type BlobFound,
+  type BlobPreconditionFailed,
   type BlobPutOptions,
+  type BlobStored,
 } from "./s3-blob-store.js";
 import { isS3NotFound, s3ErrorName } from "./s3-bucket-ref.js";
+import { ConditionalWriteProbe } from "./s3-conditional-write-probe.js";
 
 const schema = Type.Object({
   bucketName: Type.String(),
   endpoint: Type.String(),
+  region: Type.Optional(Type.String()),
   accessKeyId: Type.String(),
   secretAccessKey: Type.String(),
   forcePathStyle: Type.Optional(Type.Boolean()),
   createIfMissing: Type.Optional(Type.Boolean()),
   publicRead: Type.Optional(Type.Boolean()),
 });
-export type S3BucketManifest = Static<typeof schema>;
+export type S3BucketManifest = Static<typeof schema> & { metadata: { name: string } };
+
+/** What services with no regions of their own accept. */
+const DEFAULT_REGION = "auto";
 
 /**
  * S3.Bucket — the bucket handle the `S3.*` operations share, and a `Blob.Store`:
- * `put`, `get`, `head` and `delete` are the store contract the `Blob.*`
+ * `abi`, `put`, `get`, `head` and `delete` are the store contract the `Blob.*`
  * operations call (`s3-blob-store.ts`).
  */
 export class S3BucketResource implements ResourceInstance {
   readonly client: S3Client;
   readonly bucketName: string;
+  readonly conditionalWrites: ConditionalWriteProbe;
 
   constructor(
     manifest: S3BucketManifest,
     readonly log: Logger,
+    readonly clock: Clock,
   ) {
     this.bucketName = manifest.bucketName;
     this.client = new S3Client({
-      region: "auto",
+      region: manifest.region ?? DEFAULT_REGION,
       endpoint: manifest.endpoint,
       forcePathStyle: manifest.forcePathStyle ?? false,
       credentials: { accessKeyId: manifest.accessKeyId, secretAccessKey: manifest.secretAccessKey },
+    });
+    this.conditionalWrites = new ConditionalWriteProbe({
+      name: manifest.metadata.name,
+      client: this.client,
+      bucketName: this.bucketName,
+      endpoint: manifest.endpoint,
+      log,
+      clock,
     });
   }
 
@@ -55,12 +73,16 @@ export class S3BucketResource implements ResourceInstance {
     return this.client;
   }
 
+  abi(): string {
+    return BLOB_STORE_ABI;
+  }
+
   put(
     key: string,
     content: AsyncIterable<Uint8Array>,
     options: BlobPutOptions,
     ctx?: InvokeContext,
-  ): Promise<void> {
+  ): Promise<BlobStored | BlobPreconditionFailed> {
     return putBlob(this, key, content, options, ctx);
   }
 
@@ -88,7 +110,7 @@ export async function create(
   ctx: ResourceContext,
 ): Promise<S3BucketResource> {
   ctx.validateSchema(resource, schema);
-  const instance = new S3BucketResource(resource, ctx.log);
+  const instance = new S3BucketResource(resource, ctx.log, ctx.clock);
   if (resource.createIfMissing) {
     await ensureBucket(instance);
   }
