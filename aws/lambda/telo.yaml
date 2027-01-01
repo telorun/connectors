@@ -1,7 +1,7 @@
 kind: Telo.Library
 metadata:
   name: Lambda
-  version: 0.16.0
+  version: 0.17.0
   repository: https://github.com/telorun/connectors
   license: MIT
   description: >-
@@ -50,7 +50,7 @@ metadata:
   description: Handles API Gateway HTTP API v2 events, routing requests to a handler and mapping results to HTTP responses.
 extends: Self.Handler
 controllers:
-  - pkg:npm/@telorun/lambda@0.16.0?local_path=./nodejs#http-api
+  - pkg:npm/@telorun/lambda@0.17.0?local_path=./nodejs#http-api
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -169,7 +169,7 @@ metadata:
   description: Handles SQS queue events, invoking a handler per message and returning partial-batch-failure results.
 extends: Self.Handler
 controllers:
-  - pkg:npm/@telorun/lambda@0.16.0?local_path=./nodejs#sqs
+  - pkg:npm/@telorun/lambda@0.17.0?local_path=./nodejs#sqs
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -255,7 +255,7 @@ metadata:
   description: Handles direct SDK, Step Functions, or internal invocations, passing the raw payload to a handler.
 extends: Self.Handler
 controllers:
-  - pkg:npm/@telorun/lambda@0.16.0?local_path=./nodejs#direct
+  - pkg:npm/@telorun/lambda@0.17.0?local_path=./nodejs#direct
 inputType:
   kind: Telo.JsonSchema
   schema:
@@ -339,7 +339,7 @@ metadata:
   description: Classifies each incoming AWS event by shape and dispatches it to the matching Lambda handler.
 extends: Telo.Operation
 controllers:
-  - pkg:npm/@telorun/lambda@0.16.0?local_path=./nodejs#function
+  - pkg:npm/@telorun/lambda@0.17.0?local_path=./nodejs#function
 inputType:
   kind: Telo.JsonSchema
   schema:

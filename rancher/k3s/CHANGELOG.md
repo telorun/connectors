@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 - 2027-01-01
+### Fixed
+* `K3s.Server` and `K3s.Agent` run on telo 0.151 and later: an install or readiness failure names the machine through `self.metadata.name`, since those versions refuse `self.name`.
+
 ## 0.8.0 - 2026-12-28
 ### Added
 * Upgrade standard-module imports to their latest versions and declare kinds by role (`extends: Telo.Operation` and siblings) in place of the removed `capability:`. Server and Agent are Telo.Task kinds that start their converge sequence through `targets:`. Requires telo >=0.148.0. No field changes.

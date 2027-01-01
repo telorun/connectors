@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 - 2027-01-01
+### Added
+* S3.Bucket honours If-Match on Blob.Put and signs for a configured region.
+
+  - `Blob.Put` with `ifMatch` stores only while the object still has that `etag`, content of several parts included; `Blob.Put`, `Blob.Get` and `Blob.Head` answer the object's `etag`.
+  - Before a bucket's first conditional put, a probe checks `If-Match` on single and multipart uploads; a service that ignores either is refused by name instead of overwriting.
+  - New optional `region` (default `auto`): the region requests are signed for, which AWS S3 requires to be the bucket's.
+  - Breaking: implements the `blob_store-1` contract, so an application moves `blob` and `aws/s3` together.
+
 ## 0.12.0 - 2026-12-28
 ### Added
 * Upgrade standard-module imports to their latest versions and declare kinds by role (`extends: Telo.Operation` and siblings) in place of the removed `capability:`. Requires telo >=0.148.0. No kind or field changes.

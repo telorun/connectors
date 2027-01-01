@@ -1,4 +1,0 @@
-units:
-  sdk-pdf: Added
-body: "New module: a PDF editor for Ui pages. Place SdkPdf.editor with a document url
-  and a license key to edit PDFs in the browser and save them back under If-Match."

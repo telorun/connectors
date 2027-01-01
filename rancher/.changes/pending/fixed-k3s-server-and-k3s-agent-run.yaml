@@ -1,5 +1,0 @@
-units:
-  k3s: Fixed
-body: "`K3s.Server` and `K3s.Agent` run on telo 0.151 and later: an install or readiness
-  failure names the machine through `self.metadata.name`, since those versions refuse
-  `self.name`."
