@@ -1,0 +1,23 @@
+const sample = Buffer.from(await (await page.request.get(`${address(page).origin}/api/documents/sample`)).body());
+const upload = async (name) => {
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByText("Choose file").first().click()]);
+  await chooser.setFiles({ name, mimeType: "application/pdf", buffer: sample });
+  await button(page, "Upload").click();
+};
+const chosen = () => address(page).searchParams.get("doc");
+await upload("first.pdf");
+await page.waitForURL(/doc=/);
+await opened(page);
+const first = chosen();
+await addText(page, "Kept for the first");
+await upload("second.pdf");
+await page.waitForURL((url) => url.searchParams.get("doc") !== first);
+await page.getByText("The page now shows another document").waitFor();
+const requests = [];
+page.on("request", (request) => requests.push(`${request.method()} ${new URL(request.url()).pathname}`));
+await save(page);
+await notice(page).waitFor({ state: "detached" });
+await opened(page);
+const at = (id) => `/api/documents/${id}`;
+const second = chosen();
+return { first, ordered: requests.filter((request) => request.includes("/api/")).join() === [`PUT ${at(first)}`, `GET ${at(second)}`].join() };

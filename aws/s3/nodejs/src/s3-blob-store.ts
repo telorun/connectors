@@ -1,5 +1,4 @@
 import {
-  AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
@@ -7,14 +6,18 @@ import {
   HeadObjectCommand,
   PutObjectCommand,
   UploadPartCommand,
-  type S3Client,
 } from "@aws-sdk/client-s3";
-import type { InvokeContext, Logger } from "@telorun/sdk";
-import { isS3NotFound, s3ErrorName, s3ErrorStatus } from "./s3-bucket-ref.js";
+import type { InvokeContext } from "@telorun/sdk";
+import { isPreconditionRefusal, isS3NotFound } from "./s3-bucket-ref.js";
+import { abortUpload, type CleanedBucket } from "./s3-cleanup.js";
+import type { ConditionalWriteProbe } from "./s3-conditional-write-probe.js";
+
+/** The generation of the `Blob.Store` contract this file implements. */
+export const BLOB_STORE_ABI = "blob_store-1";
 
 /**
  * The `Blob.Store` contract (blob module, docs/store-contract.md) over one
- * bucket. A store is recognised by its four methods and nothing else, so these
+ * bucket. A store is recognised by its methods and nothing else, so these
  * shapes are declared here rather than imported from the blob module.
  *
  * A store stores: counting, hashing, byte bounds and every `ERR_BLOB_*` code
@@ -23,10 +26,22 @@ import { isS3NotFound, s3ErrorName, s3ErrorStatus } from "./s3-bucket-ref.js";
  */
 export interface BlobPutOptions {
   contentType: string;
+  /** One strong entity-tag: store only while the object there has it. */
+  ifMatch?: string;
+}
+
+export interface BlobStored {
+  status: "stored";
+  etag: string;
+}
+
+export interface BlobPreconditionFailed {
+  status: "preconditionFailed";
 }
 
 export interface BlobFound {
   status: "found";
+  etag: string;
   size: number;
   contentType: string;
 }
@@ -44,10 +59,8 @@ export interface BlobAbsent {
 const PART_BYTES = 8 * 1024 * 1024;
 const UNKNOWN_MEDIA_TYPE = "application/octet-stream";
 
-interface Target {
-  client: S3Client;
-  bucketName: string;
-  log: Logger;
+interface Target extends CleanedBucket {
+  conditionalWrites: ConditionalWriteProbe;
 }
 
 /**
@@ -56,6 +69,11 @@ interface Target {
  * replaces the object in one step, and an upload that is never completed is
  * invisible to readers — so a failure, the source's or a request's, stores
  * nothing. The source's own failure is rethrown as it was raised.
+ *
+ * With `ifMatch`, S3 compares and replaces as one step, on the request that makes
+ * the object visible: the PutObject, or the completion of the upload. A 409
+ * says another write of the key is still under way and settles nothing, so it is
+ * a failure like any other.
  */
 export async function putBlob(
   target: Target,
@@ -63,37 +81,42 @@ export async function putBlob(
   content: AsyncIterable<Uint8Array>,
   options: BlobPutOptions,
   ctx?: InvokeContext,
-): Promise<void> {
+): Promise<BlobStored | BlobPreconditionFailed> {
   const { client, bucketName } = target;
+  const { contentType, ifMatch } = options;
   const abortSignal = ctx?.cancellation.signal;
+  if (ifMatch !== undefined) await target.conditionalWrites.confirm(key, ctx);
   const parts = partsOf(content, PART_BYTES)[Symbol.asyncIterator]();
 
   const first = await parts.next();
   const second = first.done ? first : await parts.next();
   if (second.done) {
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucketName,
-        Key: key,
-        Body: first.done ? new Uint8Array(0) : first.value,
-        ContentType: options.contentType,
-      }),
-      { abortSignal },
-    );
-    return;
+    const command = new PutObjectCommand({
+      Bucket: bucketName,
+      Key: key,
+      Body: first.done ? new Uint8Array(0) : first.value,
+      ContentType: contentType,
+      IfMatch: ifMatch,
+    });
+    const sent = await commit(ifMatch, async () => {
+      const { ETag } = await client.send(command, { abortSignal });
+      return ETag;
+    });
+    return outcomeOf(sent, key);
   }
 
   const { UploadId } = await client.send(
     new CreateMultipartUploadCommand({
       Bucket: bucketName,
       Key: key,
-      ContentType: options.contentType,
+      ContentType: contentType,
     }),
     { abortSignal },
   );
   if (!UploadId) {
     throw new Error(`S3.Bucket: creating the multipart upload for '${key}' returned no upload id.`);
   }
+  let sent: Committed;
   try {
     const completed: { ETag: string | undefined; PartNumber: number }[] = [];
     let next: IteratorResult<Uint8Array> = first;
@@ -114,36 +137,62 @@ export async function putBlob(
       next = queued ?? (await parts.next());
       queued = undefined;
     }
-    await client.send(
-      new CompleteMultipartUploadCommand({
-        Bucket: bucketName,
-        Key: key,
-        UploadId,
-        MultipartUpload: { Parts: completed },
-      }),
-      { abortSignal },
-    );
+    const command = new CompleteMultipartUploadCommand({
+      Bucket: bucketName,
+      Key: key,
+      UploadId,
+      MultipartUpload: { Parts: completed },
+      IfMatch: ifMatch,
+    });
+    sent = await commit(ifMatch, async () => {
+      const { ETag } = await client.send(command, { abortSignal });
+      return quotedTag(ETag);
+    });
+    if (sent.status === "preconditionFailed") await abortUpload(target, key, UploadId);
   } catch (err) {
     await abortUpload(target, key, UploadId);
     throw err;
   }
+  return outcomeOf(sent, key);
 }
 
-/** Runs while a failure is already on its way out, and without the call's
- *  cancellation — a cancelled put must still abort — so an upload that cannot
- *  be aborted is reported in the log rather than raised over that failure. */
-async function abortUpload(target: Target, key: string, UploadId: string): Promise<void> {
+/** How the request that makes an object visible ended: `answered` is the `ETag`
+ *  it was answered with, not yet judged. */
+type Committed = BlobPreconditionFailed | { status: "committed"; answered: string | undefined };
+
+async function commit(
+  ifMatch: string | undefined,
+  send: () => Promise<string | undefined>,
+): Promise<Committed> {
   try {
-    await target.client.send(
-      new AbortMultipartUploadCommand({ Bucket: target.bucketName, Key: key, UploadId }),
-    );
+    return { status: "committed", answered: await send() };
   } catch (err) {
-    target.log.warn(
-      "Multipart upload left behind",
-      { "s3.bucket": target.bucketName, "s3.key": key, "s3.upload_id": UploadId },
-      { error: err },
-    );
+    if (ifMatch !== undefined && isPreconditionRefusal(err)) return { status: "preconditionFailed" };
+    throw err;
   }
+}
+
+/** What the put answers. An unusable `ETag` fails it with the object already
+ *  stored, so no upload is left to discard. */
+function outcomeOf(sent: Committed, key: string): BlobStored | BlobPreconditionFailed {
+  if (sent.status === "preconditionFailed") return sent;
+  return { status: "stored", etag: entityTag(sent.answered, key, " The object was stored.") };
+}
+
+/** The `ETag` a completed upload is answered with. Ceph RGW writes it without the
+ *  quotes it answers everywhere else, so a bare opaque tag gains them. */
+function quotedTag(answered: string | undefined): string | undefined {
+  const bare = answered !== undefined && /^(?!W\/)[!#-~]+$/.test(answered);
+  return bare ? `"${answered}"` : answered;
+}
+
+/** The strong, quoted entity-tag the contract promises for every blob. `after`
+ *  tells what already took effect. */
+function entityTag(answered: string | undefined, key: string, after = ""): string {
+  if (answered !== undefined && /^"[!#-~]*"$/.test(answered)) return answered;
+  throw new Error(
+    `S3.Bucket: the service answered ${answered === undefined ? "no ETag" : `the ETag ${answered}`} for '${key}', where a strong, quoted one is needed.${after}`,
+  );
 }
 
 /** The source regrouped into parts of exactly `partBytes`, the last one
@@ -179,7 +228,7 @@ export async function headBlob(
 ): Promise<BlobFound | BlobAbsent> {
   const described = await describe(target, key, ctx);
   if (!described) return { status: "absent" };
-  return { status: "found", size: described.size, contentType: described.contentType };
+  return { status: "found", ...described };
 }
 
 /**
@@ -197,8 +246,7 @@ export async function getBlob(
   if (!described) return { status: "absent" };
   return {
     status: "found",
-    size: described.size,
-    contentType: described.contentType,
+    ...described,
     content: contentOf(() => openDescribed(target, key, described, ctx)),
   };
 }
@@ -212,7 +260,7 @@ export async function deleteBlob(target: Target, key: string, ctx?: InvokeContex
 interface Described {
   size: number;
   contentType: string;
-  etag: string | undefined;
+  etag: string;
 }
 
 async function describe(
@@ -233,7 +281,7 @@ async function describe(
   return {
     size: response.ContentLength ?? 0,
     contentType: response.ContentType ?? UNKNOWN_MEDIA_TYPE,
-    etag: response.ETag,
+    etag: entityTag(response.ETag, key),
   };
 }
 
@@ -259,7 +307,7 @@ async function openDescribed(
         { cause: err },
       );
     }
-    if (s3ErrorName(err) === "PreconditionFailed" || s3ErrorStatus(err) === 412) {
+    if (isPreconditionRefusal(err)) {
       throw new Error(
         `S3.Bucket: the blob under '${key}' was replaced before its content was first read.`,
         { cause: err },
@@ -273,11 +321,17 @@ async function openDescribed(
   }
   const size = response.ContentLength ?? 0;
   const contentType = response.ContentType ?? UNKNOWN_MEDIA_TYPE;
-  if (size !== described.size || contentType !== described.contentType) {
+  const { ETag: etag } = response;
+  if (
+    etag !== described.etag ||
+    size !== described.size ||
+    contentType !== described.contentType
+  ) {
     body.destroy?.();
     throw new Error(
       `S3.Bucket: the blob under '${key}' was replaced before its content was first read — ` +
-        `it was ${described.size} bytes of ${described.contentType} and is now ${size} bytes of ${contentType}.`,
+        `it was ${described.etag}, ${described.size} bytes of ${described.contentType}, ` +
+        `and is now ${etag}, ${size} bytes of ${contentType}.`,
     );
   }
   return body[Symbol.asyncIterator]();

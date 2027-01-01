@@ -12,8 +12,8 @@ metadata:
     expiry, and contentType-on-get raise ERR_INVALID_INPUT.
 imports:
   S3: ../
-  JS: oci://ghcr.io/telorun/javascript@0.15.0#sha256-fnA9pzDDOvULxEV83vafcW-hWwgE0kwes7dvy59gvxU
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  JS: oci://ghcr.io/telorun/javascript@0.15.1#sha256-P-pwLVQK0rzCyNEBoxDZo5OW1fGYEU7CB9zEheMndkc
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
 # The two negative cases feed their invalid values through variables: the
 # analyzer statically rejects an out-of-contract literal at a dispatch site, but
 # these tests exist to prove the RUNTIME raises ERR_INVALID_INPUT.

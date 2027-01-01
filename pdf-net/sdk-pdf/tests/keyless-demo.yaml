@@ -1,0 +1,106 @@
+# pdf-net/demo started with no license key, against a stand-in for the vendor's trial keys:
+# one that is granted is kept and used again after a restart, and one that is refused leaves the
+# application running without the editor, still storing and answering documents.
+kind: Telo.Application
+metadata: { name: SdkPdfKeylessDemoTest, version: 1.0.0 }
+imports:
+  App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE
+  Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
+  Server: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+variables:
+  stateRoot:
+    env: SDK_PDF_KEYLESS_TEST_DIR
+    type: string
+    x-telo-type: { name: Telo.HostPath, entry: directory }
+    default: ./.telo
+# A number of its own, not 0: the demo is given the stand-in's address before the stand-in listens.
+ports: { vendor: { env: SDK_PDF_KEYLESS_TEST_PORT, protocol: http, default: 18472, exposure: local } }
+targets: [!ref starts]
+---
+# Starts the demo over a directory, with the vendor granting or refusing; answers what it serves.
+# Named as in document-routes.yaml: tests of one directory share a state directory, keyed by these names.
+kind: Telo.Sequence
+metadata: { name: test }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [directory, vendor]
+    properties: { directory: { type: string }, vendor: { type: string, enum: [granted, refused] } }
+with:
+  - kind: App.Instance
+    metadata: { name: desk }
+    source: ../../demo/telo.yaml
+    variables:
+      documentRoot: !cel "variables.stateRoot.joinPath(inputs.directory).joinPath('documents')"
+      trialKeyDirectory: !cel "variables.stateRoot.joinPath(inputs.directory)"
+      trialKeyUrl: !interpolate "http://127.0.0.1:${{ ports.vendor }}/${{ inputs.vendor }}"
+    ports: { http: 0 }
+targets: [!ref desk]
+steps:
+  - name: base
+    value: !interpolate "http://127.0.0.1:${{ resources.desk.status.ports.http }}"
+  - name: license
+    invoke: { kind: Http.Request, method: GET }
+    inputs: { url: !cel "steps.base.result + '/api/license'" }
+  - name: form
+    invoke: { kind: Multipart.Encoder }
+    inputs:
+      parts: [{ name: file, filename: lease.pdf, contentType: application/pdf, content: "%PDF-1.7 lease" }]
+  - name: created
+    invoke: { kind: Http.Request, method: POST }
+    inputs:
+      url: !cel "steps.base.result + '/api/documents'"
+      headers: { content-type: !cel "steps.form.result.contentType" }
+      body: !cel "steps.form.result.output"
+  - name: loaded
+    invoke: { kind: Http.Request, method: GET, responseType: text }
+    inputs: { url: !cel "steps.base.result + '/api/documents/' + string(steps.created.result.body.id)" }
+  - name: review
+    invoke: { kind: Http.Request, method: GET, responseType: text }
+    inputs: { url: !cel "steps.base.result + '/_telo/ui/page'", query: { path: /review } }
+outputs:
+  license: !cel "[steps.license.result.status, steps.license.result.body.?licenseKey.orValue(steps.license.result.body.?code.orValue(null))]"
+  document: !cel "[steps.created.result.status, steps.loaded.result.status, steps.loaded.result.body]"
+  notices: !cel "['Where your PDF goes', 'What a third party receives', 'Editing needs a license key'].filter(n, steps.review.result.body.contains(n))"
+---
+kind: Telo.Sequence
+metadata: { name: starts }
+with:
+  - kind: Server.Server
+    metadata: { name: vendor }
+    listen: { port: !cel "ports.vendor", address: 127.0.0.1 }
+    mounts:
+      - path: /
+        mount:
+          kind: Server.Api
+          routes:
+            - request: { path: /granted, method: POST }
+              handler: { kind: Telo.Value, value: { license_key: 5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a, claim_url: "https://vendor.example/claim" } }
+              returns: [{ status: 200, content: { application/json: { body: !cel "result" } } }]
+            - request: { path: /refused, method: POST }
+              handler: { kind: Telo.Value, value: { error: Too many trial keys } }
+              returns: [{ status: 429, content: { application/json: { body: !cel "result" } } }]
+targets: [!ref vendor]
+steps:
+  - { name: directory, value: !cel "'sdk-pdf-keyless-' + uuidv4()" }
+  - { name: refused, invoke: !ref test, inputs: { directory: !cel "steps.directory.result", vendor: refused } }
+  - { name: granted, invoke: !ref test, inputs: { directory: !cel "steps.directory.result", vendor: granted } }
+  - { name: restarted, invoke: !ref test, inputs: { directory: !cel "steps.directory.result", vendor: refused } }
+  - name: verify
+    invoke: { kind: Assert.Equals }
+    inputs:
+      actual:
+        refused: !cel "steps.refused.result"
+        granted: !cel "steps.granted.result.license"
+        restarted: !cel "steps.restarted.result.license"
+      expected:
+        refused:
+          license: [404, ERR_NO_LICENSE_KEY]
+          document: [201, 200, "%PDF-1.7 lease"]
+          notices: [Where your PDF goes, What a third party receives, Editing needs a license key]
+        granted: [200, 5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a]
+        restarted: [200, 5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a]

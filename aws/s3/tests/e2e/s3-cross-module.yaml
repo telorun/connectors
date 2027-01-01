@@ -4,42 +4,37 @@ metadata:
   version: 1.0.0
   description: |
     Cross-import-boundary round trip: the bucket is declared and exported by the
-    `storage-lib` fixture, and the S3 ops here reference it via
-    `bucketRef: !ref Storage.store`. Validates that the kernel injects an
+    `s3-server` fixture, and the S3 ops here reference it via
+    `bucketRef: !ref S3Server.store`. Validates that the kernel injects an
     imported library's exported S3.Bucket into the bucketRef slot — the headline
     of the bucketRef x-telo-ref change — against a live backend.
 imports:
   S3: ../../
-  # The bucket lives in the imported library; its connection is supplied as
-  # literal import values here. Import variables may also be `${{ variables.X }}`
-  # / `${{ secrets.X }}` expressions, evaluated against the importing module's
-  # config. Endpoint matches the docker-compose `storage` service the s3 CI job
-  # publishes on :9000.
-  Storage:
-    source: ./__fixtures__/storage-lib.yaml
-    variables:
-      s3Endpoint: http://localhost:9000
-      bucketName: telo-s3-e2e-xmod
-      forcePathStyle: true
-    secrets:
-      accessKeyId: telo-registry-access
-      secretAccessKey: telo-registry-secret
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
-  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.14.0#sha256-Nin3vSILe1vzemxZ23qe9W-XC4Ys9c6giR-JVb6OMYg
+  # The library that starts the server also declares the bucket on it.
+  S3Server:
+    source: ./__fixtures__/s3-server.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.16.0#sha256-MG0qR9YqoRYiv0ZVgpuA4iwRlRsUHyMrb4gsR2coHw4
+variables:
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
+secrets:
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
 targets:
   - !ref crossModuleRoundTrip
 ---
 kind: S3.Put
 metadata: { name: putObject }
-bucketRef: !ref Storage.store
+bucketRef: !ref S3Server.store
 ---
 kind: S3.Get
 metadata: { name: getObject }
-bucketRef: !ref Storage.store
+bucketRef: !ref S3Server.store
 ---
 kind: S3.Delete
 metadata: { name: deleteObject }
-bucketRef: !ref Storage.store
+bucketRef: !ref S3Server.store
 ---
 kind: Telo.Sequence
 metadata:

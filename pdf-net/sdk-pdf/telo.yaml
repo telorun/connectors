@@ -1,0 +1,52 @@
+kind: Telo.Library
+metadata:
+  name: SdkPdf
+  version: 0.1.0
+  repository: https://github.com/telorun/connectors
+  license: MIT
+  categories: [Visualization]
+  description: >-
+    Edit PDF documents in the browser: open a document from your own API,
+    change its text, annotations and form fields in place, and save it back
+    with a precondition, so a concurrent change is refused instead of
+    overwritten. Needs a license key from the vendor; the editing code is
+    loaded from the vendor when the page opens.
+requires: { telo: ">=0.152.0" }
+imports:
+  Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo
+  # Not read here: it holds an application at a renderer giving the editor `holdUnsaved` and resolved addresses.
+  UiReact: oci://ghcr.io/telorun/ui-react@0.29.1#sha256-CtCsJLpzI-xjtwumTdRArXi8WeQOoMky5CgHJsTEYCk
+exports:
+  resources: [editor, LicenseKey]
+  browser:
+    - specifier: "@telorun/sdk-pdf"
+      path: ./browser/editor.js
+      source: ./nodejs/src/editor.tsx
+      abi: ui_react-1
+      external: [react, react/jsx-runtime, react-dom, "@telorun/ui-react"]
+      exports: [Editor]
+---
+kind: Telo.JsonSchema
+metadata:
+  name: LicenseKey
+  description: The vendor's public license key, 48 hexadecimal digits; it ships to the browser.
+schema: { type: string, pattern: "^[0-9a-fA-F]{48}$" }
+---
+kind: Ui.ComponentExport
+metadata:
+  name: editor
+  description: >-
+    Draws a PDF editor over the document at an address of your API: it opens
+    the bytes, edits them in place and saves them back with their entity-tag.
+    A save the document has moved past is refused and offered for download.
+entry: "@telorun/sdk-pdf"
+export: Editor
+props:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [url, licenseKey]
+    properties:
+      url: { $ref: "telo://Ui/RequestTarget" }
+      licenseKey: { $ref: "telo://Self/LicenseKey" }

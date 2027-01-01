@@ -1,0 +1,772 @@
+kind: Telo.Application
+metadata:
+  name: S3ConditionalWrites
+  version: 1.0.0
+  description: |
+    What a conditional put sends, against an endpoint that records its requests: the
+    probe before a bucket's first one, the entity-tag as one strong tag, the region
+    signed for, and what follows when the service ignores If-Match on either request
+    that stores an object, answers the probe with something else, or answers a conflict.
+    Also what a put makes of the ETag it is answered. What a real service does with
+    these requests is tested in tests/e2e/.
+imports:
+  S3: ../
+  Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
+  Stream: oci://ghcr.io/telorun/stream@0.16.1#sha256-cu9FmcehPfL9yfZDpgh4eweuN9mW1OpbZyJRTNAj1kY
+  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Run: oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Honouring:
+    source: ./__fixtures__/s3-endpoint.yaml
+    variables: { honoursIfMatchOn: [PutObject, CompleteMultipartUpload] }
+  Ignoring: { source: ./__fixtures__/s3-endpoint.yaml, variables: { honoursIfMatchOn: [] } }
+  # As Ceph RGW answers.
+  PutObjectOnly:
+    source: ./__fixtures__/s3-endpoint.yaml
+    variables: { honoursIfMatchOn: [PutObject], etagForm: bareOnCompletion }
+  Weakening: { source: ./__fixtures__/s3-endpoint.yaml, variables: { honoursIfMatchOn: [], etagForm: weak } }
+ports:
+  endpoint: { env: S3_CONDITIONAL_WRITES_PORT, protocol: http, exposure: local, default: 0 }
+targets:
+  - !ref Honouring.ready
+  - !ref Ignoring.ready
+  - !ref PutObjectOnly.ready
+  - !ref Weakening.ready
+  - !ref test
+---
+# The endpoints listen while the cases run, one after another, and stop with them.
+kind: Telo.Sequence
+metadata: { name: test }
+with:
+  - kind: Http.Server
+    metadata: { name: endpoint }
+    listen: { address: 127.0.0.1, port: !cel "ports.endpoint" }
+    maxBodyBytes: 8388608
+    contentTypeParsers:
+      - { contentType: application/octet-stream, stream: true }
+      - { contentType: application/xml, stream: true }
+    mounts:
+      - { path: /honouring, mount: !ref Honouring.api }
+      - { path: /ignoring, mount: !ref Ignoring.api }
+      - { path: /put-object-only, mount: !ref PutObjectOnly.api }
+      - { path: /weakening, mount: !ref Weakening.api }
+targets: [!ref endpoint]
+steps:
+  - { name: honoured, invoke: !ref honoured }
+  - { name: refusedOtherwise, invoke: !ref refusedOtherwise }
+  - { name: conflict, invoke: !ref conflict }
+  - { name: probeUnsettled, invoke: !ref probeUnsettled }
+  - { name: uploadLeftBehind, invoke: !ref uploadLeftBehind }
+  - { name: probeShared, invoke: !ref probeShared }
+  - { name: probeAbandoned, invoke: !ref probeAbandoned }
+  - { name: probeUnanswered, invoke: !ref probeUnanswered }
+  - { name: ignored, invoke: !ref ignored }
+  - { name: ignoredOnCompletion, invoke: !ref ignoredOnCompletion }
+  - { name: objectLeftBehind, invoke: !ref objectLeftBehind }
+  - { name: refusalBeforeDelete, invoke: !ref refusalBeforeDelete }
+  - { name: weakTag, invoke: !ref weakTag }
+  - { name: weakTagOnCompletion, invoke: !ref weakTagOnCompletion }
+  - { name: bareTag, invoke: !ref bareTag }
+---
+# A bucket per case: each instance asks its own probe.
+kind: S3.Bucket
+metadata: { name: documents }
+bucketName: documents
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+region: eu-central-1
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: compared }
+bucketName: compared
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: busy }
+bucketName: busy
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: intermittent }
+bucketName: intermittent
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: unabortable }
+bucketName: unabortable
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: shared }
+bucketName: shared
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: abandoned }
+bucketName: abandoned
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: silent }
+bucketName: silent
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/honouring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: archive }
+bucketName: archive
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/ignoring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: locked }
+bucketName: locked
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/ignoring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: deleting }
+bucketName: deleting
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/ignoring"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: growing }
+bucketName: growing
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/put-object-only"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: growingLocked }
+bucketName: growing-locked
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/put-object-only"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+kind: S3.Bucket
+metadata: { name: proxied }
+bucketName: proxied
+endpoint: !interpolate "http://127.0.0.1:${{ ports.endpoint }}/weakening"
+forcePathStyle: true
+accessKeyId: AKIATEST
+secretAccessKey: test-secret
+---
+# A plain put sends no probe, the first conditional one sends it through both requests that
+# store an object and discards the upload it made, and later ones send none.
+# `*` and a list reach the wire as the one tag they resolve to.
+kind: Telo.Sequence
+metadata: { name: honoured }
+steps:
+  - name: plain
+    invoke: { kind: Blob.Put, store: !ref documents }
+    inputs: { key: a, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: sentPlain, invoke: !ref Honouring.requests }
+  - name: first
+    invoke: { kind: Blob.Put, store: !ref documents }
+    inputs: { key: a, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.plain.result.etag" }
+  - name: second
+    invoke: { kind: Blob.Put, store: !ref documents }
+    inputs: { key: a, content: !cel "bytes('three')", contentType: application/octet-stream, ifMatch: !cel "steps.first.result.etag" }
+  - { name: sentConditional, invoke: !ref Honouring.requests }
+  - name: anyBlob
+    invoke: { kind: Blob.Put, store: !ref documents }
+    inputs: { key: a, content: !cel "bytes('four')", contentType: application/octet-stream, ifMatch: "*" }
+  - name: listed
+    invoke: { kind: Blob.Put, store: !ref documents }
+    inputs: { key: a, content: !cel "bytes('five')", contentType: application/octet-stream, ifMatch: !interpolate '"stale", ${{ steps.anyBlob.result.etag }}' }
+  - { name: sentForms, invoke: !ref Honouring.requests }
+  - name: assertSent
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        plain: !cel "steps.sentPlain.result.requests"
+        conditional: !cel "steps.sentConditional.result.requests"
+        forms: !cel "steps.sentForms.result.requests"
+        regions: !cel "steps.sentConditional.result.regions"
+      expected:
+        plain:
+          - { operation: PutObject, key: documents/a, ifMatch: "" }
+        conditional:
+          - { operation: PutObject, key: "documents/a~conditional-write-probe-<uuid>", ifMatch: '"00000000000000000000000000000000"' }
+          - { operation: CreateMultipartUpload, key: "documents/a~conditional-write-probe-<uuid>", ifMatch: "" }
+          - { operation: UploadPart, key: "documents/a~conditional-write-probe-<uuid>", ifMatch: "" }
+          - { operation: CompleteMultipartUpload, key: "documents/a~conditional-write-probe-<uuid>", ifMatch: '"00000000000000000000000000000000"' }
+          - { operation: AbortMultipartUpload, key: "documents/a~conditional-write-probe-<uuid>", ifMatch: "" }
+          - { operation: PutObject, key: documents/a, ifMatch: !cel "steps.plain.result.etag" }
+          - { operation: PutObject, key: documents/a, ifMatch: !cel "steps.first.result.etag" }
+        forms:
+          - { operation: HeadObject, key: documents/a, ifMatch: "" }
+          - { operation: PutObject, key: documents/a, ifMatch: !cel "steps.second.result.etag" }
+          - { operation: HeadObject, key: documents/a, ifMatch: "" }
+          - { operation: PutObject, key: documents/a, ifMatch: !cel "steps.anyBlob.result.etag" }
+        regions: [eu-central-1]
+---
+# The probe's key holds nothing, which the endpoint answers with a 404 NoSuchKey; a service
+# that answers the completion with a 412 refuses it as well.
+kind: Telo.Sequence
+metadata: { name: refusedOtherwise }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref compared }
+    inputs: { key: f, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - name: comparing
+    invoke: !ref Honouring.fail
+    inputs: { operation: CompleteMultipartUpload, keyPart: conditional-write-probe, status: 412, code: PreconditionFailed }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref compared }
+    inputs: { key: f, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - { name: over, invoke: !ref Honouring.recover }
+  - { name: held, invoke: { kind: Blob.Head, store: !ref compared }, inputs: { key: f } }
+  - name: assertStored
+    invoke: !ref Assert.equals
+    inputs: { actual: !cel "steps.held.result.etag", expected: !cel "steps.replaced.result.etag" }
+  - { name: forget, invoke: !ref Honouring.requests }
+---
+# A 409 says another write is still under way, not that the blob changed: the put fails
+# as any failed request does, with no declared code, and the same put stores once the conflict is over.
+kind: Telo.Sequence
+metadata: { name: conflict }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref busy }
+    inputs: { key: b, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref busy }
+    inputs: { key: b, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - name: conflicting
+    invoke: !ref Honouring.fail
+    inputs: { operation: PutObject, keyPart: b, status: 409, code: ConditionalRequestConflict }
+  - name: attempted
+    try:
+      - name: conflicted
+        invoke: { kind: Blob.Put, store: !ref busy }
+        inputs: { key: b, content: !cel "bytes('three')", contentType: application/octet-stream, ifMatch: !cel "steps.replaced.result.etag" }
+    catch:
+      - { name: failure, value: !cel "error.code" }
+  - { name: over, invoke: !ref Honouring.recover }
+  - name: retried
+    invoke: { kind: Blob.Put, store: !ref busy }
+    inputs: { key: b, content: !cel "bytes('three')", contentType: application/octet-stream, ifMatch: !cel "steps.replaced.result.etag" }
+  - name: assertFailure
+    invoke: !ref Assert.equals
+    inputs:
+      actual: !cel "steps.?failure.?result.orValue('stored')"
+      expected: INTERNAL_ERROR
+  - { name: forget, invoke: !ref Honouring.requests }
+---
+# One conditional put while a request of its probe is answered an error, and what was sent.
+kind: Telo.Sequence
+metadata: { name: putWhileFailing }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [operation, status, code]
+    properties: { operation: { type: string }, status: { type: integer }, code: { type: string } }
+steps:
+  - { name: held, invoke: { kind: Blob.Head, store: !ref intermittent }, inputs: { key: c } }
+  - { name: forget, invoke: !ref Honouring.requests }
+  - name: failing
+    invoke: !ref Honouring.fail
+    inputs:
+      operation: !cel "inputs.operation"
+      keyPart: conditional-write-probe
+      status: !cel "inputs.status"
+      code: !cel "inputs.code"
+  - name: attempted
+    try:
+      - name: put
+        invoke: { kind: Blob.Put, store: !ref intermittent }
+        inputs: { key: c, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.held.result.etag" }
+    catch:
+      - { name: failure, value: !cel "regexReplace(error.message, '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', '<uuid>')" }
+  - { name: over, invoke: !ref Honouring.recover }
+  - { name: sent, invoke: !ref Honouring.requests }
+  - { name: left, invoke: !ref Honouring.unfinished, inputs: { keyPart: intermittent/ } }
+outputs:
+  failure: !cel "steps.?failure.?result.orValue('stored')"
+  # S3's client repeats a 503 by itself, so an operation may be seen more than once.
+  sent: !cel "distinct(steps.sent.result.requests.map(r, r.operation))"
+  keys: !cel "distinct(steps.sent.result.requests.map(r, r.key))"
+  unfinished: !cel "steps.left.result.count"
+---
+# An answer that is neither a refusal nor an acceptance fails the call that needed the
+# probe, which discards the upload and sends nothing for the blob; the next conditional put
+# sends the whole probe again. An upload the completion does not know may have been
+# completed by a request whose answer was lost, and a missing key is a refusal only where
+# If-Match was sent.
+kind: Telo.Sequence
+metadata: { name: probeUnsettled }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref intermittent }
+    inputs: { key: c, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - name: completing
+    invoke: !ref putWhileFailing
+    inputs: { operation: CompleteMultipartUpload, status: 404, code: NoSuchUpload }
+  - name: sendingPart
+    invoke: !ref putWhileFailing
+    inputs: { operation: UploadPart, status: 404, code: NoSuchKey }
+  - name: overloaded
+    invoke: !ref putWhileFailing
+    inputs: { operation: PutObject, status: 503, code: SlowDown }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref intermittent }
+    inputs: { key: c, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - { name: sentReplaced, invoke: !ref Honouring.requests }
+  - name: unsettled
+    value: !interpolate "S3.Bucket/intermittent: could not find out whether the service at http://127.0.0.1:${{ ports.endpoint }}/honouring honours If-Match:"
+  - name: assertAskedAgain
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        completing: !cel "steps.completing.result"
+        sendingPart: !cel "steps.sendingPart.result"
+        overloaded: !cel "steps.overloaded.result"
+        afterwards: !cel "steps.sentReplaced.result.requests.map(r, r.operation)"
+      expected:
+        completing:
+          failure: !interpolate "${{ steps.unsettled.result }} CompleteMultipartUpload of 'c~conditional-write-probe-<uuid>' failed: The endpoint answered NoSuchUpload."
+          sent: [PutObject, CreateMultipartUpload, UploadPart, CompleteMultipartUpload, AbortMultipartUpload]
+          keys: ["intermittent/c~conditional-write-probe-<uuid>"]
+          unfinished: 0
+        sendingPart:
+          failure: !interpolate "${{ steps.unsettled.result }} UploadPart of 'c~conditional-write-probe-<uuid>' failed: The endpoint answered NoSuchKey."
+          sent: [PutObject, CreateMultipartUpload, UploadPart, AbortMultipartUpload]
+          keys: ["intermittent/c~conditional-write-probe-<uuid>"]
+          unfinished: 0
+        overloaded:
+          failure: !interpolate "${{ steps.unsettled.result }} PutObject of 'c~conditional-write-probe-<uuid>' failed: The endpoint answered SlowDown."
+          sent: [PutObject]
+          keys: ["intermittent/c~conditional-write-probe-<uuid>"]
+          unfinished: 0
+        afterwards: [PutObject, CreateMultipartUpload, UploadPart, CompleteMultipartUpload, AbortMultipartUpload, PutObject]
+---
+# A probe whose upload cannot be aborted has still found that the service honours If-Match.
+kind: Telo.Sequence
+metadata: { name: uploadLeftBehind }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref unabortable }
+    inputs: { key: g, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - name: forbidden
+    invoke: !ref Honouring.fail
+    inputs: { operation: AbortMultipartUpload, keyPart: conditional-write-probe, status: 403, code: AccessDenied }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref unabortable }
+    inputs: { key: g, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - { name: over, invoke: !ref Honouring.recover }
+  - { name: held, invoke: { kind: Blob.Head, store: !ref unabortable }, inputs: { key: g } }
+  - { name: left, invoke: !ref Honouring.unfinished, inputs: { keyPart: unabortable/ } }
+  - name: assertStored
+    invoke: !ref Assert.equals
+    inputs:
+      actual: { etag: !cel "steps.held.result.etag", unfinished: !cel "steps.left.result.count" }
+      expected: { etag: !cel "steps.replaced.result.etag", unfinished: 1 }
+  - { name: forget, invoke: !ref Honouring.requests }
+---
+# Two first conditional puts at once share one probe. The one cancelled while it waits
+# leaves the probe to the other: only after that is the probe's completion answered.
+kind: Telo.Sequence
+metadata: { name: probeShared }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref shared }
+    inputs: { key: waits, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: forget, invoke: !ref Honouring.requests }
+  - { name: held, invoke: !ref Honouring.hold, inputs: { operation: CompleteMultipartUpload, keyPart: conditional-write-probe } }
+  - name: puts
+    invoke:
+      kind: Run.Projection
+      inputType:
+        kind: Telo.JsonSchema
+        schema: { type: object, additionalProperties: false, required: [etag], properties: { etag: { type: string } } }
+      collection: [waits, givesUp]
+      concurrency: 2
+      steps:
+        - name: put
+          when: !cel "item == 'waits'"
+          invoke: { kind: Blob.Put, store: !ref shared }
+          inputs: { key: waits, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "inputs.etag" }
+        - name: cancelled
+          if: !cel "item == 'givesUp'"
+          then:
+            - name: attempted
+              try:
+                - name: givenUp
+                  timeout: 200ms
+                  invoke: { kind: Blob.Put, store: !ref shared }
+                  inputs: { key: givesUp, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "inputs.etag" }
+              catch:
+                - { name: failure, value: !cel "error.code" }
+            - { name: answered, invoke: !ref Honouring.release }
+      outputs: { failure: !cel "steps.?failure.?result.orValue('')" }
+    inputs: { etag: !cel "steps.stored.result.etag" }
+  - { name: sent, invoke: !ref Honouring.requests }
+  - { name: over, invoke: !ref Honouring.recover }
+  - name: assertShared
+    invoke: !ref Assert.equals
+    inputs:
+      actual: { puts: !cel "steps.puts.result", sent: !cel "steps.sent.result.requests.map(r, [r.operation, r.key])" }
+      expected:
+        puts: [{ failure: "" }, { failure: ERR_STEP_TIMEOUT }]
+        sent:
+          - [PutObject, "shared/waits~conditional-write-probe-<uuid>"]
+          - [CreateMultipartUpload, "shared/waits~conditional-write-probe-<uuid>"]
+          - [UploadPart, "shared/waits~conditional-write-probe-<uuid>"]
+          - [CompleteMultipartUpload, "shared/waits~conditional-write-probe-<uuid>"]
+          - [AbortMultipartUpload, "shared/waits~conditional-write-probe-<uuid>"]
+          - [PutObject, shared/waits]
+---
+# The one call waiting for a probe is cancelled while the completion is under way: the
+# upload is still aborted, and the next conditional put probes again.
+kind: Telo.Sequence
+metadata: { name: probeAbandoned }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref abandoned }
+    inputs: { key: h, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: forget, invoke: !ref Honouring.requests }
+  - { name: held, invoke: !ref Honouring.hold, inputs: { operation: CompleteMultipartUpload, keyPart: conditional-write-probe } }
+  - { name: sent, value: [] }
+  # A machine too slow to reach the completion in time tries again.
+  - name: untilHeld
+    while: !cel "!('CompleteMultipartUpload' in steps.sent.result)"
+    do:
+      - name: attempted
+        try:
+          - name: givenUp
+            timeout: 1s
+            invoke: { kind: Blob.Put, store: !ref abandoned }
+            inputs: { key: h, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+        catch:
+          - { name: failure, value: !cel "error.code" }
+      - { name: read, invoke: !ref Honouring.requests }
+      - { name: sent, value: !cel "steps.read.result.requests.map(r, r.operation)" }
+  - name: untilAborted
+    invoke:
+      kind: Telo.Sequence
+      steps:
+        - { name: left, invoke: !ref Honouring.unfinished, inputs: { keyPart: abandoned/ } }
+        - { name: assertNone, invoke: !ref Assert.equals, inputs: { actual: !cel "steps.left.result.count", expected: 0 } }
+    retry: { attempts: 1000, initialDelay: 20ms, factor: 1, jitter: none }
+  - { name: over, invoke: !ref Honouring.recover }
+  - { name: forgetAbort, invoke: !ref Honouring.requests }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref abandoned }
+    inputs: { key: h, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - { name: sentReplaced, invoke: !ref Honouring.requests }
+  - name: assertAskedAgain
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failure: !cel "steps.?failure.?result.orValue('stored')"
+        afterwards: !cel "steps.sentReplaced.result.requests.map(r, r.operation)"
+      expected:
+        failure: ERR_STEP_TIMEOUT
+        afterwards: [PutObject, CreateMultipartUpload, UploadPart, CompleteMultipartUpload, AbortMultipartUpload, PutObject]
+---
+# A probe whose request is never answered fails the put waiting for it, which has no
+# deadline of its own, and the next conditional put probes again.
+kind: Telo.Sequence
+metadata: { name: probeUnanswered }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref silent }
+    inputs: { key: u, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: forget, invoke: !ref Honouring.requests }
+  - { name: held, invoke: !ref Honouring.hold, inputs: { operation: PutObject, keyPart: conditional-write-probe } }
+  - name: attempted
+    try:
+      - name: unanswered
+        invoke: { kind: Blob.Put, store: !ref silent }
+        inputs: { key: u, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+    catch:
+      - { name: failure, value: !cel "regexReplace(error.message, '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', '<uuid>')" }
+  - { name: sentUnanswered, invoke: !ref Honouring.requests }
+  - { name: over, invoke: !ref Honouring.recover }
+  - { name: answered, invoke: !ref Honouring.release }
+  - name: replaced
+    invoke: { kind: Blob.Put, store: !ref silent }
+    inputs: { key: u, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+  - { name: sentReplaced, invoke: !ref Honouring.requests }
+  - name: assertAskedAgain
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failure: !cel "steps.?failure.?result.orValue('stored')"
+        sent: !cel "steps.sentUnanswered.result.requests.map(r, r.operation)"
+        afterwards: !cel "steps.sentReplaced.result.requests.map(r, r.operation)"
+      expected:
+        failure: !interpolate "S3.Bucket/silent: could not find out whether the service at http://127.0.0.1:${{ ports.endpoint }}/honouring honours If-Match: PutObject of 'u~conditional-write-probe-<uuid>' failed: The service did not answer within 15000 ms."
+        sent: [PutObject]
+        afterwards: [PutObject, CreateMultipartUpload, UploadPart, CompleteMultipartUpload, AbortMultipartUpload, PutObject]
+---
+# A service that ignores If-Match accepts the probe: its object is deleted, and this and
+# every later conditional put fails before the blob's own request is sent.
+kind: Telo.Sequence
+metadata: { name: ignored }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref archive }
+    inputs: { key: d, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: sentPlain, invoke: !ref Ignoring.requests }
+  - name: first
+    try:
+      - name: firstPut
+        invoke: { kind: Blob.Put, store: !ref archive }
+        inputs: { key: d, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+    catch:
+      - { name: firstFailure, value: !cel "error.message" }
+  - { name: sentFirst, invoke: !ref Ignoring.requests }
+  - name: second
+    try:
+      - name: secondPut
+        invoke: { kind: Blob.Put, store: !ref archive }
+        inputs: { key: d, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+    catch:
+      - { name: secondFailure, value: !cel "error.message" }
+  - { name: sentSecond, invoke: !ref Ignoring.requests }
+  - { name: kept, invoke: { kind: Blob.Head, store: !ref archive }, inputs: { key: d } }
+  - { name: forget, invoke: !ref Ignoring.requests }
+  - name: refusal
+    value: !interpolate "S3.Bucket/archive: the service at http://127.0.0.1:${{ ports.endpoint }}/ignoring accepted a write whose If-Match cannot match, so it does not honour conditional writes and conditional puts on this bucket are refused. Use a service that honours If-Match on PutObject and CompleteMultipartUpload."
+  - name: assertRefused
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failures: !cel "[steps.?firstFailure.?result.orValue('stored'), steps.?secondFailure.?result.orValue('stored')]"
+        sentPlain: !cel "steps.sentPlain.result"
+        sentFirst: !cel "steps.sentFirst.result.requests"
+        sentSecond: !cel "steps.sentSecond.result.requests"
+        etag: !cel "steps.kept.result.etag"
+      expected:
+        failures: [!cel "steps.refusal.result", !cel "steps.refusal.result"]
+        # No `region` on this bucket: requests are signed for `auto`.
+        sentPlain: { requests: [{ operation: PutObject, key: archive/d, ifMatch: "" }], regions: [auto] }
+        sentFirst:
+          - { operation: PutObject, key: "archive/d~conditional-write-probe-<uuid>", ifMatch: '"00000000000000000000000000000000"' }
+          - { operation: DeleteObject, key: "archive/d~conditional-write-probe-<uuid>", ifMatch: "" }
+        sentSecond: []
+        etag: !cel "steps.stored.result.etag"
+---
+# A service that ignores If-Match on the completion alone is refused for a content of any
+# size: a document would otherwise stop saving once it outgrew one part.
+kind: Telo.Sequence
+metadata: { name: ignoredOnCompletion }
+steps:
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref growing }
+    inputs: { key: i, content: !cel "bytes('one')", contentType: application/octet-stream }
+  - { name: forget, invoke: !ref PutObjectOnly.requests }
+  - name: first
+    try:
+      - name: firstPut
+        invoke: { kind: Blob.Put, store: !ref growing }
+        inputs: { key: i, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+    catch:
+      - { name: firstFailure, value: !cel "error.message" }
+  - { name: sentFirst, invoke: !ref PutObjectOnly.requests }
+  - name: second
+    try:
+      - name: secondPut
+        invoke: { kind: Blob.Put, store: !ref growing }
+        inputs: { key: i, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+    catch:
+      - { name: secondFailure, value: !cel "error.message" }
+  - { name: sentSecond, invoke: !ref PutObjectOnly.requests }
+  - { name: kept, invoke: { kind: Blob.Head, store: !ref growing }, inputs: { key: i } }
+  - name: refusal
+    value: !interpolate "S3.Bucket/growing: the service at http://127.0.0.1:${{ ports.endpoint }}/put-object-only honours If-Match on PutObject but completed a multipart upload whose If-Match cannot match, so a conditional put of more than 8 MiB would overwrite, and every conditional put on this bucket is refused. Use a service that honours If-Match on PutObject and CompleteMultipartUpload."
+  - name: assertRefused
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failures: !cel "[steps.?firstFailure.?result.orValue('stored'), steps.?secondFailure.?result.orValue('stored')]"
+        sentFirst: !cel "steps.sentFirst.result.requests.map(r, [r.operation, r.key])"
+        sentSecond: !cel "steps.sentSecond.result.requests"
+        etag: !cel "steps.kept.result.etag"
+      expected:
+        failures: [!cel "steps.refusal.result", !cel "steps.refusal.result"]
+        sentFirst:
+          - [PutObject, "growing/i~conditional-write-probe-<uuid>"]
+          - [CreateMultipartUpload, "growing/i~conditional-write-probe-<uuid>"]
+          - [UploadPart, "growing/i~conditional-write-probe-<uuid>"]
+          - [CompleteMultipartUpload, "growing/i~conditional-write-probe-<uuid>"]
+          - [DeleteObject, "growing/i~conditional-write-probe-<uuid>"]
+        sentSecond: []
+        etag: !cel "steps.stored.result.etag"
+---
+# When the object an accepted probe stored cannot be deleted, the failure says which one is
+# left, whichever request stored it.
+kind: Telo.Sequence
+metadata: { name: objectLeftBehind }
+steps:
+  - name: undeletablePut
+    invoke: !ref Ignoring.fail
+    inputs: { operation: DeleteObject, keyPart: conditional-write-probe, status: 403, code: AccessDenied }
+  - name: undeletableUpload
+    invoke: !ref PutObjectOnly.fail
+    inputs: { operation: DeleteObject, keyPart: conditional-write-probe, status: 403, code: AccessDenied }
+  - name: onPutObject
+    try:
+      - name: putLocked
+        invoke: { kind: Blob.Put, store: !ref locked }
+        inputs: { key: e, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: '"stale"' }
+    catch:
+      - { name: putFailure, value: !cel "regexExtract(error.message, 'The object written.*')" }
+  - name: onCompletion
+    try:
+      - name: putGrowing
+        invoke: { kind: Blob.Put, store: !ref growingLocked }
+        inputs: { key: e, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: '"stale"' }
+    catch:
+      - { name: uploadFailure, value: !cel "regexExtract(error.message, 'The object written.*')" }
+  - name: assertNamed
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        put: !cel "regexReplace(steps.?putFailure.?result.orValue('stored'), '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', '<uuid>')"
+        upload: !cel "regexReplace(steps.?uploadFailure.?result.orValue('stored'), '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', '<uuid>')"
+      expected:
+        put: "The object written to find this out, 'e~conditional-write-probe-<uuid>', could not be deleted: remove it."
+        upload: "The object written to find this out, 'e~conditional-write-probe-<uuid>', could not be deleted: remove it."
+---
+# The refusal is recorded before the accepted object's delete is answered: a put cancelled
+# meanwhile does not lose it, and the next one is refused without a request.
+kind: Telo.Sequence
+metadata: { name: refusalBeforeDelete }
+steps:
+  - { name: cleared, invoke: !ref Ignoring.recover }
+  - { name: forget, invoke: !ref Ignoring.requests }
+  - { name: held, invoke: !ref Ignoring.hold, inputs: { operation: DeleteObject, keyPart: conditional-write-probe } }
+  - { name: sent, value: [] }
+  # A machine too slow to reach the delete in time tries again.
+  - name: untilHeld
+    while: !cel "!('DeleteObject' in steps.sent.result)"
+    do:
+      - name: attempted
+        try:
+          - name: givenUp
+            timeout: 1s
+            invoke: { kind: Blob.Put, store: !ref deleting }
+            inputs: { key: m, content: !cel "bytes('one')", contentType: application/octet-stream, ifMatch: '"stale"' }
+        catch:
+          - { name: failure, value: !cel "error.code" }
+      - { name: read, invoke: !ref Ignoring.requests }
+      - { name: sent, value: !cel "steps.read.result.requests.map(r, r.operation)" }
+  - name: next
+    try:
+      - name: nextPut
+        invoke: { kind: Blob.Put, store: !ref deleting }
+        inputs: { key: m, content: !cel "bytes('one')", contentType: application/octet-stream, ifMatch: '"stale"' }
+    catch:
+      - { name: nextFailure, value: !cel "error.message" }
+  - { name: sentNext, invoke: !ref Ignoring.requests }
+  - { name: over, invoke: !ref Ignoring.recover }
+  - { name: answered, invoke: !ref Ignoring.release }
+  - name: assertRefused
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failure: !cel "steps.?failure.?result.orValue('stored')"
+        next: !cel "steps.?nextFailure.?result.orValue('stored')"
+        sentNext: !cel "steps.sentNext.result.requests"
+      expected:
+        failure: ERR_STEP_TIMEOUT
+        next: !interpolate "S3.Bucket/deleting: the service at http://127.0.0.1:${{ ports.endpoint }}/ignoring accepted a write whose If-Match cannot match, so it does not honour conditional writes and conditional puts on this bucket are refused. Use a service that honours If-Match on PutObject and CompleteMultipartUpload."
+        sentNext: []
+---
+# An ETag no later put could be compared with fails the put, which says the object is there.
+kind: Telo.Sequence
+metadata: { name: weakTag }
+steps:
+  - name: attempted
+    try:
+      - name: put
+        invoke: { kind: Blob.Put, store: !ref proxied }
+        inputs: { key: j, content: !cel "bytes('one')", contentType: application/octet-stream }
+    catch:
+      - { name: failure, value: !cel "error.message" }
+  - name: assertFailure
+    invoke: !ref Assert.equals
+    inputs:
+      actual: !cel "steps.?failure.?result.orValue('answered')"
+      expected: !interpolate "S3.Bucket: the service answered the ETag W/\"${{ md5('one') }}\" for 'j', where a strong, quoted one is needed. The object was stored."
+---
+# The same of a completed multipart upload: it is no longer unfinished, so nothing is sent
+# to discard it.
+kind: Telo.Sequence
+metadata: { name: weakTagOnCompletion }
+steps:
+  - { name: kib, value: !cel "range(1024).map(i, 'k').join('')" }
+  - { name: mib, value: !cel "range(1024).map(i, steps.kib.result).join('')" }
+  - { name: chunks, invoke: { kind: Stream.Of }, inputs: { items: !cel "range(9).map(i, bytes(steps.mib.result))" } }
+  - { name: forget, invoke: !ref Weakening.requests }
+  - name: attempted
+    try:
+      - name: put
+        invoke: { kind: Blob.Put, store: !ref proxied }
+        inputs: { key: l, content: !cel "steps.chunks.result.output", contentType: application/octet-stream }
+    catch:
+      - { name: failure, value: !cel "regexReplace(error.message, '[0-9a-f]{32}', '<md5>')" }
+  - { name: sent, invoke: !ref Weakening.requests }
+  - name: assertFailure
+    invoke: !ref Assert.equals
+    inputs:
+      actual:
+        failure: !cel "steps.?failure.?result.orValue('answered')"
+        sent: !cel "steps.sent.result.requests.map(r, r.operation)"
+      expected:
+        failure: "S3.Bucket: the service answered the ETag W/\"<md5>\" for 'l', where a strong, quoted one is needed. The object was stored."
+        sent: [CreateMultipartUpload, UploadPart, UploadPart, CompleteMultipartUpload]
+---
+# Nine 1 MiB chunks, so a multipart upload, whose completion answers the ETag without the
+# quotes every other request answers it with.
+kind: Telo.Sequence
+metadata: { name: bareTag }
+steps:
+  - { name: kib, value: !cel "range(1024).map(i, 'k').join('')" }
+  - { name: mib, value: !cel "range(1024).map(i, steps.kib.result).join('')" }
+  - { name: chunks, invoke: { kind: Stream.Of }, inputs: { items: !cel "range(9).map(i, bytes(steps.mib.result))" } }
+  - name: stored
+    invoke: { kind: Blob.Put, store: !ref growing }
+    inputs: { key: k, content: !cel "steps.chunks.result.output", contentType: application/octet-stream }
+  - { name: held, invoke: { kind: Blob.Head, store: !ref growing }, inputs: { key: k } }
+  - name: assertQuoted
+    invoke: !ref Assert.equals
+    inputs:
+      actual: { etag: !cel "steps.stored.result.etag", size: !cel "steps.held.result.size" }
+      expected: { etag: !cel "steps.held.result.etag", size: 9437184 }

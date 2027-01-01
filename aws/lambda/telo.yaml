@@ -12,7 +12,7 @@ metadata:
 requires: { telo: ">=0.148.0" }
 imports:
   # Shared HTTP outcome + matcher schemas for HTTP-shaped handler kinds.
-  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.24.0#sha256-JnqgSAYtwXhmg7JJ0Z5cP1cEcdhZZQxudncriz5NZb0
+  HttpDispatch: oci://ghcr.io/telorun/http-dispatch@0.26.0#sha256-CIpcDYG9cRPzhlDIAQF0tcrKCTWAhm6iS9rxgOw8zJI
 exports:
   kinds:
     - Handler

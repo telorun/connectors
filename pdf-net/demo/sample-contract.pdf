@@ -1,0 +1,100 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [9 0 R 10 0 R] /DR << /Font << /Helv 5 0 R /ZaDb 11 0 R >> >> /DA (/Helv 12 Tf 0 g) >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /MediaBox [0 0 595 842] /Contents 7 0 R /Annots [9 0 R 10 0 R] >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /MediaBox [0 0 595 842] /Contents 8 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Length 990 >>
+stream
+BT /F2 24 Tf 1 0 0 1 72 760 Tm (Service agreement) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 722 Tm (This sample agreement is made between Acme Ltd, the provider, and the) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 702 Tm (client named below. It is not a real contract: change anything you like.) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 682 Tm () Tj ET
+BT /F1 12 Tf 1 0 0 1 72 662 Tm (1. The provider delivers the services listed on the next page.) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 642 Tm (2. The client pays each invoice within 30 days of its date.) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 622 Tm (3. Either party may end this agreement with 60 days' notice.) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 602 Tm (4. This agreement starts on the day both parties have signed it.) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 500 Tm (Client name:) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 460 Tm (Terms accepted:) Tj ET
+0.6 w 72 330 m 260 330 l S 330 330 m 520 330 l S
+BT /F1 10 Tf 1 0 0 1 72 314 Tm (For the provider) Tj ET
+BT /F1 10 Tf 1 0 0 1 330 314 Tm (For the client) Tj ET
+
+endstream
+endobj
+8 0 obj
+<< /Length 264 >>
+stream
+BT /F2 18 Tf 1 0 0 1 72 760 Tm (Services) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 726 Tm (- Setup of the client's workspace) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 706 Tm (- Monthly maintenance and support) Tj ET
+BT /F1 12 Tf 1 0 0 1 72 686 Tm (- Two training sessions a year) Tj ET
+
+endstream
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (clientName) /TU (Client name) /V () /DA (/Helv 12 Tf 0 g) /Rect [170 493 420 515] /F 4 /P 3 0 R /MK << /BC [0.6 0.6 0.6] >> /BS << /W 1 /S /S >> /AP << /N 12 0 R >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Btn /T (termsAccepted) /TU (Terms accepted) /V /Off /AS /Off /DA (/ZaDb 0 Tf 0 g) /Rect [170 456 186 472] /F 4 /P 3 0 R /MK << /BC [0.6 0.6 0.6] /CA (4) >> /BS << /W 1 /S /S >> /AP << /N << /Yes 13 0 R /Off 14 0 R >> >> >>
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>
+endobj
+12 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 250 22] /Resources <<  >> /Length 41 >>
+stream
+0.6 G 1 w 0.5 0.5 249 21 re S
+/Tx BMC EMC
+endstream
+endobj
+13 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 16 16] /Resources << /Font << /ZaDb 11 0 R >> >> /Length 68 >>
+stream
+0.6 G 1 w 0.5 0.5 15 15 re S
+q BT /ZaDb 12 Tf 0 g 3 4 Td (4) Tj ET Q
+endstream
+endobj
+14 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 16 16] /Resources <<  >> /Length 28 >>
+stream
+0.6 G 1 w 0.5 0.5 15 15 re S
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000015 00000 n 
+0000000172 00000 n 
+0000000235 00000 n 
+0000000394 00000 n 
+0000000530 00000 n 
+0000000627 00000 n 
+0000000729 00000 n 
+0000001770 00000 n 
+0000002085 00000 n 
+0000002313 00000 n 
+0000002590 00000 n 
+0000002664 00000 n 
+0000002823 00000 n 
+0000003032 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R /ID [<5a1c0e7bd2f94c36a8e07f15c9b3d264> <5a1c0e7bd2f94c36a8e07f15c9b3d264>] >>
+startxref
+3177
+%%EOF

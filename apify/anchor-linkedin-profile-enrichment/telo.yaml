@@ -3,7 +3,7 @@
 kind: Telo.Library
 metadata:
   name: AnchorLinkedinProfileEnrichment
-  version: 0.21.0
+  version: 0.22.0
   description: >-
     LinkedIn Profile Scraper for cheap lead enrichment ✅: the Apify actor
     anchor/linkedin-profile-enrichment as typed Telo kinds. `Run` runs it and waits for its results
@@ -18,7 +18,7 @@ metadata:
   license: MIT
 imports:
   Apify: ../apify
-  Flow: oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA
+  Flow: oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0
 exports:
   kinds:
     - Run

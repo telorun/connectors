@@ -6,45 +6,30 @@ metadata:
     Same-module S3 lifecycle against a live backend: Put → Get (drained to text)
     → List → Delete → List. Every S3 op references the bucket through the new
     `bucketRef: !ref store` form, so this exercises Phase-5 injection of the
-    `x-telo-ref: "aws/s3#Bucket"` slot end-to-end. Connection defaults match the
-    docker-compose `storage` service; override via the `S3_*` env vars.
+    `x-telo-ref: "aws/s3#Bucket"` slot end-to-end.
 imports:
   S3: ../../
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
-  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.14.0#sha256-Nin3vSILe1vzemxZ23qe9W-XC4Ys9c6giR-JVb6OMYg
+  S3Server:
+    source: ./__fixtures__/s3-server.yaml
+    variables: { engineUrl: !cel "variables.engineUrl" }
+    secrets: { engineToken: !cel "secrets.engineToken" }
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  PlainText: oci://ghcr.io/telorun/plain-text-codec@0.16.0#sha256-MG0qR9YqoRYiv0ZVgpuA4iwRlRsUHyMrb4gsR2coHw4
 variables:
-  s3Endpoint:
-    env: S3_ENDPOINT
-    type: string
-    default: http://localhost:9000
-  bucketName:
-    env: S3_E2E_BUCKET
-    type: string
-    default: telo-s3-e2e
-  forcePathStyle:
-    env: S3_FORCE_PATH_STYLE
-    type: boolean
-    default: true
+  engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
 secrets:
-  accessKeyId:
-    env: S3_ACCESS_KEY_ID
-    type: string
-    default: telo-registry-access
-  secretAccessKey:
-    env: S3_SECRET_ACCESS_KEY
-    type: string
-    default: telo-registry-secret
+  engineToken: { env: TELO_HOST_CONTAINER_ENGINE_TOKEN, type: string, default: "" }
 targets:
   - !ref lifecycle
 ---
 kind: S3.Bucket
 metadata:
   name: store
-bucketName: !cel "variables.bucketName"
-endpoint: !cel "variables.s3Endpoint"
-forcePathStyle: !cel "variables.forcePathStyle"
-accessKeyId: !cel "secrets.accessKeyId"
-secretAccessKey: !cel "secrets.secretAccessKey"
+bucketName: crud
+endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
 createIfMissing: true
 ---
 # Each S3 op is a top-level resource so its `bucketRef: !ref store` slot is

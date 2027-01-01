@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.1.8 of the Apify actor `apify/example-code-runner-python` (was 0.6.0).
+
 ## 0.6.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.1.8 of the Apify actor `apify/example-code-runner-python` (was 0.5.0).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.0 - 2027-01-01
+### Changed
+* Regenerated from build 3.0.22 of the Apify actor `apify/puppeteer-scraper` (was 3.5.0).
+
 ## 3.5.0 - 2026-12-28
 ### Changed
 * Regenerated from build 3.0.22 of the Apify actor `apify/puppeteer-scraper` (was 3.4.0).

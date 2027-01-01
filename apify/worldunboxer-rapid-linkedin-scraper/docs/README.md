@@ -2,13 +2,13 @@
 
 # Linkedin Jobs Scraper
 
-The Apify actor [`worldunboxer/rapid-linkedin-scraper`](https://apify.com/worldunboxer/rapid-linkedin-scraper) as typed Telo kinds, generated from its default build **1.2.168** (module version **1.8.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
+The Apify actor [`worldunboxer/rapid-linkedin-scraper`](https://apify.com/worldunboxer/rapid-linkedin-scraper) as typed Telo kinds, generated from its default build **1.2.173** (module version **1.9.0**). Runs use whatever build the actor has as default when they start, so they keep working as Apify retires old builds; the input types below are refreshed weekly and can lag an actor that changed its input since.
 
 Scrape LinkedIn jobs with powerful search and advanced filters using keywords, search URLs and locations.🔥$0.10/1K jobs. Extract job listing, full job details, and company details directly from LinkedIn job search results.
 
 ## Pricing
 
-Pay per event — Job result $0.0001, Job data enrichment $0.00025, Actor Start $0.00005 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
+Pay per event — Job Listing $0.0001, Job Details Enrichment $0.00025, Actor Start $0.00005, Company Details Enrichment $0.0007, Filtered Job $0.0001 (Free-plan prices; paid plans pay less). Cap the spend with `maxTotalChargeUsd`.
 
 Runs are charged to the Apify account whose token the `ApifyClient` holds. See the [Store page](https://apify.com/worldunboxer/rapid-linkedin-scraper) for current prices.
 
@@ -16,7 +16,7 @@ Runs are charged to the Apify account whose token the `ApifyClient` holds. See t
 
 ```yaml
 imports:
-  Actor: oci://ghcr.io/telorun/apify/worldunboxer-rapid-linkedin-scraper@1.8.0#sha256-…
+  Actor: oci://ghcr.io/telorun/apify/worldunboxer-rapid-linkedin-scraper@1.9.0#sha256-…
 ```
 
 Pin the digest with `telo upgrade`. The module re-exports `ApifyClient`, so it is the only import needed.
@@ -67,7 +67,7 @@ The actor accepts fields beyond these.
 | `boolean_search_strings` | array |  |  | Boolean Search Strings — Optional. Search with AND, OR, NOT, quotes and parentheses, e.g. '(Data Engineer OR Analytics Engineer) AND Python NOT Intern'. Write operators in capitals; '-word' also means NOT. Works alongside Job Titles / Keywords and uses the same location and filters. LinkedIn applies |
 | `geo_ids` | array |  |  | Location IDs — Optional. LinkedIn location IDs (numbers, e.g. '101389470') to search directly, without looking up a name. An ID can be a city, region or country. Combined with 'Cities': the places from both lists are searched, each on its own. A location's ID is the number after 'geoId=' in the addr |
 | `company_ids` | array |  |  | Company IDs — Optional. LinkedIn company IDs (numbers, e.g. '1337') to search directly, without looking up a name. Combined with 'Company Names': the companies from both lists are searched. A company's ID is the number after 'f_C=' in the address of a LinkedIn jobs search filtered by that company. |
-| `exclude_job_ids` | array |  |  | Exclude Job IDs — Optional. LinkedIn job IDs (numbers, e.g. '4419969671') to leave out. These jobs are not returned. Pass the job IDs of a previous run to receive only new jobs. +$0.1/1k excluded jobs. |
+| `exclude_job_ids` | array |  |  | Exclude Job IDs ($) — Optional. LinkedIn job IDs (numbers, e.g. '4419969671') to leave out. These jobs are not returned. Pass the job IDs of a previous run to receive only new jobs. +$0.1/1k excluded jobs. |
 | `job_post_time` | string |  |  | Custom Job Post Time — Optional custom posting window, used only when 'Job Posting Time' is not set. Enter the time in seconds as a positive whole number (e.g., 86400 for 1 day, 172800 for 2 days). |
 
 ## Output

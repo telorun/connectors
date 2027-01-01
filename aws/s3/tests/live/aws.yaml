@@ -1,0 +1,32 @@
+kind: Telo.Application
+metadata:
+  name: S3LiveAws
+  version: 1.0.0
+  description: |
+    S3.Bucket against AWS S3 itself: everything a blob store promises, by the suite every
+    backend runs, and the conditional puts tested against a container in tests/e2e/. In
+    no suite; run by hand against a bucket that exists already and may hold other objects:
+
+      S3_LIVE_BUCKET=… S3_ACCESS_KEY_ID=… S3_SECRET_ACCESS_KEY=… telo ./aws/s3/tests/live/aws.yaml
+
+    The key needs s3:PutObject, s3:GetObject, s3:DeleteObject and s3:AbortMultipartUpload
+    on the objects, and s3:ListBucket and s3:ListBucketMultipartUploads on the bucket.
+imports:
+  S3: ../..
+  BlobConformance: { source: oci://ghcr.io/telorun/blob-conformance@0.2.0#sha256-pJy_h5HCC8PL4O_lIpZzVPf6aGuSgI1_NrOp0uwhvwM, resources: { store: !ref store } }
+  ConditionalPut: { source: ../__fixtures__/conditional-put.yaml, resources: { bucket: !ref store } }
+variables:
+  bucket: { env: S3_LIVE_BUCKET, type: string }
+  region: { env: S3_LIVE_REGION, type: string, default: eu-central-1 }
+secrets:
+  accessKeyId: { env: S3_ACCESS_KEY_ID, type: string }
+  secretAccessKey: { env: S3_SECRET_ACCESS_KEY, type: string }
+targets: [!ref BlobConformance.suite, !ref ConditionalPut.suite]
+---
+kind: S3.Bucket
+metadata: { name: store }
+bucketName: !cel "variables.bucket"
+endpoint: !interpolate "https://s3.${{ variables.region }}.amazonaws.com"
+region: !cel "variables.region"
+accessKeyId: !cel "secrets.accessKeyId"
+secretAccessKey: !cel "secrets.secretAccessKey"

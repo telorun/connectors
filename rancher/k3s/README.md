@@ -23,7 +23,7 @@ Declare k3s cluster nodes in a Telo manifest. Each node is a resource; `telo ./c
 kind: Telo.Application
 metadata: { name: cluster, version: 1.0.0 }
 imports:
-  Shell: oci://ghcr.io/telorun/shell@0.15.0#sha256-Zf-iwIS18ECkrhNpUUyjnXMWLq4LxWm2KnExhNS1ojI
+  Shell: oci://ghcr.io/telorun/shell@0.15.1#sha256-iZjlW7ejg9vnwFd8SFzdtJcSFhLcX8XLyVHlUeYoWWg
   K3s: oci://ghcr.io/telorun/rancher/k3s@0.1.0
 secrets:
   k3sToken: { env: K3S_TOKEN, type: string }

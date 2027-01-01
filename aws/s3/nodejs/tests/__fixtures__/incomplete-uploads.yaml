@@ -1,0 +1,28 @@
+# Reads the multipart uploads a bucket still holds unfinished, which no operation of the
+# module answers: an upload a put left behind is stored and billed, yet invisible to
+# every read. Kept beside the controllers so its own resolves their S3 client.
+kind: Telo.Library
+metadata:
+  name: IncompleteUploads
+  version: 1.0.0
+  description: Test fixture, counts the multipart uploads left unfinished under a key prefix.
+imports: { S3: ../../.. }
+exports: { kinds: [Count] }
+---
+kind: Telo.Definition
+metadata:
+  name: Count
+  description: Counts the multipart uploads left unfinished under a key prefix of a bucket.
+extends: Telo.Operation
+controllers: [pkg:telo/local/js?path=./incomplete-uploads.mjs&local_path=./incomplete-uploads.ts#Count]
+inputType:
+  kind: Telo.JsonSchema
+  schema: { type: object, additionalProperties: false, required: [prefix], properties: { prefix: { type: string } } }
+outputType:
+  kind: Telo.JsonSchema
+  schema: { type: object, additionalProperties: false, required: [count], properties: { count: { type: integer } } }
+schema:
+  type: object
+  additionalProperties: false
+  required: [bucket]
+  properties: { bucket: { x-telo-ref: { kind: S3.Bucket, use: dependency } } }

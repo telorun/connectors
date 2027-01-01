@@ -10,7 +10,7 @@ import { moduleDirName, moduleName } from "./lib.mjs";
 // The `run` module the Start kind's poll loop is built from. Bump with
 // `telo upgrade` on the sample fixture, then copy the pinned line here.
 export const RUN_IMPORT =
-  "oci://ghcr.io/telorun/run@0.38.0#sha256-oVb2J7H-3ogoK321drmilB2IkWk_nIK8R-uMN3AgOvA";
+  "oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0";
 
 const TERMINAL = ["SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"];
 

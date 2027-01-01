@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.5.150 of the Apify actor `johnvc/YoutubeTranscripts` (was 0.3.0).
+
 ## 0.3.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.5.149 of the Apify actor `johnvc/YoutubeTranscripts` (was 0.2.0).

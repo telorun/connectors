@@ -5,9 +5,9 @@ Read and write objects in an S3-compatible bucket from a Telo manifest. Targets 
 ## Why use this
 
 - **Declarative bucket binding** — `S3.Bucket` carries credentials and endpoint config once; every `Get`/`Put`/`List` references it by name.
-- **Stream-friendly** — `S3.Put` accepts byte streams (codecs compose), so large uploads don't buffer in memory.
+- **Streamed uploads** — `Blob.Put` stores a byte stream in parts, so a large upload is never held whole in memory. `S3.Put` takes a string or bytes.
 - **Listing as a first-class operation** — `S3.List` returns paginated keys for iteration in `Telo.Sequence`.
-- **A blob store** — `S3.Bucket` extends `Blob.Store`, so the storage-neutral `Blob.Put`/`Get`/`Head`/`Delete` run against a bucket, with streamed multipart uploads.
+- **A blob store** — `S3.Bucket` extends `Blob.Store`, so the storage-neutral `Blob.Put`/`Get`/`Head`/`Delete` run against a bucket, with streamed multipart uploads and conditional writes: a put carrying an ETag replaces the object only while it still has it.
 - **Provider-agnostic** — point `S3.Bucket` at any S3-API endpoint and the rest of the manifest doesn't change.
 
 ## Kinds
@@ -15,7 +15,7 @@ Read and write objects in an S3-compatible bucket from a Telo manifest. Targets 
 | Kind | Purpose |
 | --- | --- |
 | `S3.Bucket` | Declare an S3 bucket (endpoint, region, credentials). |
-| `S3.Put` | Upload bytes or a stream to a key. |
+| `S3.Put` | Upload a string or bytes to a key. |
 | `S3.Get` | Fetch an object's bytes by key. |
 | `S3.List` | List keys under a prefix. |
 | `S3.Delete` | Remove an object by key (idempotent). |
@@ -25,20 +25,23 @@ Read and write objects in an S3-compatible bucket from a Telo manifest. Targets 
 
 ```yaml
 kind: Telo.Application
-metadata: { name: s3-app, version: 1.0.0 }
+metadata: { name: S3App, version: 1.0.0 }
 imports:
-  S3: oci://ghcr.io/telorun/aws/s3@0.8.0
+  S3: oci://ghcr.io/telorun/aws/s3@<version>
+secrets:
+  accessKeyId: { env: S3_ACCESS_KEY_ID, type: string }
+  secretAccessKey: { env: S3_SECRET_ACCESS_KEY, type: string }
+targets:
+  - invoke: { kind: S3.Put, bucketRef: !ref uploads }
+    inputs: { key: reports/today.json, body: '{"orders":42}', contentType: application/json }
 ---
 kind: S3.Bucket
-metadata: { name: Uploads }
-name: my-uploads
-region: us-east-1
----
-kind: S3.Put
-metadata: { name: SaveReport }
-bucket: { kind: S3.Bucket, name: Uploads }
-key: reports/today.json
-body: !cel "resources.GenerateReport.bytes"
+metadata: { name: uploads }
+bucketName: my-uploads
+endpoint: https://s3.eu-central-1.amazonaws.com
+region: eu-central-1
+accessKeyId: !cel "secrets.accessKeyId"
+secretAccessKey: !cel "secrets.secretAccessKey"
 ```
 
 ## Reference

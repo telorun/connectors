@@ -5,7 +5,7 @@ metadata: { name: InvalidAuthFixture, version: 1.0.0 }
 # `telo check` with exactly two SCHEMA_VIOLATIONs.
 imports:
   GoogleAuth: ../../
-  Http: oci://ghcr.io/telorun/http-client@0.29.0#sha256-sb2TXGAbciSvNlwjBPPacuj6FQcK8EgKdiu56n7agjA
+  Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
 targets: []
 ---
 # no auth at all

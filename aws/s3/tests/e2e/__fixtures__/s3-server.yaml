@@ -1,0 +1,60 @@
+# An S3-compatible server of its own for one test (RustFS), removed with its data when
+# the test ends. Import it once per test file, and use the bucket it exports, or connect
+# with:
+#
+#   endpoint: !interpolate "http://${{ resources.S3Server.endpoint.status.host }}:${{ resources.S3Server.endpoint.status.port }}"
+#   forcePathStyle: true
+#   accessKeyId: telo-s3-access
+#   secretAccessKey: telo-s3-secret
+#   createIfMissing: true
+kind: Telo.Library
+metadata:
+  name: S3Server
+  version: 1.0.0
+  description: Test fixture, a disposable S3-compatible server that honours If-Match.
+imports:
+  S3: ../../..
+  Container: oci://ghcr.io/telorun/container@0.5.1#sha256-Kk1omduiBem7eyH4uyUqbbTVM6_gTuHdW_LEES73fk8
+  Docker: oci://ghcr.io/telorun/docker@0.5.1#sha256-FdZ5chmhxbHu0PfFO2LjWwcZr7lJ_Zza5-lzz1i_Wes
+variables: { engineUrl: { type: string, description: The container engine's endpoint. } }
+secrets:
+  engineToken: { type: string, description: The bearer token the engine asks for; empty for none. }
+exports: { resources: [server, endpoint, store] }
+---
+kind: Docker.Engine
+metadata: { name: engine }
+endpoint: !cel "variables.engineUrl"
+token: !cel "secrets.engineToken"
+---
+kind: Container.Instance
+metadata: { name: server }
+engine: !ref engine
+# RustFS 1.1.0.
+image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+user: "10001:10001"
+env:
+  RUSTFS_ACCESS_KEY: telo-s3-access
+  RUSTFS_SECRET_KEY: telo-s3-secret
+  # The region S3.Bucket signs for by default; RustFS creates buckets in its own alone.
+  RUSTFS_REGION: auto
+  RUSTFS_CONSOLE_ENABLE: "false"
+  # The ready line is an info record; an empty directory sends the log to standard output.
+  RUSTFS_OBS_LOGGER_LEVEL: info
+  RUSTFS_OBS_LOG_DIRECTORY: ""
+ports: [9000]
+readiness: { kind: Container.LogReady, text: Runtime node readiness reached }
+lifetime: 1h
+---
+kind: Container.Port
+metadata: { name: endpoint }
+container: !ref server
+port: 9000
+---
+kind: S3.Bucket
+metadata: { name: store }
+bucketName: exported
+endpoint: !interpolate "http://${{ resources.endpoint.status.host }}:${{ resources.endpoint.status.port }}"
+forcePathStyle: true
+accessKeyId: telo-s3-access
+secretAccessKey: telo-s3-secret
+createIfMissing: true

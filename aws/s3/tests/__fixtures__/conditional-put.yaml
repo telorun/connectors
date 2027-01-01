@@ -1,0 +1,182 @@
+# What a conditional put rests on in a real S3 service beyond the store contract's own
+# suite: a content longer than one 8 MiB part, one refused with parts already sent, puts
+# racing on one entity-tag, and what the probe leaves. Run against a bucket by `targets: [!ref <Alias>.suite]`; every case
+# works beneath a key prefix it mints and deletes what it stored.
+kind: Telo.Library
+metadata:
+  name: S3ConditionalPut
+  version: 1.0.0
+  description: Test fixture, conditional puts of a bucket that only a real service can answer.
+imports:
+  S3: ../..
+  Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
+  IncompleteUploads: ../../nodejs/tests/__fixtures__/incomplete-uploads.yaml
+  Run: oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0
+  Stream: oci://ghcr.io/telorun/stream@0.16.1#sha256-cu9FmcehPfL9yfZDpgh4eweuN9mW1OpbZyJRTNAj1kY
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+resources: { bucket: { kind: S3.Bucket, description: The bucket under test. } }
+exports: { resources: [suite] }
+---
+kind: Telo.Target
+metadata: { name: suite }
+targets: [!ref largeContent, !ref overBound, !ref racing]
+---
+kind: Blob.Put
+metadata: { name: put }
+store: !ref bucket
+---
+kind: Blob.Head
+metadata: { name: head }
+store: !ref bucket
+---
+kind: Blob.Delete
+metadata: { name: delete }
+store: !ref bucket
+---
+# 1 MiB chunks, put while the blob has a given tag and refused over 16 MiB, two full parts.
+kind: Telo.Sequence
+metadata: { name: putLarge }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    additionalProperties: false
+    required: [key, chunks, ifMatch]
+    properties: { key: { type: string }, chunks: { type: integer }, ifMatch: { type: string, minLength: 1 } }
+steps:
+  - { name: kib, value: !cel "range(1024).map(i, 'k').join('')" }
+  - { name: mib, value: !cel "range(1024).map(i, steps.kib.result).join('')" }
+  - { name: source, invoke: { kind: Stream.Of }, inputs: { items: !cel "range(inputs.chunks).map(i, bytes(steps.mib.result))" } }
+  - name: attempted
+    try:
+      - name: stored
+        invoke: !ref put
+        inputs:
+          key: !cel "inputs.key"
+          content: !cel "steps.source.result.output"
+          contentType: application/octet-stream
+          maxBytes: 16777216
+          ifMatch: !cel "inputs.ifMatch"
+    catch:
+      - { name: refused, value: !cel "error.code" }
+outputs:
+  etag: !cel "steps.?stored.?result.?etag.orValue('')"
+  refused: !cel "steps.?refused.?result.orValue('')"
+---
+# A multipart upload is compared when it is completed: with a stale tag it stores nothing
+# and leaves no upload behind, with the current one it replaces the object. Where the first
+# of them is the bucket's first conditional put, the probe sent before it leaves neither an
+# object nor its own upload beside the key: both are looked for by prefix.
+kind: Telo.Sequence
+metadata: { name: largeContent }
+steps:
+  - { name: key, value: !interpolate "conditional-put/${{ uuidv4() }}/large" }
+  - name: case
+    try:
+      - name: first
+        invoke: !ref put
+        inputs: { key: !cel "steps.key.result", content: !cel "bytes('one')", contentType: text/plain }
+      - name: second
+        invoke: !ref put
+        inputs: { key: !cel "steps.key.result", content: !cel "bytes('second')", contentType: text/plain }
+      - { name: stale, invoke: !ref putLarge, inputs: { key: !cel "steps.key.result", chunks: 9, ifMatch: !cel "steps.first.result.etag" } }
+      - { name: kept, invoke: !ref head, inputs: { key: !cel "steps.key.result" } }
+      - name: uploads
+        invoke: { kind: IncompleteUploads.Count, bucket: !ref bucket }
+        inputs: { prefix: !cel "steps.key.result" }
+      - { name: beside, invoke: { kind: S3.List, bucketRef: !ref bucket }, inputs: { prefix: !cel "steps.key.result" } }
+      - { name: current, invoke: !ref putLarge, inputs: { key: !cel "steps.key.result", chunks: 9, ifMatch: !cel "steps.second.result.etag" } }
+      - { name: replaced, invoke: !ref head, inputs: { key: !cel "steps.key.result" } }
+      - name: check
+        invoke: !ref Assert.equals
+        inputs:
+          actual:
+            stale: !cel "steps.stale.result.refused"
+            kept: !cel "steps.kept.result"
+            uploads: !cel "steps.uploads.result.count"
+            keys: !cel "steps.beside.result.keys"
+            current: !cel "steps.current.result.refused"
+            replaced: !cel "steps.replaced.result"
+          expected:
+            stale: ERR_BLOB_PRECONDITION_FAILED
+            kept: { size: 6, contentType: text/plain, etag: !cel "steps.second.result.etag" }
+            uploads: 0
+            keys: [!cel "steps.key.result"]
+            current: ""
+            replaced: { size: 9437184, contentType: application/octet-stream, etag: !cel "steps.current.result.etag" }
+    finally:
+      - { name: cleanup, invoke: !ref delete, inputs: { key: !cel "steps.key.result" } }
+---
+# A content that crosses its bound once two parts are sent: the upload under way is aborted.
+kind: Telo.Sequence
+metadata: { name: overBound }
+steps:
+  - { name: key, value: !interpolate "conditional-put/${{ uuidv4() }}/over" }
+  - name: case
+    try:
+      - name: stored
+        invoke: !ref put
+        inputs: { key: !cel "steps.key.result", content: !cel "bytes('one')", contentType: text/plain }
+      - { name: over, invoke: !ref putLarge, inputs: { key: !cel "steps.key.result", chunks: 17, ifMatch: !cel "steps.stored.result.etag" } }
+      - { name: kept, invoke: !ref head, inputs: { key: !cel "steps.key.result" } }
+      - name: uploads
+        invoke: { kind: IncompleteUploads.Count, bucket: !ref bucket }
+        inputs: { prefix: !cel "steps.key.result" }
+      - name: check
+        invoke: !ref Assert.equals
+        inputs:
+          actual:
+            refused: !cel "steps.over.result.refused"
+            etag: !cel "steps.kept.result.etag"
+            uploads: !cel "steps.uploads.result.count"
+          expected: { refused: ERR_BLOB_TOO_LARGE, etag: !cel "steps.stored.result.etag", uploads: 0 }
+    finally:
+      - { name: cleanup, invoke: !ref delete, inputs: { key: !cel "steps.key.result" } }
+---
+# Eight puts holding the same tag at once: the service stores exactly one.
+kind: Telo.Sequence
+metadata: { name: racing }
+steps:
+  - { name: key, value: !interpolate "conditional-put/${{ uuidv4() }}/contested" }
+  - name: case
+    try:
+      - name: original
+        invoke: !ref put
+        inputs: { key: !cel "steps.key.result", content: !cel "bytes('original')", contentType: text/plain }
+      - name: puts
+        invoke:
+          kind: Run.Projection
+          inputType:
+            kind: Telo.JsonSchema
+            schema:
+              type: object
+              additionalProperties: false
+              required: [key, etag]
+              properties: { key: { type: string }, etag: { type: string, minLength: 1 } }
+          elementType:
+            kind: Telo.JsonSchema
+            schema: { type: object, additionalProperties: false, required: [etag], properties: { etag: { type: string } } }
+          collection: !cel "range(8)"
+          concurrency: 8
+          steps:
+            - name: attempted
+              try:
+                - name: stored
+                  invoke: !ref put
+                  inputs:
+                    key: !cel "inputs.key"
+                    content: !cel "bytes('writer ' + string(index))"
+                    contentType: text/plain
+                    ifMatch: !cel "inputs.etag"
+              catch:
+                - { name: refused, value: !cel "error.code" }
+          outputs: { etag: !cel "steps.?stored.?result.?etag.orValue('')" }
+        inputs: { key: !cel "steps.key.result", etag: !cel "steps.original.result.etag" }
+      - { name: winner, invoke: !ref head, inputs: { key: !cel "steps.key.result" } }
+      - name: check
+        invoke: !ref Assert.equals
+        inputs:
+          actual: !cel "steps.puts.result.map(p, p.etag).filter(etag, etag != '')"
+          expected: [!cel "steps.winner.result.etag"]
+    finally:
+      - { name: cleanup, invoke: !ref delete, inputs: { key: !cel "steps.key.result" } }

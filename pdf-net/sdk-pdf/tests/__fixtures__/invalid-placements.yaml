@@ -1,0 +1,23 @@
+# The editor placed four ways `telo check` refuses.
+kind: Telo.Application
+metadata: { name: InvalidPlacements, version: 1.0.0 }
+imports: { Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo, SdkPdf: ../.. }
+variables:
+  key: { env: PDF_LICENSE_KEY, type: string, $ref: "telo://SdkPdf/LicenseKey" }
+---
+kind: Ui.Page
+metadata: { name: document }
+path: /documents/{id}
+children:
+  - kind: Ui.Component
+    component: !ref SdkPdf.editor
+    props: { url: { path: "/api/documents/{id}", pathParams: { id: !cel "params.nope" } }, licenseKey: !cel "variables.key" }
+  - kind: Ui.Component
+    component: !ref SdkPdf.editor
+    props: { url: { path: "/api/documents/{id}" }, licenseKey: !cel "variables.key" }
+  - kind: Ui.Component
+    component: !ref SdkPdf.editor
+    props: { url: /api/documents/sample, licenseKey: trial }
+  - kind: Ui.Component
+    component: !ref SdkPdf.editor
+    props: { licenseKey: !cel "variables.key" }

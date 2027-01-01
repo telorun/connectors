@@ -6,8 +6,8 @@ kind: Telo.Application
 metadata: { name: LambdaSqsDispatchTest, version: 1.0.0 }
 imports:
   Lambda: ..
-  JavaScript: oci://ghcr.io/telorun/javascript@0.15.0#sha256-fnA9pzDDOvULxEV83vafcW-hWwgE0kwes7dvy59gvxU
-  Assert: oci://ghcr.io/telorun/assert@0.26.1#sha256-Poxm6ATRL3N5fQ3MWcYxJYRpwdvnTL8RyiYcX-QGOOo
+  JavaScript: oci://ghcr.io/telorun/javascript@0.15.1#sha256-P-pwLVQK0rzCyNEBoxDZo5OW1fGYEU7CB9zEheMndkc
+  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
 targets:
   - !ref testSqsDispatch
 ---

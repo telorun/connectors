@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2027-01-01
+### Changed
+* Regenerated from build 0.0.320 of the Apify actor `maxcopell/tripadvisor` (was 0.5.0).
+
 ## 0.5.0 - 2026-12-28
 ### Changed
 * Regenerated from build 0.0.320 of the Apify actor `maxcopell/tripadvisor` (was 0.4.0).
