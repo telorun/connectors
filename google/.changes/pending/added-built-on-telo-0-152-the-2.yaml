@@ -1,4 +1,0 @@
-units:
-  sign-in: Added
-body: "Built on telo 0.152: the modules it imports are on their latest versions.
-  Breaking: needs telo 0.152 or later."

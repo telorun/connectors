@@ -3,42 +3,42 @@
 # `release verify` reconciles it against the registries.
 units:
   auth:
-    version: 0.5.0
-    registry: oci://ghcr.io/telorun/google
-    layers:
-      telo:
-        .:
-          manifest: sha256-4Jkc-9MeNE3M7AWE3KIy_r56KFW98DrXLZsT5Sy6BMw
-          sbom: sha256-M4p6NSvjAG_1InnH4z89CXb9W91b9gdBBVx1EBFiSDE
-  drive:
-    version: 0.7.0
-    registry: oci://ghcr.io/telorun/google
-    layers:
-      telo:
-        .:
-          manifest: sha256-LryRAGgf0BYYSuF_8beHe-Eio9Mh-mWJv1k9MDSZYaI
-          sbom: sha256-TJvnYnbXTLnGh2LkGsLgCaIV89U63qSb7bVNA3iHRMw
-  gmail:
     version: 0.6.0
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-2gTbkkhrBaFT3YnhGXeyKdZ1P6ts77pEzxinxK0RKp0
-          sbom: sha256-mbD2QuMJe3Kif7dBW1bIpeuZblRQDiUXf_4z-QBh4s4
-  sheets:
+          manifest: sha256-v3EgYZoguX0n1ZVdpeKQwsiOmfqW8x2dNrk-9pSZZWs
+          sbom: sha256-qV7GgNChNNH3wGf9YNi_QSN49sB3TBH6e_taq_-7hJw
+  drive:
     version: 0.8.0
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-cltHxXkMWlNMLENauyZDCZCOsNxC4wa6e6rCMOeZJmI
-          sbom: sha256-8qxoZmIpbKVE9r45Cneq2S_ASzmTr5FT3czx5rBD4m4
-  sign-in:
-    version: 0.4.0
+          manifest: sha256-VeVKT8vVp9Emp6ZL40JRTVnYCP-mrApNfMiBj_ujD5Q
+          sbom: sha256-hly3jXvs4MF-Xks_Tq-7eCJqfT0k2rdaAm1-6Pl9kzk
+  gmail:
+    version: 0.7.0
     registry: oci://ghcr.io/telorun/google
     layers:
       telo:
         .:
-          manifest: sha256-Q5HrRRvu0xFnLgR41Q0CSkpMNlOWEmxSS1ZQhKCEKMY
-          sbom: sha256-05rKCI8WHcXJPH6vEecN5FTBBUlYyoo_dTVSvnt9g1U
+          manifest: sha256-glj60lKqzthLbBNB7gnzp6wt3a9CculWc3NXhKzgz-Q
+          sbom: sha256-M_zfDVu27Tii7_Mdm3fAjKPWY0eeds0YlekV-d2o6yc
+  sheets:
+    version: 0.9.0
+    registry: oci://ghcr.io/telorun/google
+    layers:
+      telo:
+        .:
+          manifest: sha256-RxF-MkTorFsW_RkxjJnLjLZ3P48Ri2a3N6TJ4-UTyUA
+          sbom: sha256-2x-04TICkK6SPkq-BFP4ZSe4Ni3CIouOCDQnzGZEKq4
+  sign-in:
+    version: 0.5.0
+    registry: oci://ghcr.io/telorun/google
+    layers:
+      telo:
+        .:
+          manifest: sha256-cIxx_hSyPI-4mf95gXbChrLXtB9MtAASgcID8up9zPI
+          sbom: sha256-1_jQs9rkmF2XZDuAIbW6OVmV87DMBYYMTB0qSiIeH5I

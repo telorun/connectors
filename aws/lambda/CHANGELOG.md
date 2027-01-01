@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 - 2027-01-01
+### Added
+* Built on telo 0.152: the modules and npm packages it uses are on their latest versions.
+
 ## 0.16.0 - 2026-12-28
 ### Added
 * Breaking: Lambda.Function is a Telo.Operation called once per event, no longer a service, because telo 0.148 stopped letting a service be called. Remove it from `targets:`, and on a custom runtime copy custom.mjs again: the Runtime API poll loop moved there from the Function. Standard-module imports are upgraded and kinds declare their role with `extends:`. Requires telo >=0.148.0.

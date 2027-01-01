@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 - 2027-01-01
+### Added
+* Built on telo 0.152: the modules it imports are on their latest versions. Breaking: needs telo 0.151 or later.
+
 ## 0.8.0 - 2026-12-28
 ### Added
 * BREAKING: UpdateValues, AppendValues and BatchUpdateValues default valueInputOption to RAW, so text starting with = is never run as a formula. Write valueInputOption: USER_ENTERED for formulas.
