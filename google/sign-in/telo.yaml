@@ -12,12 +12,12 @@ metadata:
   repository: https://github.com/telorun/connectors
   license: MIT
 requires:
-  # `Telo.PublicUrl` is a kernel-declared need type from 0.118.0.
-  telo: ">=0.152.0"
+  # A need is read as `needs.<name>` from 0.153.0.
+  telo: ">=0.153.0"
 imports:
   GoogleAuth: ../auth
   OAuth: oci://ghcr.io/telorun/oauth-client@0.17.0#sha256-P5XgqOE9yKfENCv2ou5sbAoFi6UMHigUaTWckp6OK_U
-  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Http: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
 # The address Google sends the browser back to. It lives in this library rather
 # than in google/auth because an address need must be forwarded by every
 # importer: on google/auth it would be forced on every Gmail, Drive and Sheets
@@ -102,7 +102,7 @@ resources:
         invoke: !ref authorize
         inputs:
           redirectUri: !cel >-
-            trimSuffix(string(resources.site.url), '/')
+            trimSuffix(string(needs.site.url), '/')
             + self.?path.orValue('/auth/google') + '/callback'
     outputs:
       url: !cel "steps.authorize.result.url"

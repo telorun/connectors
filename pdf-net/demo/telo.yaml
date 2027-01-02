@@ -8,12 +8,12 @@ metadata:
     its own for every document. Files are kept in a directory. Without a
     license key of your own, a trial key is requested once, at the first start.
 imports:
-  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Http: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
   HttpClient: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
   Fs: oci://ghcr.io/telorun/fs@0.17.2#sha256-A01iAcFEKhOd9SG4LoA-TbdW1cxjZA3ErB881EiW5JE
   Log: oci://ghcr.io/telorun/log@0.5.0#sha256-pffMINXVmDS0moApsLsOb2OTdzfZbKwHltyZEEfBO3Y
-  Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo
-  UiReact: oci://ghcr.io/telorun/ui-react@0.29.1#sha256-CtCsJLpzI-xjtwumTdRArXi8WeQOoMky5CgHJsTEYCk
+  Ui: oci://ghcr.io/telorun/ui@0.26.0#sha256-Ithj7jufS5yJo1nc3pFGnlpDw5IQ3JQX7vkav3JX5QY
+  UiReact: oci://ghcr.io/telorun/ui-react@0.30.0#sha256-xXJdll8XRA826O0sz41zntPwJjW5li2qkVF2f5hhcSM
   BlobFs: oci://ghcr.io/telorun/blob-fs@0.6.1#sha256-vC2v05MwMOFlpr5cC8TBemEc3N9zYXxFBKoCAQXQ3qo
   Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
   Octet: oci://ghcr.io/telorun/octet-codec@0.17.0#sha256-Q20KpX1TXJVhfbhQDyDrGwSYzwVEegjiLPXAVcM0Wj0
@@ -57,7 +57,7 @@ targets:
   - !ref keepTrialKey
   - !ref server
   - invoke: { kind: Telo.OpenUrl }
-    inputs: { url: !cel "resources.?site.?url.optMap(u, string(u)).orValue('http://localhost:' + string(dyn(ports.http)))" }
+    inputs: { url: !cel "needs.?site.?url.optMap(u, string(u)).orValue('http://localhost:' + string(dyn(ports.http)))" }
 ---
 kind: BlobFs.Store
 metadata: { name: documents }

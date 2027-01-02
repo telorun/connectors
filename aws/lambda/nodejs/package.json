@@ -61,8 +61,8 @@
     "@telorun/http-dispatch": "^0.19.2"
   },
   "devDependencies": {
-    "@telorun/kernel": "^0.152.1",
-    "@telorun/sdk": "^0.152.1",
+    "@telorun/kernel": "^0.153.0",
+    "@telorun/sdk": "^0.153.0",
     "@types/node": "^20.19.43",
     "testcontainers": "^10.28.0",
     "typescript": "^5.9.3",

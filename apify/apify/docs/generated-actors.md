@@ -57,7 +57,8 @@ module's CHANGELOG.
 writes generated versions directly; they need no release fragment, and
 `scripts/publish-modules.mjs` pushes any generated version not yet in the
 registry. It runs after every released module, so the core is always pushed
-first.
+first. The workflow then registers every module with the Telo hub
+(`telo module register`), so `telo search` finds them.
 
 Consequences:
 

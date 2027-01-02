@@ -2,7 +2,7 @@
 # fault, and an application started with a license key that is none.
 kind: Telo.Application
 metadata: { name: SdkPdfRefusalsTest, version: 1.0.0 }
-imports: { App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE, Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g }
+imports: { App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE, Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY }
 variables: { key: { env: SDK_PDF_REFUSALS_TEST_KEY, type: string, default: trial } }
 targets: [!ref placements, !ref test]
 ---

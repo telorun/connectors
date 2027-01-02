@@ -13,7 +13,7 @@ metadata:
 imports:
   S3: ../
   JS: oci://ghcr.io/telorun/javascript@0.15.1#sha256-P-pwLVQK0rzCyNEBoxDZo5OW1fGYEU7CB9zEheMndkc
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 # The two negative cases feed their invalid values through variables: the
 # analyzer statically rejects an out-of-contract literal at a dispatch site, but
 # these tests exist to prove the RUNTIME raises ERR_INVALID_INPUT.

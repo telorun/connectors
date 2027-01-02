@@ -15,7 +15,7 @@ imports:
   Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
   Stream: oci://ghcr.io/telorun/stream@0.16.1#sha256-cu9FmcehPfL9yfZDpgh4eweuN9mW1OpbZyJRTNAj1kY
   Octet: oci://ghcr.io/telorun/octet-codec@0.17.0#sha256-Q20KpX1TXJVhfbhQDyDrGwSYzwVEegjiLPXAVcM0Wj0
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 variables:
   engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
 secrets:

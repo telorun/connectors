@@ -10,8 +10,8 @@ imports:
   Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
   Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
   Pdf: oci://ghcr.io/telorun/pdf@0.13.1#sha256-IEPDei9bWt40dVIg3wJKhvV8fiZDVZT8jALO8UtTjlQ
-  Pw: oci://ghcr.io/telorun/playwright-local@0.4.1#sha256-RhgldhCf15idS2tmI2Yumza9Y7-Ks7QvCsFWgJpt80Q
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Pw: oci://ghcr.io/telorun/playwright-local@0.5.0#sha256-GEcdrvU4MT6ewLhYzd5_m9LvvZ6NoMQ0gfpIqfNN3CY
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 variables:
   licenseKey: { env: PDF_LICENSE_KEY, type: string }
   stateRoot:

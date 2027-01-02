@@ -8,7 +8,8 @@
 # directory here is a generated per-actor module (scripts/apify/generate.mjs)
 # whose version is its own semver, bumped by the generator when its manifest changes, so its version
 # is written by the generator and it is published by scripts/publish-modules.mjs
-# directly. See apify/README.md.
+# directly. See apify/docs/generated-actors.md.
 release:
+  ecosystems: { telo: { registry: "oci://ghcr.io/telorun/apify" } }
   units:
     - { path: apify, ecosystem: telo }

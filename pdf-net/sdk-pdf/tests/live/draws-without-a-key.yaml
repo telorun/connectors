@@ -6,8 +6,8 @@ kind: Telo.Application
 metadata: { name: SdkPdfDrawsWithoutAKeyTest, version: 1.0.0 }
 imports:
   App: oci://ghcr.io/telorun/app@0.12.1#sha256-wH6E93o9pdEsGmLb0x1S7uMdBUXr7GdtrqveTdKSAdE
-  Pw: oci://ghcr.io/telorun/playwright-local@0.4.1#sha256-RhgldhCf15idS2tmI2Yumza9Y7-Ks7QvCsFWgJpt80Q
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Pw: oci://ghcr.io/telorun/playwright-local@0.5.0#sha256-GEcdrvU4MT6ewLhYzd5_m9LvvZ6NoMQ0gfpIqfNN3CY
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 variables:
   stateRoot:
     env: SDK_PDF_LIVE_TEST_DIR
@@ -52,7 +52,7 @@ steps:
       expected:
         unchosen: No document is chosen
         uploaded: The PDF SDK could not be loaded
-        gap: 24
+        gap: 32
         requested: [/api/documents/a%20b%2Fc]
         missing: This document does not exist
         failing: The document could not be loaded (503)

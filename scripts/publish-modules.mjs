@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Push connector module manifests (and the npm controller each names) to the OCI
-// base under TELO_OCI_REGISTRY, one repo per module: `<base>/<vendor>/<module>`,
-// e.g. oci://ghcr.io/telorun/aws/s3. That is the same destination `telo release`
-// computes for a vendor workspace — `<its registry>/<directory name>` — which is
-// what lets the ledger gate and the publish gate speak about the same artifact.
+// Push connector module manifests (and the npm controller each names) to OCI, one
+// repo per module: `<registry>/<directory name>`, the registry being the one the
+// vendor's telo-workspace.yaml declares, e.g. oci://ghcr.io/telorun/aws/s3. That is
+// the same destination `telo release` computes, which is what lets the ledger gate
+// and the publish gate speak about the same artifact.
 //
 // SEPARATE FROM VERSIONING, deliberately. `telo release` owns module identity,
 // ordering and drift; this only decides what to push and pushes it. A second
@@ -29,8 +29,8 @@
 //
 // Usage: node scripts/publish-modules.mjs
 // Env:
-//   TELO_OCI_REGISTRY  no default; e.g. oci://ghcr.io/telorun — unset skips the pass
-//   TELO_BIN           telo CLI binary (default: `telo` on PATH)
+//   GITHUB_ACTIONS  set by GitHub Actions; the pass is skipped without it
+//   TELO_BIN        telo CLI binary (default: `telo` on PATH)
 
 import { execFile, execFileSync, execSync } from "node:child_process";
 import { promisify } from "node:util";
@@ -39,7 +39,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { generatedModulePaths } from "./apify/lib.mjs";
-import { releaseIn, vendors } from "./release.mjs";
+import { registryFor, releaseIn, vendors } from "./release.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TELO = process.env.TELO_BIN ?? "telo";
@@ -95,12 +95,10 @@ async function ociVersions(dest) {
   return parsed;
 }
 
-// TELO_OCI_REGISTRY has no default: unset skips the pass entirely, so its presence is
-// the gate and a fork or a local run never pushes to someone else's registry off
-// ambient Docker credentials.
-const ociRegistry = process.env.TELO_OCI_REGISTRY?.replace(/\/+$/, "");
-if (!ociRegistry) {
-  console.log("TELO_OCI_REGISTRY unset — skipping the module publish pass.");
+// A local run never pushes off ambient Docker credentials. A fork does not either: the
+// publish job runs in this repository only (.github/workflows/publish.yml).
+if (!process.env.GITHUB_ACTIONS) {
+  console.log("Not in GitHub Actions — skipping the module publish pass.");
   process.exit(0);
 }
 
@@ -118,9 +116,8 @@ for (const vendor of vendors()) {
     if (existsSync(manifest)) {
       modules.push({
         path: `${vendor}/${key}`,
-        vendor,
         manifest,
-        destination: `${ociRegistry}/${vendor}/${key}`,
+        destination: `${registryFor(vendor)}/${key}`,
       });
     }
   }
@@ -131,9 +128,8 @@ for (const path of generatedModulePaths()) {
   const [vendor, key] = path.split("/");
   modules.push({
     path,
-    vendor,
     manifest: join(ROOT, path, "telo.yaml"),
-    destination: `${ociRegistry}/${vendor}/${key}`,
+    destination: `${registryFor(vendor)}/${key}`,
   });
 }
 
@@ -209,7 +205,7 @@ pending.forEach(({ m, version }, i) => {
 if (unanswered.length > 0) {
   console.error(
     `\n${unanswered.length} module${unanswered.length === 1 ? "" : "s"} could not be checked ` +
-      `against ${ociRegistry} — their publish state is UNKNOWN, not up to date:`,
+      `against the registry — their publish state is UNKNOWN, not up to date:`,
   );
   for (const line of unanswered) console.error(`  ${line}`);
 }
@@ -225,7 +221,7 @@ if (publishOrder.length === 0) {
   process.exit(0);
 }
 
-console.log(`\nPushing ${publishOrder.length} module(s) to ${ociRegistry}:`);
+console.log(`\nPushing ${publishOrder.length} module(s):`);
 for (const m of publishOrder) console.log(`  ${m.path} → ${m.destination}`);
 console.log("");
 
@@ -239,18 +235,12 @@ console.log("");
 const failures = [];
 for (const m of publishOrder) {
   try {
-    // `telo publish` checks the destination against the one the vendor's
-    // telo-workspace.yaml assigns, `<registry>/<directory name>`, and reads that
-    // registry from TELO_OCI_REGISTRY. Hand it the vendor base — the same one
-    // scripts/release.mjs passes as --registry — not the org base, or every module
-    // is refused for publishing to `<vendor>/<name>` instead of `<name>`.
     execFileSync(TELO, ["publish", m.destination, m.manifest], {
       stdio: "inherit",
       cwd: ROOT,
-      env: { ...process.env, TELO_OCI_REGISTRY: `${ociRegistry}/${m.vendor}` },
     });
   } catch (err) {
-    failures.push({ path: m.path, message: err instanceof Error ? err.message : String(err) });
+    failures.push({ ...m, message: err instanceof Error ? err.message : String(err) });
     console.error(`\n  push failed for ${m.path} — continuing with remaining modules.`);
   }
 }
@@ -258,7 +248,7 @@ for (const m of publishOrder) {
 if (failures.length > 0) {
   console.error(`\n${failures.length} module push(es) failed:`);
   for (const f of failures) {
-    console.error(`  ${f.path} → ${ociRegistry}`);
+    console.error(`  ${f.path} → ${f.destination}`);
     if (f.message) console.error(`    ${f.message.split("\n")[0]}`);
   }
   process.exit(1);

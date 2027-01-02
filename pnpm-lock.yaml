@@ -22,14 +22,14 @@ importers:
         version: 0.34.52
       '@telorun/http-dispatch':
         specifier: ^0.19.2
-        version: 0.19.2(@telorun/sdk@0.152.1)(vitest@2.1.9(@types/node@20.19.43)(jsdom@25.0.1))
+        version: 0.19.2(@telorun/sdk@0.153.0)(vitest@2.1.9(@types/node@20.19.43)(jsdom@25.0.1))
     devDependencies:
       '@telorun/kernel':
-        specifier: ^0.152.1
-        version: 0.152.1(@telorun/sdk@0.152.1)(bare-buffer@3.7.4)
+        specifier: ^0.153.0
+        version: 0.153.0(@telorun/sdk@0.153.0)(bare-buffer@3.7.4)
       '@telorun/sdk':
-        specifier: ^0.152.1
-        version: 0.152.1
+        specifier: ^0.153.0
+        version: 0.153.0
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
@@ -56,8 +56,8 @@ importers:
         version: 0.34.52
     devDependencies:
       '@telorun/sdk':
-        specifier: ^0.152.1
-        version: 0.152.1
+        specifier: ^0.153.0
+        version: 0.153.0
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
@@ -745,13 +745,13 @@ packages:
     resolution: {integrity: sha512-ZIa7cVLJjL65a9B7n8iQiDTWdFb9vFduXBb+Q4P7qc5JVoyuH2p1JcG2ajR88kbcdsHv3SUFsa0xZymIS5hjcg==}
     engines: {node: '>=18.0.0'}
 
-  '@telorun/analyzer@0.152.1':
-    resolution: {integrity: sha512-zPqL7mJaPSHvgzlYOKUDBtOzXr9f5smYud39gP6tGubLfwq5YWbSM9f3umaylI+WCgpASvqIQkzdo9TtXgeJ0A==}
+  '@telorun/analyzer@0.153.0':
+    resolution: {integrity: sha512-o/6cTS2M03tuSeZUeDpZ2MzyJldd0/8zQDjHpqgDC6YmFT7CHnMFjdeOQu2JQLe2whmu84NOyYXSP5WQSSrvsA==}
     peerDependencies:
       '@telorun/sdk': '*'
 
-  '@telorun/cel@0.152.1':
-    resolution: {integrity: sha512-wuG7QBQb9/2XwrXlcXxUflMt6iuRANpPkFfycbgZBPyUlWBIok+wec0rQmD5N/pfBQh9knn/8W4lYhHzFgoEKg==}
+  '@telorun/cel@0.153.0':
+    resolution: {integrity: sha512-ROR8pMTTNWx6yd5m+503IO/tlicsJ6HrFB6bI8PTOfU8ev05Z8uZTBa25v2DMeOu2hGi/pQPkitkg7Zm5unSbA==}
 
   '@telorun/egress-policy@0.2.0':
     resolution: {integrity: sha512-l8Z02gUf1rvwLZbhJfBxICk5rjCh63lhkyQUJOulrDEHQpHPG0l5jnj7WYlS0JLOHg5t7ZkWDzDVnwhAshgteA==}
@@ -768,30 +768,33 @@ packages:
       vitest:
         optional: true
 
-  '@telorun/kernel@0.152.1':
-    resolution: {integrity: sha512-6AkncXISCqf7Z9JqiS4+KqzmIfP3gWB+6J7n9VNE5viG4AE02oha5HTVCEpR1wHA4QJoRlGF7BOA3SbjFS9BFg==}
+  '@telorun/kernel@0.153.0':
+    resolution: {integrity: sha512-DdrW1DFMmXFrkKYveQVVnbT95/AQqZBeV10PTCunOZJk7RAEE9RBo6z7Js99XzSTxR0LIZWvEM22IjwcdMFSlw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@telorun/sdk': '*'
 
-  '@telorun/message-format@0.152.1':
-    resolution: {integrity: sha512-Zp6U9J8KZeiMN5iiOvvb5NGnGv2Le/VqrGGOyhhLKhPghfFU0ffvC05+wSRZMKzOJt8GNOeGNWsgv0f/LB1ycw==}
+  '@telorun/message-format@0.153.0':
+    resolution: {integrity: sha512-eTm2v9SYLVbflmFpy2odd3DMQfwIqcbiXHPFhzYkdjFhaucD8paLoc2q5slUXvEaBIwxxYLaYSWhNPJaYGs/VA==}
 
-  '@telorun/oci-client@0.4.0':
-    resolution: {integrity: sha512-H1ZZx1hYxOAd0soQ7DSAQxOL3OtTV45B1N9TFfCUeQX/9YB4PJ1JWOaao+FlUGFFZcnsdjwp7WG2jjzdGteuSg==}
+  '@telorun/oci-client@0.5.0':
+    resolution: {integrity: sha512-P/y1R1NUd7R8nxDjKDe4aOWRT8ZrUqCIUq5K8UCLp0GTdH0KeaL3Izw24ALpdNOU8tQ7CpALQubtfLrRwo/5YQ==}
 
-  '@telorun/release@0.5.3':
-    resolution: {integrity: sha512-Qk7RH3zhJe+buD6sSQ3gtqUTHw19i2bMuifOBG+p+seNP10VTVJDfanvftpAHIg9D6UgucUrZnjj0RlpVLd1bg==}
+  '@telorun/release@0.6.0':
+    resolution: {integrity: sha512-BdQtCB5JwS8nqcuiZxo6BSo9hcBDnLszB5AvHMsM2GzbLDMDI5qebPjXIV5wDYx4E+q4+Rwvw9d10sJMSnv7kA==}
     hasBin: true
 
-  '@telorun/sdk@0.152.1':
-    resolution: {integrity: sha512-o2UKYn6hIChtdEQPAHgs19Dcb0YL+cdFQU6VryVqKmtJ//ycW9nMoZrj0T3OtoL7EgKqL0eTqU1nwb9AN2UN8w==}
+  '@telorun/sdk@0.153.0':
+    resolution: {integrity: sha512-qLdDA2yLHHNUNink5nvxjYxYqWqNSefQwx3XnAJGd3pj4pt9BTSDggDXfJmS6BXLPC6pXzeGH71K36F4s+EaIQ==}
 
   '@telorun/secret-seed@0.2.1':
     resolution: {integrity: sha512-8vfFg/sHpTyKOLkmg/Lf815eeIDtEF09U9/4D2muY29Fi82+Y0c/hsa/ffZJZ39zEoglwHWH/E/8OKtwu2Ai7w==}
 
-  '@telorun/templating@0.152.1':
-    resolution: {integrity: sha512-hE1G7dBwTp82NjwUW8cFppARL4SBict/su8eaQAPZkBTWxuPejQ+EWnGH4TNTcMPZyCSIc5xpKgj0guzBmuv2Q==}
+  '@telorun/service-address@0.2.0':
+    resolution: {integrity: sha512-MbTAOGLkc7nBfIqMxLGmvluntwl3SRC3pF74lQquanMQ6zZFZNijNICD3Bf8u7JBe5e8/T38zAa5VpRB1kSwjQ==}
+
+  '@telorun/templating@0.153.0':
+    resolution: {integrity: sha512-l/bBrvNsMaukjbpjWzMVPAPfpN19iDu3ApwDg4RHZM0WBtf8eHnpqS1GV8MWy9deyzZUNuGpCkS3ESlYMJj3CA==}
     peerDependencies:
       '@telorun/sdk': '*'
 
@@ -2375,13 +2378,14 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@telorun/analyzer@0.152.1(@telorun/sdk@0.152.1)':
+  '@telorun/analyzer@0.153.0(@telorun/sdk@0.153.0)':
     dependencies:
-      '@telorun/cel': 0.152.1
+      '@telorun/cel': 0.153.0
       '@telorun/glob': 0.4.8
-      '@telorun/release': 0.5.3
-      '@telorun/sdk': 0.152.1
-      '@telorun/templating': 0.152.1(@telorun/sdk@0.152.1)
+      '@telorun/release': 0.6.0
+      '@telorun/sdk': 0.153.0
+      '@telorun/service-address': 0.2.0
+      '@telorun/templating': 0.153.0(@telorun/sdk@0.153.0)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       css-selector-parser: 3.3.0
@@ -2389,7 +2393,7 @@ snapshots:
       packageurl-js: 2.0.1
       yaml: 2.8.3
 
-  '@telorun/cel@0.152.1':
+  '@telorun/cel@0.153.0':
     dependencies:
       d3-format: 3.1.2
       re2js: 2.8.7
@@ -2401,24 +2405,24 @@ snapshots:
 
   '@telorun/glob@0.4.8': {}
 
-  '@telorun/http-dispatch@0.19.2(@telorun/sdk@0.152.1)(vitest@2.1.9(@types/node@20.19.43)(jsdom@25.0.1))':
+  '@telorun/http-dispatch@0.19.2(@telorun/sdk@0.153.0)(vitest@2.1.9(@types/node@20.19.43)(jsdom@25.0.1))':
     dependencies:
       '@sinclair/typebox': 0.34.52
-      '@telorun/sdk': 0.152.1
+      '@telorun/sdk': 0.153.0
     optionalDependencies:
       vitest: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
 
-  '@telorun/kernel@0.152.1(@telorun/sdk@0.152.1)(bare-buffer@3.7.4)':
+  '@telorun/kernel@0.153.0(@telorun/sdk@0.153.0)(bare-buffer@3.7.4)':
     dependencies:
       '@sinclair/typebox': 0.34.52
-      '@telorun/analyzer': 0.152.1(@telorun/sdk@0.152.1)
-      '@telorun/cel': 0.152.1
+      '@telorun/analyzer': 0.153.0(@telorun/sdk@0.153.0)
+      '@telorun/cel': 0.153.0
       '@telorun/egress-policy': 0.2.0
       '@telorun/glob': 0.4.8
-      '@telorun/oci-client': 0.4.0
-      '@telorun/sdk': 0.152.1
+      '@telorun/oci-client': 0.5.0
+      '@telorun/sdk': 0.153.0
       '@telorun/secret-seed': 0.2.1
-      '@telorun/templating': 0.152.1(@telorun/sdk@0.152.1)
+      '@telorun/templating': 0.153.0(@telorun/sdk@0.153.0)
       acorn: 8.19.0
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
@@ -2432,29 +2436,31 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  '@telorun/message-format@0.152.1': {}
+  '@telorun/message-format@0.153.0': {}
 
-  '@telorun/oci-client@0.4.0':
+  '@telorun/oci-client@0.5.0':
     dependencies:
       '@telorun/egress-policy': 0.2.0
 
-  '@telorun/release@0.5.3':
+  '@telorun/release@0.6.0':
     dependencies:
       '@telorun/glob': 0.4.8
       yaml: 2.8.3
       yargs: 17.7.3
 
-  '@telorun/sdk@0.152.1':
+  '@telorun/sdk@0.153.0':
     dependencies:
-      '@telorun/cel': 0.152.1
-      '@telorun/message-format': 0.152.1
+      '@telorun/cel': 0.153.0
+      '@telorun/message-format': 0.153.0
 
   '@telorun/secret-seed@0.2.1': {}
 
-  '@telorun/templating@0.152.1(@telorun/sdk@0.152.1)':
+  '@telorun/service-address@0.2.0': {}
+
+  '@telorun/templating@0.153.0(@telorun/sdk@0.153.0)':
     dependencies:
-      '@telorun/cel': 0.152.1
-      '@telorun/sdk': 0.152.1
+      '@telorun/cel': 0.153.0
+      '@telorun/sdk': 0.153.0
       d3-format: 3.1.2
       re2js: 2.8.7
       uuid: 14.0.1

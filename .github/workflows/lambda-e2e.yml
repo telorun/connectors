@@ -34,7 +34,7 @@ jobs:
         run: pnpm -r run build
 
       - name: Install telo CLI
-        run: npm install -g @telorun/cli
+        run: curl -fsSL https://telo.sh/install.sh | sh
 
       - name: Warm AWS Lambda runtime image
         run: docker pull public.ecr.aws/lambda/nodejs:24

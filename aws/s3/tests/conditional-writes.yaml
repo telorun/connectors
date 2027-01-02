@@ -13,9 +13,9 @@ imports:
   S3: ../
   Blob: oci://ghcr.io/telorun/blob@0.4.0#sha256--asogAkiIUYMgsK4GO7h3A4K1IvvgMxi8Wv2Lu4Mx_4
   Stream: oci://ghcr.io/telorun/stream@0.16.1#sha256-cu9FmcehPfL9yfZDpgh4eweuN9mW1OpbZyJRTNAj1kY
-  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Http: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
   Run: oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
   Honouring:
     source: ./__fixtures__/s3-endpoint.yaml
     variables: { honoursIfMatchOn: [PutObject, CompleteMultipartUpload] }
@@ -461,25 +461,32 @@ steps:
   - { name: forget, invoke: !ref Honouring.requests }
   - { name: held, invoke: !ref Honouring.hold, inputs: { operation: CompleteMultipartUpload, keyPart: conditional-write-probe } }
   - { name: sent, value: [] }
-  # A machine too slow to reach the completion in time tries again.
+  - { name: attempt, value: "" }
+  # A machine too slow to reach the completion in time tries again, under a key of its
+  # own: an attempt cut off before it was answered its upload id cannot abort that upload.
   - name: untilHeld
     while: !cel "!('CompleteMultipartUpload' in steps.sent.result)"
     do:
+      - { name: attempt, value: !cel "uuidv4()" }
       - name: attempted
         try:
           - name: givenUp
             timeout: 1s
             invoke: { kind: Blob.Put, store: !ref abandoned }
-            inputs: { key: h, content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
+            inputs: { key: !cel "steps.attempt.result", content: !cel "bytes('two')", contentType: application/octet-stream, ifMatch: !cel "steps.stored.result.etag" }
         catch:
           - { name: failure, value: !cel "error.code" }
       - { name: read, invoke: !ref Honouring.requests }
       - { name: sent, value: !cel "steps.read.result.requests.map(r, r.operation)" }
   - name: untilAborted
+    inputs: { keyPart: !cel "steps.attempt.result" }
     invoke:
       kind: Telo.Sequence
+      inputType:
+        kind: Telo.JsonSchema
+        schema: { type: object, additionalProperties: false, required: [keyPart], properties: { keyPart: { type: string } } }
       steps:
-        - { name: left, invoke: !ref Honouring.unfinished, inputs: { keyPart: abandoned/ } }
+        - { name: left, invoke: !ref Honouring.unfinished, inputs: { keyPart: !cel "inputs.keyPart" } }
         - { name: assertNone, invoke: !ref Assert.equals, inputs: { actual: !cel "steps.left.result.count", expected: 0 } }
     retry: { attempts: 1000, initialDelay: 20ms, factor: 1, jitter: none }
   - { name: over, invoke: !ref Honouring.recover }

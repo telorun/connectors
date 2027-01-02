@@ -7,7 +7,7 @@ metadata: { name: LambdaSqsDispatchTest, version: 1.0.0 }
 imports:
   Lambda: ..
   JavaScript: oci://ghcr.io/telorun/javascript@0.15.1#sha256-P-pwLVQK0rzCyNEBoxDZo5OW1fGYEU7CB9zEheMndkc
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 targets:
   - !ref testSqsDispatch
 ---
