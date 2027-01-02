@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2027-01-02
+### Added
+* Built on telo 0.153 and http-server 0.54.1. Breaking: needs telo 0.153 or later, which reads the `site` address as `needs.site` and refuses the `resources.site` used before.
+
 ## 0.5.0 - 2027-01-01
 ### Added
 * Built on telo 0.152: the modules it imports are on their latest versions. Breaking: needs telo 0.152 or later.

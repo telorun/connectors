@@ -3,12 +3,12 @@
 # `release verify` reconciles it against the registries.
 units:
   sdk-pdf:
-    version: 0.2.0
+    version: 0.3.0
     registry: oci://ghcr.io/telorun/pdf-net
     layers:
       telo:
         .:
           browser/esm+ui_react-1: sha256-4gwFhBoZPB-v0C_oKHC5J4tjV3AKq0oTgqgIHMuwkzc
           common: sha256-_T8TmqE7o7t2P7DMklA_kWtpvybScVfXGVBJ8rj4sFA
-          manifest: sha256-ReOEzAoxPfdXXBFN1JyldTvPK274g1Wxh_41O0xZnjg
-          sbom: sha256-4d1W3Gx995j8N_6Ff8Y1WHlIN02HGlQTTNzMirEWOSI
+          manifest: sha256-1YqhjvBITBpM6QredHaOx3ISa7EuZ-ymKyTRLLbWoGA
+          sbom: sha256-mMn7ayiLzzo4yEfL1LxSG1WubvgA-WDM-cXtiNKUV9U
