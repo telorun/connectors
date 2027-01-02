@@ -13,7 +13,7 @@ imports:
   IncompleteUploads: ../../nodejs/tests/__fixtures__/incomplete-uploads.yaml
   Run: oci://ghcr.io/telorun/run@0.39.0#sha256-Oy86lK7tmF9ZoW6ur-Map5fsxTbaMCbeNLN6ht4ziF0
   Stream: oci://ghcr.io/telorun/stream@0.16.1#sha256-cu9FmcehPfL9yfZDpgh4eweuN9mW1OpbZyJRTNAj1kY
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 resources: { bucket: { kind: S3.Bucket, description: The bucket under test. } }
 exports: { resources: [suite] }
 ---

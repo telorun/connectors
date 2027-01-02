@@ -31,7 +31,7 @@ jobs:
         run: pnpm -r run build
 
       - name: Install telo CLI
-        run: npm install -g @telorun/cli
+        run: curl -fsSL https://telo.sh/install.sh | sh
 
       - name: Static check
         run: telo check */*/telo.yaml apify/examples/*.yaml
@@ -80,7 +80,7 @@ jobs:
         run: pnpm -r run build
 
       - name: Install telo CLI
-        run: npm install -g @telorun/cli
+        run: curl -fsSL https://telo.sh/install.sh | sh
 
       # Fails when no consistent release plan can be formed in a vendor workspace: a
       # fragment naming an unknown module, a major-inducing kind (modules are pre-1.0),
@@ -89,6 +89,4 @@ jobs:
       # ships as an unattributed patch. It warns when a module's own files changed and
       # no fragment names it.
       - name: Release plan is consistent
-        env:
-          TELO_OCI_REGISTRY: ${{ vars.TELO_OCI_REGISTRY }}
         run: node scripts/release.mjs check

@@ -13,7 +13,7 @@ metadata:
     on the objects, and s3:ListBucket and s3:ListBucketMultipartUploads on the bucket.
 imports:
   S3: ../..
-  BlobConformance: { source: oci://ghcr.io/telorun/blob-conformance@0.2.0#sha256-pJy_h5HCC8PL4O_lIpZzVPf6aGuSgI1_NrOp0uwhvwM, resources: { store: !ref store } }
+  BlobConformance: { source: oci://ghcr.io/telorun/blob-conformance@0.2.1#sha256-J8sCdc1_BLzZhR4JxoGYGQnWJfcAfTyBZ2kdXM1cfYg, resources: { store: !ref store } }
   ConditionalPut: { source: ../__fixtures__/conditional-put.yaml, resources: { bucket: !ref store } }
 variables:
   bucket: { env: S3_LIVE_BUCKET, type: string }

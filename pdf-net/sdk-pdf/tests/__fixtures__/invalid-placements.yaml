@@ -1,7 +1,7 @@
 # The editor placed four ways `telo check` refuses.
 kind: Telo.Application
 metadata: { name: InvalidPlacements, version: 1.0.0 }
-imports: { Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo, SdkPdf: ../.. }
+imports: { Ui: oci://ghcr.io/telorun/ui@0.26.0#sha256-Ithj7jufS5yJo1nc3pFGnlpDw5IQ3JQX7vkav3JX5QY, SdkPdf: ../.. }
 variables:
   key: { env: PDF_LICENSE_KEY, type: string, $ref: "telo://SdkPdf/LicenseKey" }
 ---

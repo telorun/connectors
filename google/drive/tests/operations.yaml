@@ -16,8 +16,8 @@ imports:
   Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
   Multipart: oci://ghcr.io/telorun/multipart@0.6.2#sha256-QSaexPJG_a59lfBpoWBrahLh8Sgn7FHzYyqDXizz6tI
   Ptc: oci://ghcr.io/telorun/plain-text-codec@0.16.0#sha256-MG0qR9YqoRYiv0ZVgpuA4iwRlRsUHyMrb4gsR2coHw4
-  Server: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Server: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 ports:
   http:
     env: TEST_PORT
@@ -31,11 +31,11 @@ variables:
   baseUrl:
     env: TEST_BASE_URL
     type: string
-    default: http://localhost:34824
+    default: http://127.0.0.1:34824
   uploadBaseUrl:
     env: TEST_UPLOAD_BASE_URL
     type: string
-    default: http://localhost:34825
+    default: http://127.0.0.1:34825
 targets:
   - !ref testOperations
 ---
@@ -1061,7 +1061,7 @@ steps:
     invoke: !ref Assert.equals
     inputs:
       actual: !cel "steps.startResumableUpload.result.headers.location"
-      expected: "http://localhost:34825/resumable/session-1"
+      expected: "http://127.0.0.1:34825/resumable/session-1"
   - name: startResumableUpdate
     invoke: !ref startResumableUpload
     inputs: {"fileId": "f1", "metadata": {}, "addParents": "p1"}
@@ -1116,7 +1116,7 @@ steps:
       expected:
         status: 200
         headers: !cel "steps.uploadFileResumable.result.headers"
-        uploadUri: http://localhost:34825/resumable/session-1
+        uploadUri: http://127.0.0.1:34825/resumable/session-1
         body:
           id: uploaded-1
           received: { method: PUT, path: /resumable/session-1, auth: "Bearer test-token", contentType: application/octet-stream, contentRange: "", contentLength: "10", content: abcdefghij }

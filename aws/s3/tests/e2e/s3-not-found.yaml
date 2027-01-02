@@ -14,7 +14,7 @@ imports:
     source: ./__fixtures__/s3-server.yaml
     variables: { engineUrl: !cel "variables.engineUrl" }
     secrets: { engineToken: !cel "secrets.engineToken" }
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 variables:
   engineUrl: { env: TELO_HOST_CONTAINER_ENGINE_URL, type: string, default: "unix:///var/run/docker.sock" }
 secrets:

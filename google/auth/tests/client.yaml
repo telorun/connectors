@@ -12,8 +12,8 @@ metadata:
 imports:
   GoogleAuth: ../
   Http: oci://ghcr.io/telorun/http-client@0.30.0#sha256-xtS3fDpBsmyIZo7WgMoNlYLMldA3GcG225wKWN_rBwI
-  Server: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Server: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 ports:
   http:
     env: TEST_GOOGLE_AUTH_PORT
@@ -26,7 +26,7 @@ targets:
 kind: GoogleAuth.GoogleClient
 metadata: { name: tokenClient }
 accessToken: static-tok
-baseUrl: !cel "'http://localhost:' + string(dyn(ports.http))"
+baseUrl: !cel "'http://127.0.0.1:' + string(dyn(ports.http))"
 ---
 kind: Http.BearerToken
 metadata: { name: cred }
@@ -36,7 +36,7 @@ token: cred-tok
 kind: GoogleAuth.GoogleClient
 metadata: { name: credClient }
 credential: !ref cred
-baseUrl: !cel "'http://localhost:' + string(dyn(ports.http))"
+baseUrl: !cel "'http://127.0.0.1:' + string(dyn(ports.http))"
 ---
 # A minimal operation, to prove either client satisfies an Http.Client slot.
 kind: Http.Request

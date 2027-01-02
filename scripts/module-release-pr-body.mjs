@@ -38,7 +38,7 @@ const vendors = readdirSync(plansDir)
   .filter((f) => f.endsWith(".json"))
   .sort()
   .map((f) => ({ vendor: basename(f, ".json"), plan: JSON.parse(readFileSync(join(plansDir, f), "utf8")) }))
-  .filter(({ plan }) => (plan.modules ?? []).length > 0);
+  .filter(({ plan }) => (plan.units ?? []).length > 0);
 
 function render({ entryLimit, entries }) {
   const lines = [
@@ -49,11 +49,11 @@ function render({ entryLimit, entries }) {
 
   for (const { vendor, plan } of vendors) {
     lines.push("", `## ${vendor}`, "", "| Module | Version | Level | Why |", "| --- | --- | --- | --- |");
-    for (const m of plan.modules) {
+    for (const m of plan.units) {
       lines.push(`| \`${vendor}/${m.key}\` | ${m.from} → ${m.to} | ${m.level} | ${(m.reasons ?? []).join(", ")} |`);
     }
     if (!entries) continue;
-    for (const m of plan.modules) {
+    for (const m of plan.units) {
       if (!(m.entries ?? []).length) continue;
       lines.push("", `### ${vendor}/${m.key} ${m.to}`);
       for (const kind of KIND_ORDER) {

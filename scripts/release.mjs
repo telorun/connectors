@@ -17,15 +17,13 @@
 //   node scripts/release.mjs check|order|apply|verify [...args]
 //   node scripts/release.mjs status --json <dir>   # one <vendor>.json plan per vendor
 // Env:
-//   TELO_OCI_REGISTRY  the base vendors hang off, e.g. oci://ghcr.io/telorun. Each
-//                      vendor resolves `<base>/<vendor>`; unset falls back to the
-//                      base each ledger already records.
-//   TELO_BIN           telo CLI binary (default: `telo` on PATH)
+//   TELO_BIN  telo CLI binary (default: `telo` on PATH)
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import YAML from "yaml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TELO = process.env.TELO_BIN ?? "telo";
@@ -39,17 +37,18 @@ export function vendors() {
     .sort();
 }
 
-/** The registry base for one vendor, or undefined to let the ledger's own base win. */
+/** The registry base a vendor's modules publish under, as its telo-workspace.yaml declares it. */
 export function registryFor(vendor) {
-  const base = process.env.TELO_OCI_REGISTRY?.replace(/\/+$/, "");
-  return base ? `${base}/${vendor}` : undefined;
+  const file = join(ROOT, vendor, "telo-workspace.yaml");
+  const registry = YAML.parse(readFileSync(file, "utf8"))?.release?.ecosystems?.telo?.registry;
+  if (!registry) throw new Error(`${vendor}/telo-workspace.yaml declares no release.ecosystems.telo.registry`);
+  return registry.replace(/\/+$/, "");
 }
 
 /** Run `telo release <args>` inside a vendor workspace. `capture` returns stdout;
  *  otherwise the child's output is inherited so a CI log reads as one stream. */
 export function releaseIn(vendor, args, { capture = false } = {}) {
-  const registry = registryFor(vendor);
-  return execFileSync(TELO, ["release", ...args, ...(registry ? ["--registry", registry] : [])], {
+  return execFileSync(TELO, ["release", ...args], {
     cwd: join(ROOT, vendor),
     encoding: "utf8",
     stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",

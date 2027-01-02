@@ -13,11 +13,12 @@ jobs:
   # pushes what is already versioned. Runs on every push to main, not only on a
   # release commit: both gates in the script are idempotent (version moved in this
   # commit, or version absent at the registry), so nothing is republished and a
-  # failed push heals on the next push. `vars.TELO_OCI_REGISTRY` unset skips it.
+  # failed push heals on the next push. Forks skip it. Each vendor's
+  # telo-workspace.yaml declares the registry its modules are published to.
   publish-modules:
     name: Publish module artifacts
     runs-on: ubuntu-latest
-    if: vars.TELO_OCI_REGISTRY != ''
+    if: github.repository == 'telorun/connectors'
     permissions:
       contents: read
       packages: write
@@ -47,7 +48,7 @@ jobs:
         run: pnpm -r --if-present build
 
       - name: Install telo CLI
-        run: npm install -g @telorun/cli
+        run: curl -fsSL https://telo.sh/install.sh | sh
 
       # The OCI transport reads the ambient Docker credential chain, so logging in
       # here is what authorizes the push.
@@ -60,9 +61,26 @@ jobs:
 
       - name: Publish modules
         env:
-          TELO_OCI_REGISTRY: ${{ vars.TELO_OCI_REGISTRY }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: pnpm run publish-modules
+
+      # Released modules by path: telo reads where each is published from its
+      # telo-workspace.yaml. The generated Apify ones are in no release workspace, so
+      # by ref. Registering a registered module changes nothing. Runs after a failed
+      # push too, so one module does not keep the others out of the hub, and may fail
+      # itself: the next push registers what is missing. TELO_HUB_API_KEY
+      # (`https://telo.sh=<key>`) is optional: without it registration is anonymous.
+      - name: Register modules with the Telo hub
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TELO_HUB_API_KEY: ${{ secrets.TELO_HUB_API_KEY }}
+        run: |
+          apify=$(sed -n 's/.*registry: "\(.*\)".*/\1/p' apify/telo-workspace.yaml)
+          : "${apify:?apify/telo-workspace.yaml declares no registry}"
+          telo module register \
+            $(ls */*/telo.yaml | grep -vE '^(apify/.*-|pdf-net/demo/)' | xargs -n1 dirname) \
+            $(ls -d apify/*-*/ | sed "s#^apify#$apify#; s#/\$##")
 
   # Modules are versioned by `telo release` — one workspace per vendor directory, so
   # a module keeps publishing at `<base>/<vendor>/<name>`. This job plans the bumps
@@ -95,14 +113,12 @@ jobs:
         run: pnpm -r --if-present build
 
       - name: Install telo CLI
-        run: npm install -g @telorun/cli
+        run: curl -fsSL https://telo.sh/install.sh | sh
 
       # CAPTURED BEFORE APPLY. `telo release apply` consumes the fragments the
       # changelog entries come from, so a plan read afterwards can say which versions
       # moved but not why — the half of the body worth reading.
       - name: Capture the release plans
-        env:
-          TELO_OCI_REGISTRY: ${{ vars.TELO_OCI_REGISTRY }}
         run: node scripts/release.mjs status --base HEAD --json /tmp/release-plans
 
       # Writes every planned version into each module's telo.yaml, npm package and
@@ -110,8 +126,6 @@ jobs:
       # fragments it consumed. A no-op when nothing drifted, so the PR step below
       # finds no changes and opens nothing.
       - name: Apply the release plans
-        env:
-          TELO_OCI_REGISTRY: ${{ vars.TELO_OCI_REGISTRY }}
         run: node scripts/release.mjs apply --base HEAD
 
       - name: Render the PR body

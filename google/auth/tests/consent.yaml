@@ -16,8 +16,8 @@ imports:
   GoogleAuth: ../
   OAuth: oci://ghcr.io/telorun/oauth-client@0.17.0#sha256-P5XgqOE9yKfENCv2ou5sbAoFi6UMHigUaTWckp6OK_U
   Mem: oci://ghcr.io/telorun/kv-store-memory@0.10.1#sha256-K50oSKPpWAsr151JyYu4EpjT-2a71hPn_RmmcJ3sLAc
-  Server: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
+  Server: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
 ports:
   http:
     env: TEST_GOOGLE_AUTH_CONSENT_PORT
@@ -30,7 +30,7 @@ metadata: { name: store }
 ---
 kind: GoogleAuth.GoogleAuthServer
 metadata: { name: goog }
-issuer: !cel "'http://localhost:' + string(dyn(ports.http))"
+issuer: !cel "'http://127.0.0.1:' + string(dyn(ports.http))"
 ---
 # A confidential client with nothing customized: every consent parameter below
 # is one this module chose.
@@ -120,9 +120,9 @@ routes:
         content:
           application/json:
             body:
-              issuer: !cel "'http://localhost:' + string(dyn(ports.http))"
-              authorization_endpoint: !cel "'http://localhost:' + string(dyn(ports.http)) + '/auth'"
-              token_endpoint: !cel "'http://localhost:' + string(dyn(ports.http)) + '/token'"
+              issuer: !cel "'http://127.0.0.1:' + string(dyn(ports.http))"
+              authorization_endpoint: !cel "'http://127.0.0.1:' + string(dyn(ports.http)) + '/auth'"
+              token_endpoint: !cel "'http://127.0.0.1:' + string(dyn(ports.http)) + '/token'"
   - request: { method: POST, path: /token }
     inputs: { h: !cel "request.headers" }
     handler: !ref echoAuth
@@ -158,7 +158,7 @@ steps:
     inputs:
       actual: !cel "steps.plainQuery.result"
       expected:
-        endpoint: !cel "'http://localhost:' + string(dyn(ports.http)) + '/auth'"
+        endpoint: !cel "'http://127.0.0.1:' + string(dyn(ports.http)) + '/auth'"
         params:
           - access_type=offline
           - client_id=cid
@@ -179,7 +179,7 @@ steps:
     inputs:
       actual: !cel "steps.hintedQuery.result"
       expected:
-        endpoint: !cel "'http://localhost:' + string(dyn(ports.http)) + '/auth'"
+        endpoint: !cel "'http://127.0.0.1:' + string(dyn(ports.http)) + '/auth'"
         params:
           - access_type=offline
           - client_id=cid2

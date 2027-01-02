@@ -13,9 +13,9 @@ metadata:
     loaded from the vendor when the page opens.
 requires: { telo: ">=0.152.0" }
 imports:
-  Ui: oci://ghcr.io/telorun/ui@0.25.1#sha256-HYoZveRbs0NU2VMYh8KwVDlCQw2Cg_5B9dCngHi8ebo
+  Ui: oci://ghcr.io/telorun/ui@0.26.0#sha256-Ithj7jufS5yJo1nc3pFGnlpDw5IQ3JQX7vkav3JX5QY
   # Not read here: it holds an application at a renderer giving the editor `holdUnsaved` and resolved addresses.
-  UiReact: oci://ghcr.io/telorun/ui-react@0.29.1#sha256-CtCsJLpzI-xjtwumTdRArXi8WeQOoMky5CgHJsTEYCk
+  UiReact: oci://ghcr.io/telorun/ui-react@0.30.0#sha256-xXJdll8XRA826O0sz41zntPwJjW5li2qkVF2f5hhcSM
 exports:
   resources: [editor, LicenseKey]
   browser:

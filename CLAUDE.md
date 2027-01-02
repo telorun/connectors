@@ -371,6 +371,8 @@ docs page, which has run ahead of the runtime before.
 - **A port is `Telo.TcpPort`, not an int**: `string(ports.http)` has no overload.
   Write `string(dyn(ports.http))` — and derive a test's `baseUrl` from
   `ports.http` that way so the client and the server can never disagree.
+  Address a stub as `127.0.0.1`, never `localhost`: on a busy machine Node gives up on
+  the IPv4 address after 250 ms and fails on `::1`, where nothing listens.
 - Base64: `base64Encode`/`base64Decode` for text, `bytesToBase64`/`bytesFromBase64`
   for bytes. There is no base64url — translate with
   `replace(replace(x, '+', '-'), '/', '_')` and strip `=`.
@@ -428,7 +430,8 @@ ledger: changie and changesets are both retired here.
 **One release workspace per vendor directory.** `telo release` derives a module's
 publish destination as `<registry>/<directory name>` and records one registry base
 per workspace, so the anchor sits at `<vendor>/telo-workspace.yaml` (`units: [{ path: "*", ecosystem: telo }]`)
-with base `oci://ghcr.io/telorun/<vendor>` — which is what keeps published refs
+and declares the base `oci://ghcr.io/telorun/<vendor>`
+under `release.ecosystems.telo.registry` — which is what keeps published refs
 vendor-nested (`oci://ghcr.io/telorun/aws/s3`). Each vendor owns its
 `<vendor>/.changes/ledger.yaml` (a cache of what the registry serves, so the PR gate
 needs no credentials) and `<vendor>/.changes/pending/`. `scripts/release.mjs` runs a
@@ -483,7 +486,8 @@ failing. `pnpm run release:verify` reconciles a ledger against the registry
 
 CI applies the plan: the `module-release` job opens the `chore(release): version
 modules` PR with a generated body listing every module that will publish, and
-merging it makes `publish-modules` push the artifacts.
+merging it makes `publish-modules` push the artifacts, and `telo module register`
+then registers every module with the Telo hub, so `telo search` finds it.
 
 ## Authoring rules (follow strictly)
 

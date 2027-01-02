@@ -12,32 +12,26 @@
 //
 // Usage: node scripts/register-modules.mjs [--dry-run]
 // Env:   TELO_HUB (default http://localhost:8040)
-//        TELO_OCI_REGISTRY (required; e.g. oci://ghcr.io/telorun)
 //        TELO_HUB_TOKEN (optional; sent as a bearer token on POST /register)
 
 import { generatedModulePaths } from "./apify/lib.mjs";
-import { releaseIn, vendors } from "./release.mjs";
+import { registryFor, releaseIn, vendors } from "./release.mjs";
 
 const HUB = (process.env.TELO_HUB ?? "http://localhost:8040").replace(/\/+$/, "");
-const OCI_REGISTRY = process.env.TELO_OCI_REGISTRY?.replace(/\/+$/, "");
 const HUB_TOKEN = process.env.TELO_HUB_TOKEN?.trim();
 const DRY_RUN =process.argv.includes("--dry-run");
-
-if (!OCI_REGISTRY) {
-  console.error("TELO_OCI_REGISTRY is required to determine published module refs.");
-  process.exit(2);
-}
 
 const refs = [];
 for (const vendor of vendors()) {
   const order = releaseIn(vendor, ["order"], { capture: true });
   for (const line of order.split("\n")) {
     const key = line.split("\t")[0].trim();
-    if (key) refs.push(`${OCI_REGISTRY}/${vendor}/${key}`);
+    if (key) refs.push(`${registryFor(vendor)}/${key}`);
   }
 }
 for (const path of generatedModulePaths()) {
-  refs.push(`${OCI_REGISTRY}/${path}`);
+  const [vendor, key] = path.split("/");
+  refs.push(`${registryFor(vendor)}/${key}`);
 }
 
 async function readJson(res) {

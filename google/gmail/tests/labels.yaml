@@ -8,8 +8,8 @@ metadata:
 imports:
   Gmail: ../
   Stub: ./__fixtures__/gmail-stub.yaml
-  Assert: oci://ghcr.io/telorun/assert@0.26.2#sha256-FTuCbnqsYdPSL8wys7tsoOPJ_ohQNQCx0OPA1LUct3g
-  Server: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Assert: oci://ghcr.io/telorun/assert@0.26.3#sha256-5ZiF6dfMgkl64MzudBUV5OZZTz4RuEchm8M-FDZzBjY
+  Server: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
 ports:
   http:
     env: TEST_GMAIL_LABELS_PORT
@@ -25,7 +25,7 @@ targets:
 kind: Gmail.GmailClient
 metadata: { name: stub }
 accessToken: test-token
-baseUrl: !cel "'http://localhost:' + string(dyn(ports.http))"
+baseUrl: !cel "'http://127.0.0.1:' + string(dyn(ports.http))"
 ---
 kind: Gmail.ListLabels
 metadata: { name: listLabels }

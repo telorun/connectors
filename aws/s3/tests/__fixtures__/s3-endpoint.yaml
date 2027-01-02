@@ -23,7 +23,7 @@ metadata:
   version: 1.0.0
   description: Test fixture, an S3-compatible endpoint that records the requests it receives.
 imports:
-  Http: oci://ghcr.io/telorun/http-server@0.54.0#sha256-gWoBSDLRlM06_aHnk5VkCgiMyY92idkDNgHZt2rtAc4
+  Http: oci://ghcr.io/telorun/http-server@0.54.1#sha256-g_yiqyFUXV_MMNvW81hrn7Zx_KCYfWqK8JswXTsa3Sg
   PlainText: oci://ghcr.io/telorun/plain-text-codec@0.16.0#sha256-MG0qR9YqoRYiv0ZVgpuA4iwRlRsUHyMrb4gsR2coHw4
   Rendezvous: oci://ghcr.io/telorun/rendezvous@0.4.1#sha256-kPzN-Dm95AUbkrcZS4URFirQNJFq7K5iEStjRGs8mo4
   Sqlite: oci://ghcr.io/telorun/sqlite@0.21.0#sha256-vaXZyhF54P2VWCNRa7C7E5TOT994rzq08Ob9IF0QgYk
